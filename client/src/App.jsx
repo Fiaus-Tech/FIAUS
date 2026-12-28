@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { useLanguage } from './context/LanguageContext';
@@ -12,31 +12,31 @@ import FloatingWhatsApp from './components/common/FloatingWhatsApp';
 
 // Public Pages
 import HomePage from './pages/HomePage';
-import AboutPage from './pages/AboutPage';
-import ServicesPage from './pages/ServicesPage';
-import ProjectsPage from './pages/ProjectsPage';
-import CaseStudyPage from './pages/CaseStudyPage';
-import AISolutionsPage from './pages/AISolutionsPage';
-import ProcessPage from './pages/ProcessPage';
-import FAQPage from './pages/FAQPage';
-import StartProjectPage from './pages/StartProjectPage';
-import ContactPage from './pages/ContactPage';
-import PublicationsPage from './pages/PublicationsPage';
-import BlogPage from './pages/BlogPage';
-import BlogPostPage from './pages/BlogPostPage';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import TermsPage from './pages/TermsPage';
-import NotFoundPage from './pages/NotFoundPage';
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
+const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage'));
+const AISolutionsPage = lazy(() => import('./pages/AISolutionsPage'));
+const ProcessPage = lazy(() => import('./pages/ProcessPage'));
+const FAQPage = lazy(() => import('./pages/FAQPage'));
+const StartProjectPage = lazy(() => import('./pages/StartProjectPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const PublicationsPage = lazy(() => import('./pages/PublicationsPage'));
+const BlogPage = lazy(() => import('./pages/BlogPage'));
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // Admin Pages
-import AdminLoginPage from './pages/admin/AdminLoginPage';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminLeadsPage from './pages/admin/AdminLeadsPage';
-import AdminProjectsPage from './pages/admin/AdminProjectsPage';
-import AdminServicesPage from './pages/admin/AdminServicesPage';
-import AdminMessagesPage from './pages/admin/AdminMessagesPage';
-import AdminCMSPage from './pages/admin/AdminCMSPage';
-import AdminSettingsPage from './pages/admin/AdminSettingsPage';
+const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminLeadsPage = lazy(() => import('./pages/admin/AdminLeadsPage'));
+const AdminProjectsPage = lazy(() => import('./pages/admin/AdminProjectsPage'));
+const AdminServicesPage = lazy(() => import('./pages/admin/AdminServicesPage'));
+const AdminMessagesPage = lazy(() => import('./pages/admin/AdminMessagesPage'));
+const AdminCMSPage = lazy(() => import('./pages/admin/AdminCMSPage'));
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 
 // Scroll Restoration
 function ScrollToTop() {
@@ -82,6 +82,7 @@ export default function App() {
 
       {/* Routes Routing */}
       <div className="flex-1">
+        <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><div className="w-8 h-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" /></div>}>
         <Routes>
           {/* Public Routes */}
           <Route
@@ -154,6 +155,7 @@ export default function App() {
           {/* 404 Catch-All */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </div>
 
       {/* Public Footer (Hidden on Admin Routes) */}
