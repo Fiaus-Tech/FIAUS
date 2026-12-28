@@ -22,6 +22,8 @@ const FAQPage = lazy(() => import('./pages/FAQPage'));
 const StartProjectPage = lazy(() => import('./pages/StartProjectPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const PublicationsPage = lazy(() => import('./pages/PublicationsPage'));
+const PosPage = lazy(() => import('./pages/PosPage'));
+const TravelPage = lazy(() => import('./pages/TravelPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
@@ -118,6 +120,8 @@ export default function App() {
             element={<FAQPage onOpenStartProject={() => setStartProjectOpen(true)} />}
           />
           <Route path="/publications" element={<PublicationsPage />} />
+          <Route path="/pos" element={<PosPage onOpenStartProject={() => setStartProjectOpen(true)} />} />
+          <Route path="/travel" element={<TravelPage onOpenStartProject={() => setStartProjectOpen(true)} />} />
           <Route path="/start-a-project" element={<StartProjectPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route
