@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { Bot, Send, X } from 'lucide-react';
 
@@ -17,7 +17,23 @@ function answerFor(raw, ar) {
       link: { to: '/pos', label: ar ? 'صفحة نظام POS' : 'Open POS page' },
     };
   }
-  if (has('travel', 'flight', 'hotel', 'trip', 'tour', 'visa', 'ভ্রমণ', 'ট্রাভেল', 'سفر', 'طيران', 'فندق')) {
+  if (has('cargo', 'ship', 'parcel', 'কার্গো', 'মাল', 'شحن', 'بضائع')) {
+    return {
+      text: ar
+        ? 'خدمة الشحن لدينا تنقل بضائعك من السعودية إلى بنغلاديش ودول أخرى. أخبرنا بالوجهة والوزن ونوع البضاعة على واتساب ‎+966511269264‎ ونعطيك السعر. التسليم في Fresh Basket Supermarket.'
+        : 'Our cargo service ships from Saudi Arabia to Bangladesh and many other countries. Send destination, weight and item type on WhatsApp +966511269264 for a quote. Drop-off at Fresh Basket Supermarket.',
+      link: { to: '/travel', label: ar ? 'صفحة السفر والشحن' : 'Cargo on travel page' },
+    };
+  }
+  if (has('ticket', 'flight', 'fly', 'biman', 'wego', 'টিকেট', 'বিমান', 'تذكرة', 'طيران')) {
+    return {
+      text: ar
+        ? 'نحجز تذاكر الطيران حول العالم — بنغلاديش والهند وباكستان والفلبين وغيرها. ابحث عن رحلتك في صفحة السفر، أو أرسل المسار والتاريخ على واتساب ‎+966511269264‎ وسنؤكد الحجز.'
+        : 'We book air tickets worldwide — Bangladesh, India, Pakistan, Philippines and more. Search flights on the travel page, or send route and date on WhatsApp +966511269264 and we confirm your booking.',
+      link: { to: '/travel', label: ar ? 'ابحث عن رحلة' : 'Search flights' },
+    };
+  }
+  if (has('travel', 'hotel', 'trip', 'tour', 'visa', 'umrah', 'ভ্রমণ', 'ট্রাভেল', 'উমরাহ', 'سفر', 'فندق', 'عمرة')) {
     return {
       text: ar
         ? 'وكالة فياوس للسفر ترتب رحلتك بالكامل: طيران، فنادق، تنقلات وتجارب. أخبرنا بوجهتك ومواعيدك وميزانيتك ونرسل خيارات واضحة.'
@@ -28,8 +44,8 @@ function answerFor(raw, ar) {
   if (has('book', 'publication', 'novel', 'ojonma', 'অজন্মা', 'বই', 'কিতাব', 'كتاب', 'رواية')) {
     return {
       text: ar
-        ? 'منشورات فياوس تنشر الكتب على موقعنا. رواية «অজন্মা জীবনের ময়নাতদন্ত» (الجزء الثاني، 124 صفحة) متاحة للقراءة والتحميل مجاناً.'
-        : 'FIAUS Publication publishes books on this site. The novel “অজন্মা জীবনের ময়নাতদন্ত” (second volume, 124 pages) is free to read and download.',
+        ? 'منشورات فياوس تنشر الكتب على موقعنا. رواية «অজন্মা জীবনের ময়নাতদন্ত» بجزأيها الأول (169 صفحة) والثاني (124 صفحة) متاحة للقراءة والتحميل مجاناً.'
+        : 'FIAUS Publication publishes books on this site. Fahad’s novel “অজন্মা জীবনের ময়নাতদন্ত” — first volume (169 pages) and second volume (124 pages) — is free to read and download.',
       link: { to: '/publications', label: ar ? 'صفحة المنشورات' : 'Open publications' },
     };
   }
@@ -80,13 +96,26 @@ function answerFor(raw, ar) {
   };
 }
 
+const STORE_KEY = 'fiaus-ai-chat';
+
 export default function AiAssistant() {
   const { language } = useLanguage();
   const ar = language === 'ar';
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState([]);
+  const [typing, setTyping] = useState(false);
+  const [messages, setMessages] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]');
+      return Array.isArray(saved) ? saved.slice(-30) : [];
+    } catch { return []; }
+  });
   const scrollRef = useRef(null);
+
+  useEffect(() => {
+    try { sessionStorage.setItem(STORE_KEY, JSON.stringify(messages.slice(-30))); } catch { /* private mode */ }
+  }, [messages]);
 
   useEffect(() => {
     if (open && messages.length === 0) {
@@ -105,17 +134,52 @@ export default function AiAssistant() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, open]);
 
-  const send = (text) => {
+  const send = async (text) => {
     const value = (text ?? input).trim();
-    if (!value) return;
-    const reply = answerFor(value, ar);
-    setMessages((m) => [...m, { from: 'user', text: value }, { from: 'bot', ...reply }]);
+    if (!value || typing) return;
+    const history = [...messages, { from: 'user', text: value }];
+    setMessages(history);
     setInput('');
+    setTyping(true);
+    try {
+      const res = await fetch('/api/ai-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          page: location.pathname,
+          messages: history.slice(-12).map((m) => ({ role: m.from === 'user' ? 'user' : 'model', text: m.text })),
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.text) {
+        setMessages((m) => [...m, { from: 'bot', text: data.text }]);
+        return;
+      }
+      throw new Error('fallback');
+    } catch {
+      // No AI key yet, or AI unreachable: built-in knowledge answers instead.
+      setMessages((m) => [...m, { from: 'bot', ...answerFor(value, ar) }]);
+    } finally {
+      setTyping(false);
+    }
   };
 
+  const path = location.pathname;
   const quick = ar
-    ? ['أحتاج موقعاً', 'نظام POS لمتجري', 'خطط رحلتي', 'كم السعر؟']
-    : ['I need a website', 'POS for my store', 'Plan my trip', 'How much does it cost?'];
+    ? path.startsWith('/travel')
+      ? ['أحتاج تذكرة طيران', 'أسعار الشحن', 'رحلة عمرة', 'تأشيرة زيارة']
+      : path.startsWith('/pos')
+        ? ['هل يعمل دون اتصال؟', 'رمز ZATCA', 'أطلب عرضاً تجريبياً', 'كم السعر؟']
+        : path.startsWith('/publications')
+          ? ['عن الرواية', 'الجزء الأول', 'تحميل الكتاب', 'من الكاتب؟']
+          : ['أحتاج موقعاً', 'نظام POS لمتجري', 'تذاكر وشحن', 'كم السعر؟']
+    : path.startsWith('/travel')
+      ? ['I need a flight ticket', 'Cargo rates', 'Umrah package', 'Visit visa help']
+      : path.startsWith('/pos')
+        ? ['Does it work offline?', 'ZATCA QR receipts', 'Book a demo', 'How much does it cost?']
+        : path.startsWith('/publications')
+          ? ['About the novel', 'First volume', 'Download the book', 'Who is the author?']
+          : ['I need a website', 'POS for my store', 'Tickets & cargo', 'How much does it cost?'];
 
   return (
     <>
@@ -168,6 +232,16 @@ export default function AiAssistant() {
             ))}
           </div>
 
+          {typing && (
+            <div className="flex justify-start bg-slate-50 px-4 pb-3 dark:bg-navy-900" aria-live="polite">
+              <div className="flex items-center gap-1.5 rounded-xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-navy-800">
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:0ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:150ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:300ms]" />
+              </div>
+            </div>
+          )}
+
           <div className="px-4 pt-3 pb-2 flex flex-wrap gap-2 bg-white dark:bg-navy-850">
             {quick.map((q) => (
               <button
@@ -195,6 +269,7 @@ export default function AiAssistant() {
             />
             <button
               type="submit"
+              disabled={typing}
               aria-label={ar ? 'إرسال' : 'Send'}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white transition-colors hover:bg-brand-700"
             >

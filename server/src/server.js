@@ -16,6 +16,7 @@ import serviceRoutes from './routes/serviceRoutes.js';
 import cmsRoutes from './routes/cmsRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 
 const envPaths = [path.resolve('server/.env'), path.resolve('.env')];
 for (const envPath of envPaths) {
@@ -95,6 +96,14 @@ app.use('/api/services', serviceRoutes);
 app.use('/api/cms', cmsRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/upload', uploadRoutes);
+
+// AI assistant chat (Gemini) — tighter limit to protect the free quota
+const aiLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 30,
+  message: { fallback: true, reason: 'rate-limit' }
+});
+app.use('/api/ai-chat', aiLimiter, aiRoutes);
 
 // Health Check
 app.get('/api/health', (req, res) => {
