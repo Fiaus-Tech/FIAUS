@@ -232,7 +232,7 @@ export default function Footer() {
             <Link to="/terms" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
               {t('footer.terms')}
             </Link>
-            <a href="https://fiaus.tech" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors font-medium">
+            <a href="https://www.fiaus.com" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors font-medium">
               fiaus.tech
             </a>
           </div>

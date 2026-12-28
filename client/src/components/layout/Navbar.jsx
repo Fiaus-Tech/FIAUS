@@ -27,11 +27,8 @@ export default function Navbar({ onOpenStartProject }) {
   }, [location.pathname]);
 
   const navLinks = [
-    { name: t('nav.home'), path: '/' },
-    { name: t('nav.services'), path: '/services' },
     { name: t('nav.work'), path: '/projects' },
-    { name: t('nav.aiSolutions'), path: '/ai-solutions' },
-    { name: t('nav.process'), path: '/process' },
+    { name: t('nav.services'), path: '/services' },
     { name: language === 'ar' ? 'المنشورات' : 'Publications', path: '/publications' },
     { name: t('nav.about'), path: '/about' },
     { name: t('nav.contact'), path: '/contact' }
