@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { localAsset, imgFallback } from '../home/ProjectsShowcase';
 
 export default function ProjectModal({ project, isOpen, onClose, initialIndex = 0 }) {
   const [activeIndex, setActiveIndex] = useState(initialIndex);
@@ -88,7 +89,7 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
         <div className="relative flex min-h-[320px] flex-1 items-center justify-center overflow-hidden bg-slate-950 p-3 sm:min-h-[440px] sm:p-6">
           {currentScreenshot.url ? (
             <img
-              src={currentScreenshot.url}
+              src={localAsset(currentScreenshot.url)} onError={imgFallback}
               alt={localizedShotTitle}
               width="1280"
               height="800"
@@ -145,7 +146,7 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
                   title={itemTitle}
                 >
                   <img
-                    src={item.url}
+                    src={localAsset(item.url)} onError={imgFallback}
                     alt={itemTitle}
                     width="160"
                     height="112"

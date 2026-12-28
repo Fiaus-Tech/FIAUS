@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchProjectBySlug } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import ProjectModal from '../components/common/ProjectModal';
-import { fallbackProjects, localAsset } from '../components/home/ProjectsShowcase';
+import { fallbackProjects, localAsset, imgFallback } from '../components/home/ProjectsShowcase';
 import { ArrowLeft, ArrowRight, ExternalLink, Github, CheckCircle2, Lock, Images } from 'lucide-react';
 
 export default function CaseStudyPage({ onOpenStartProject }) {
@@ -184,7 +184,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
             className="block w-full cursor-pointer relative aspect-[16/10] overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-inset"
           >
             <img
-              src={localAsset(project.coverImage)}
+              src={localAsset(project.coverImage)} onError={imgFallback}
               alt={localizedTitle}
               className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-500"
               decoding="async"
@@ -243,7 +243,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
                       >
                         <span className="block aspect-[16/10] overflow-hidden">
                           <img
-                            src={localAsset(shot.url)}
+                            src={localAsset(shot.url)} onError={imgFallback}
                             alt={shotTitle}
                             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                             loading="lazy"

@@ -149,12 +149,41 @@ export const fallbackProjects = [
 
 // The same screenshots ship in /public/assets — serve them locally so the
 // gallery never depends on (or breaks with) a third-party image host.
-export const localAsset = (url) =>
-  typeof url === 'string'
-    ? url
-        .replace(/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/[^/]+\/FIAUS\//, '/assets/')
-        .replace('/assets/projects/p1/main.png', '/assets/projects/p1/project.png')
-    : url;
+// Cloudinary files that also ship locally under /public/assets. Anything
+// not listed here keeps its original URL — never invent a local path,
+// that is what broke the CAR 2 GO / AMA covers (random upload names).
+const LOCAL_FILES = {
+  'projects/kxf5pkawvmuumeuztwim.jpg': '/assets/projects/car2go/cover.jpg',
+  'projects/fbc5vpuk6wbfkblpitcu.png': '/assets/projects/car2go/shot-1.jpg',
+  'projects/prxrcedmhaofjkgnnura.png': '/assets/projects/car2go/shot-2.jpg',
+  'projects/hn0odsim3l3hfaczcidh.png': '/assets/projects/car2go/shot-3.jpg',
+  'projects/wnudm271xjifxocc7om8.png': '/assets/projects/car2go/shot-4.jpg',
+  'projects/pdtz8nvwxfch3zezkouu.png': '/assets/projects/car2go/shot-5.jpg',
+  'projects/ofkfze7adk71chudq44p.jpg': '/assets/projects/ama/cover.jpg',
+  'team/founder.jpg': '/assets/team/founder.jpeg',
+  'team/co-founder.jpg': '/assets/team/co-founder.jpeg',
+  'team/director.png': '/assets/team/director.png',
+  'branding/logo.jpg': '/assets/logo.jpeg',
+};
+export const localAsset = (url) => {
+  if (typeof url !== 'string' || !url) return url;
+  const m = url.match(/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/[^/]+\/FIAUS\/(.+)$/);
+  if (!m) return url;
+  const path = m[1];
+  if (LOCAL_FILES[path]) return LOCAL_FILES[path];
+  // Seeded project galleries p1–p5 ship locally with identical names.
+  if (/^projects\/p[1-5]\/[a-z-]+\.png$/.test(path)) {
+    return ('/assets/' + path).replace('/assets/projects/p1/main.png', '/assets/projects/p1/project.png');
+  }
+  return url;
+};
+// Last-resort guard: a failed image swaps to a designed cover, never a
+// broken-image icon.
+export const imgFallback = (e) => {
+  if (!e.currentTarget.src.endsWith('/assets/og/home.jpg')) {
+    e.currentTarget.src = '/assets/og/home.jpg';
+  }
+};
 
 export default function ProjectsShowcase() {
   const [projects, setProjects] = useState(fallbackProjects);
@@ -254,7 +283,7 @@ export default function ProjectsShowcase() {
                       aria-label={`${ar ? 'عرض لقطات' : 'View screenshots of'} ${title}`}
                     >
                       <img
-                        src={localAsset(project.coverImage)}
+                        src={localAsset(project.coverImage)} onError={imgFallback}
                         alt={`${title} — ${projectType || category}`} 
                         width="1280"
                         height="800"
@@ -283,7 +312,7 @@ export default function ProjectsShowcase() {
                                 aria-label={shotTitle}
                               >
                                 <img
-                                  src={localAsset(shot.url)}
+                                  src={localAsset(shot.url)} onError={imgFallback}
                                   alt=""
                                   width="112"
                                   height="72"
