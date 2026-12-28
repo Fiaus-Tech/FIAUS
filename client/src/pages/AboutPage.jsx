@@ -47,13 +47,13 @@ export default function AboutPage({ onOpenStartProject }) {
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
             {language === 'ar'
-              ? 'مطوّر وصاحب متجر وكاتب — نبني ما نعيشه'
-              : 'Developer, store owner, author — we build what we live'}
+              ? 'شركة تطوير مواقع وتطبيقات — بقطاعات متخصصة'
+              : 'A website & app development company — with specialist sectors'}
           </h1>
           <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
             {language === 'ar'
-              ? 'بدأت فياوس تك من خلف كاونتر سوبرماركت حقيقي في السعودية: بنينا نظام نقاط البيع لمتجرنا أولاً، ثم صرنا نبني للآخرين بنفس المعيار — أنظمة سريعة تعمل دون اتصال ولا تضيّع عملك. وإلى جانب التقنية، ننشر الكتب عبر FIAUS Publication.'
-              : 'FIAUS Tech started behind the counter of a real supermarket in Saudi Arabia: we built the POS for our own store first, then started building for others to the same standard — fast systems that work offline and never lose your business. Alongside technology, we publish books through FIAUS Publication.'}
+              ? 'فياوس تك شركة تطوير مواقع وتطبيقات حديثة. بدأنا بالتطوير، ثم نمونا إلى قطاعات مستقلة لكل منها صفحتها: نظام نقاط البيع للمتاجر، وكالة السفر، ومنشورات فياوس للكتب.'
+              : 'FIAUS Tech is a modern website and app development company. We started with development, then grew into independent sectors, each with its own page: the POS system for retail stores, the travel agency, and FIAUS Publication for books.'}
           </p>
         </div>
 
