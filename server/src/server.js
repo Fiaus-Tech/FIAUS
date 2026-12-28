@@ -17,6 +17,7 @@ import cmsRoutes from './routes/cmsRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
+import flightRoutes from './routes/flightRoutes.js';
 
 const envPaths = [path.resolve('server/.env'), path.resolve('.env')];
 for (const envPath of envPaths) {
@@ -77,6 +78,16 @@ try {
 }
 app.use('/uploads', express.static(uploadsPath));
 
+
+// Live flight metasearch (Wego) — mounted before the DB middleware so a
+// flight search never waits on Mongo. Each search polls upstream for up
+// to ~30s, so the limit is tighter than the inquiry limiter.
+const flightLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 40,
+  message: { error: 'rate-limit' }
+});
+app.use('/api/flights', flightLimiter, flightRoutes);
 
 // Ensure Database Connection for every request (Serverless & Stateful)
 app.use(async (req, res, next) => {

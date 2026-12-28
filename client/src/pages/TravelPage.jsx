@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SectorSamples from '../components/common/SectorSamples';
 import TravelLogo from '../components/common/TravelLogo';
 import { useLanguage } from '../context/LanguageContext';
 import {
   AlertTriangle, ArrowLeftRight, ArrowUpRight, BadgeCheck, BedDouble, Car,
-  Check, ChevronDown, ChevronRight, ExternalLink, FileText, Globe, Mail,
-  MapPin, MessageCircle, Moon, Package, Palmtree, Phone, Plane, Search,
-  ShieldCheck, Ticket,
+  Check, ChevronDown, ChevronRight, Clock, ExternalLink, FileText, Globe,
+  Loader2, Mail, MapPin, MessageCircle, Moon, Package, Palmtree, Phone,
+  Plane, Search, ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Wallet, X, Zap,
 } from 'lucide-react';
 
 const WA_NUMBER = '966511269264';
@@ -56,6 +56,87 @@ const labelCls = 'field-label';
 const skyBtn =
   'inline-flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900';
 
+
+/* ---------- Live fare helpers ---------- */
+const fmtSAR = (n) => `SAR ${Number(n).toLocaleString('en-US')}`;
+const yymmdd = (iso) => iso.replace(/-/g, '').slice(2);
+const skyscannerUrl = (from, to, depart, ret) =>
+  `https://www.skyscanner.net/transport/flights/${from.toLowerCase()}/${to.toLowerCase()}/${yymmdd(depart)}/${ret ? `${yymmdd(ret)}/` : ''}?currency=SAR`;
+const googleFlightsUrl = (from, to, depart, ret) =>
+  `https://www.google.com/travel/flights?q=${encodeURIComponent(
+    `Flights from ${from} to ${to} on ${depart}${ret ? ` returning ${ret}` : ''}`
+  )}`;
+const niceDate = (iso, ar) => {
+  if (!iso) return '';
+  const d = new Date(`${iso}T00:00:00`);
+  return d.toLocaleDateString(ar ? 'ar-SA' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+};
+const addDaysISO = (iso, days) => {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const AVATAR_COLORS = ['bg-sky-700', 'bg-emerald-700', 'bg-indigo-700', 'bg-rose-700', 'bg-amber-600', 'bg-teal-700', 'bg-violet-700', 'bg-cyan-700'];
+const avatarColor = (key) => AVATAR_COLORS[[...String(key || '?')].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_COLORS.length];
+
+// Original agency logo cropped from the FIAUS posters; falls back to the
+// recreated SVG if the image is ever missing.
+function AgencyLogo({ className = 'h-24 w-auto', fallbackClassName = 'h-24 w-auto text-white' }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <TravelLogo className={fallbackClassName} />;
+  return (
+    <img
+      src="/assets/travel/agency-logo.png"
+      alt="FIAUS Travel Agency"
+      width="348"
+      height="188"
+      className={className}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function LegRow({ leg, dateLabel, t }) {
+  return (
+    <div className="flex items-center gap-3 sm:gap-4" dir="ltr">
+      <div className="w-[74px] shrink-0 text-end sm:w-20">
+        <p className="text-lg font-extrabold tabular-nums text-slate-950 dark:text-white sm:text-xl">{leg.departTime}</p>
+        <p className="text-xs font-bold tracking-wide text-slate-500 dark:text-slate-400">{leg.from}</p>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-center text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+          {leg.durationText}{dateLabel ? ` · ${dateLabel}` : ''}
+        </p>
+        <div className="relative mt-1 flex items-center" aria-hidden="true">
+          <span className="h-2 w-2 shrink-0 rounded-full border-2 border-sky-600 bg-white dark:bg-navy-900" />
+          <span className="relative h-0.5 flex-1 bg-slate-300 dark:bg-slate-700">
+            {leg.stopCities.map((c, i) => (
+              <span
+                key={`${c}-${i}`}
+                className="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500"
+                style={{ left: `${((i + 1) / (leg.stopCities.length + 1)) * 100}%` }}
+              />
+            ))}
+          </span>
+          <Plane className="h-3.5 w-3.5 shrink-0 rotate-45 text-sky-600 dark:text-sky-400" />
+        </div>
+        <p className={`mt-1 text-center text-[11px] font-semibold ${leg.stops === 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
+          {leg.stops === 0
+            ? t('Direct', 'مباشرة')
+            : `${leg.stops} ${t(leg.stops === 1 ? 'stop' : 'stops', 'توقف')} · ${leg.stopCities.join(', ')}`}
+        </p>
+      </div>
+      <div className="w-[74px] shrink-0 sm:w-20">
+        <p className="text-lg font-extrabold tabular-nums text-slate-950 dark:text-white sm:text-xl">
+          {leg.arriveTime}
+          {leg.arrivePlusDays > 0 && <sup className="ms-0.5 text-[11px] font-bold text-rose-600 dark:text-rose-400">+{leg.arrivePlusDays}</sup>}
+        </p>
+        <p className="text-xs font-bold tracking-wide text-slate-500 dark:text-slate-400">{leg.to}</p>
+      </div>
+    </div>
+  );
+}
+
 function SectionHead({ eyebrow, title, lead }) {
   return (
     <div>
@@ -84,17 +165,41 @@ export default function TravelPage() {
   const [trip, setTrip] = useState('round-trip');
   const [from, setFrom] = useState('DMM');
   const [to, setTo] = useState('DAC');
-  const [depart, setDepart] = useState('');
-  const [returnDate, setReturnDate] = useState('');
+  const [depart, setDepart] = useState(() => addDaysISO(todayISO(), 14));
+  const [returnDate, setReturnDate] = useState(() => addDaysISO(todayISO(), 28));
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
   const [infants, setInfants] = useState(0);
   const [cabin, setCabin] = useState('economy');
-  const [searched, setSearched] = useState(false);
   const [flightError, setFlightError] = useState('');
   const today = useMemo(todayISO, []);
 
-  const resetSearch = () => { setSearched(false); setFlightError(''); };
+  /* Live results (Wego metasearch via /api/flights/search) */
+  const [searchState, setSearchState] = useState('idle'); // idle | loading | done | error
+  const [results, setResults] = useState([]);
+  const [resultMeta, setResultMeta] = useState(null);
+  const [query, setQuery] = useState(null); // snapshot the results belong to
+  const [sortTab, setSortTab] = useState('best');
+  const [sortBy, setSortBy] = useState('best');
+  const [stopFilter, setStopFilter] = useState([]);
+  const [airlineFilter, setAirlineFilter] = useState([]);
+  const [maxPrice, setMaxPrice] = useState(null);
+  const [depBlock, setDepBlock] = useState('any');
+  const [visibleCount, setVisibleCount] = useState(10);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [cheapDates, setCheapDates] = useState([]);
+  const [loadStep, setLoadStep] = useState(0);
+  const abortRef = useRef(null);
+  const resultsRef = useRef(null);
+
+  useEffect(() => {
+    if (searchState !== 'loading') return undefined;
+    setLoadStep(0);
+    const id = setInterval(() => setLoadStep((n) => n + 1), 4000);
+    return () => clearInterval(id);
+  }, [searchState]);
+
+  const resetSearch = () => { setFlightError(''); };
 
   const swap = () => { setFrom(to); setTo(from); resetSearch(); };
 
@@ -118,30 +223,179 @@ export default function TravelPage() {
     ].filter(Boolean).join('\n')
   );
 
-  const onSearch = (e) => {
-    e.preventDefault();
-    if (from === to) {
+  const runSearch = async (overrides = {}) => {
+    const q = {
+      trip, from, to, depart, returnDate, adults, children, infants, cabin,
+      ...overrides,
+    };
+    if (q.from === q.to) {
       setFlightError(t('Departure and destination cannot be the same airport.', 'لا يمكن أن يكون مطار المغادرة والوجهة نفسه.'));
-      setSearched(false);
       return;
     }
-    if (!depart) {
+    if (!q.depart) {
       setFlightError(t('Please choose a departure date.', 'يرجى اختيار تاريخ المغادرة.'));
-      setSearched(false);
       return;
     }
-    if (trip === 'round-trip' && !returnDate) {
+    if (q.trip === 'round-trip' && !q.returnDate) {
       setFlightError(t('Please choose a return date, or switch to one-way.', 'يرجى اختيار تاريخ العودة أو التبديل إلى ذهاب فقط.'));
-      setSearched(false);
       return;
     }
-    if (trip === 'round-trip' && returnDate < depart) {
+    if (q.trip === 'round-trip' && q.returnDate < q.depart) {
       setFlightError(t('Return date cannot be before the departure date.', 'لا يمكن أن يكون تاريخ العودة قبل تاريخ المغادرة.'));
-      setSearched(false);
       return;
     }
     setFlightError('');
-    setSearched(true);
+    setQuery(q);
+    setSearchState('loading');
+    setResults([]);
+    setResultMeta(null);
+    setStopFilter([]);
+    setAirlineFilter([]);
+    setMaxPrice(null);
+    setDepBlock('any');
+    setVisibleCount(10);
+    setSortTab('best');
+    setSortBy('best');
+    requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const timer = setTimeout(() => controller.abort(), 50000);
+
+    // Cheapest-dates calendar loads alongside; it never blocks results.
+    fetch('/api/flights/cheapest-dates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: q.from, to: q.to, date: q.depart }),
+      signal: controller.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.prices?.length) setCheapDates(d.prices); })
+      .catch(() => {});
+
+    try {
+      const res = await fetch('/api/flights/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          from: q.from,
+          to: q.to,
+          departDate: q.depart,
+          returnDate: q.trip === 'round-trip' ? q.returnDate : undefined,
+          adults: q.adults,
+          children: q.children,
+          infants: q.infants,
+          cabin: q.cabin,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.results) throw new Error(data?.error || 'search-failed');
+      setResults(data.results);
+      setResultMeta(data);
+      setSearchState('done');
+    } catch (err) {
+      if (err?.name === 'AbortError' && abortRef.current !== controller) return;
+      setSearchState('error');
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const onSearch = (e) => {
+    e.preventDefault();
+    runSearch();
+  };
+
+  const pickCheapDate = (date) => {
+    setDepart(date);
+    let ret = returnDate;
+    if (trip === 'round-trip' && (!ret || ret <= date)) {
+      ret = addDaysISO(date, 14);
+      setReturnDate(ret);
+    }
+    runSearch({ depart: date, returnDate: ret });
+  };
+
+  /* Derived result views */
+  const paxTotal = query ? query.adults + query.children + query.infants : adults + children + infants;
+  const priceBounds = useMemo(() => {
+    if (!results.length) return null;
+    const prices = results.map((r) => r.price);
+    return { min: Math.min(...prices), max: Math.max(...prices) };
+  }, [results]);
+  const airlineOptions = useMemo(() => {
+    const map = new Map();
+    for (const r of results) {
+      const name = r.legs[0]?.airline || r.airline;
+      if (!name) continue;
+      const prev = map.get(name);
+      if (!prev || r.price < prev.minPrice) map.set(name, { name, code: r.airlineCode, minPrice: r.price });
+    }
+    return [...map.values()].sort((a, b) => a.minPrice - b.minPrice);
+  }, [results]);
+  const stopCounts = useMemo(() => {
+    const counts = { 0: 0, 1: 0, 2: 0 };
+    for (const r of results) counts[Math.min(2, r.legs[0]?.stops ?? 0)] += 1;
+    return counts;
+  }, [results]);
+  const bestScore = (r) => {
+    if (!priceBounds) return r.price;
+    const durations = results.map((x) => x.totalDurationMins);
+    const dMin = Math.min(...durations);
+    const dMax = Math.max(...durations);
+    const pNorm = priceBounds.max === priceBounds.min ? 0 : (r.price - priceBounds.min) / (priceBounds.max - priceBounds.min);
+    const dNorm = dMax === dMin ? 0 : (r.totalDurationMins - dMin) / (dMax - dMin);
+    return pNorm * 0.65 + dNorm * 0.35;
+  };
+  const filtered = useMemo(() => {
+    let list = results.filter((r) => {
+      const leg = r.legs[0];
+      if (stopFilter.length && !stopFilter.includes(Math.min(2, leg?.stops ?? 0))) return false;
+      if (airlineFilter.length && !airlineFilter.includes(leg?.airline || r.airline)) return false;
+      if (maxPrice != null && r.price > maxPrice) return false;
+      if (depBlock !== 'any') {
+        const hour = Number((leg?.departTime || '00:00').slice(0, 2));
+        const block = hour < 6 ? 'midnight' : hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'night';
+        if (block !== depBlock) return false;
+      }
+      return true;
+    });
+    const by = {
+      cheapest: (a, b) => a.price - b.price || a.totalDurationMins - b.totalDurationMins,
+      fastest: (a, b) => a.totalDurationMins - b.totalDurationMins || a.price - b.price,
+      best: (a, b) => bestScore(a) - bestScore(b),
+      'depart-asc': (a, b) => (a.departTime || '').localeCompare(b.departTime || ''),
+      'depart-desc': (a, b) => (b.departTime || '').localeCompare(a.departTime || ''),
+    }[sortBy] || (() => 0);
+    list = [...list].sort(by);
+    return list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [results, stopFilter, airlineFilter, maxPrice, depBlock, sortBy, priceBounds]);
+  const tabSummary = useMemo(() => {
+    if (!results.length) return null;
+    const cheapest = [...results].sort((a, b) => a.price - b.price)[0];
+    const fastest = [...results].sort((a, b) => a.totalDurationMins - b.totalDurationMins)[0];
+    const best = [...results].sort((a, b) => bestScore(a) - bestScore(b))[0];
+    return { cheapest, fastest, best };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [results, priceBounds]);
+  const durLabel = (mins) => `${Math.floor(mins / 60)}h ${mins % 60}m`;
+
+  const flightWhatsAppFor = (r) => {
+    if (!query) return flightWhatsApp;
+    const lines = [
+      'Hello FIAUS Travel Agency, I want to book this flight I found on fiaus.com:',
+      ...r.legs.map((leg, i) => `${r.legs.length > 1 ? (i === 0 ? 'Outbound' : 'Return') + ': ' : ''}${leg.airline} ${leg.from} ${leg.departTime} → ${leg.to} ${leg.arriveTime}${leg.arrivePlusDays ? ` (+${leg.arrivePlusDays})` : ''}, ${leg.stops === 0 ? 'direct' : `${leg.stops} stop (${leg.stopCities.join(', ')})`}, ${leg.durationText}`),
+      `Dates: ${query.depart}${query.trip === 'round-trip' ? ` → ${query.returnDate}` : ' (one way)'}`,
+      `Passengers: ${query.adults} adult(s)${query.children ? `, ${query.children} child(ren)` : ''}${query.infants ? `, ${query.infants} infant(s)` : ''} · ${CABINS.find((c) => c.value === query.cabin)?.en}`,
+      `Price shown: ${fmtSAR(r.price)} per person (${fmtSAR(r.price * paxTotal)} total)`,
+      'Please confirm availability and the final total price.',
+    ];
+    return wa(lines.join('\n'));
   };
 
   /* ---------- Cargo state ---------- */
@@ -209,7 +463,7 @@ export default function TravelPage() {
     },
     {
       q: t('Are the prices on this page live?', 'هل الأسعار في هذه الصفحة مباشرة؟'),
-      a: t('We do not show invented prices. “Search live fares on Wego” opens the live fare page for your route on our partner site (you pick your dates there), and FIAUS confirms your final booking and total personally on WhatsApp.', 'لا نعرض أسعاراً مختلقة. زر «ابحث عن الأسعار المباشرة على Wego» يفتح صفحة الأسعار المباشرة لخطك على موقع الشريك (تختار مواعيدك هناك)، وفياوس تؤكد حجزك النهائي والسعر الإجمالي شخصياً عبر واتساب.'),
+      a: t('Yes — the flight search above shows live fares from Wego metasearch (hundreds of airlines and booking sites), checked at the moment you search. Fares can change, so the final price is confirmed at booking; FIAUS can also book for you and confirm the total personally on WhatsApp before issuing your ticket.', 'نعم — بحث الطيران أعلاه يعرض أسعاراً مباشرة من محرك Wego (مئات شركات الطيران ومواقع الحجز)، يتم التحقق منها لحظة البحث. قد تتغير الأسعار، لذا يُؤكد السعر النهائي عند الحجز؛ ويمكن لفياوس أيضاً الحجز لك وتأكيد الإجمالي شخصياً عبر واتساب قبل إصدار تذكرتك.'),
     },
     {
       q: t('How does cargo shipping work?', 'كيف يعمل شحن البضائع؟'),
@@ -255,7 +509,9 @@ export default function TravelPage() {
 
           <div className="mt-8 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-7">
-              <TravelLogo className="h-24 w-auto text-white sm:h-32" />
+              <div className="inline-block rounded-2xl bg-white px-5 py-3 shadow-panel">
+                <AgencyLogo className="h-20 w-auto sm:h-24" fallbackClassName="h-20 w-auto text-[#0b2a5b] sm:h-24" />
+              </div>
               <p className="mt-6 flex items-center gap-3 text-eyebrow uppercase text-amber-300">
                 <span className="h-px w-8 bg-amber-400" aria-hidden="true" />
                 {t('Your Travel Partner in Saudi Arabia & Worldwide', 'شريكك للسفر في السعودية وحول العالم')}
@@ -345,8 +601,8 @@ export default function TravelPage() {
             eyebrow={t('Flight search', 'بحث الطيران')}
             title={t('Find your flight', 'ابحث عن رحلتك')}
             lead={t(
-              'Pick your route and dates. Live fares open on our partner site, and FIAUS confirms your booking personally — no invented prices here.',
-              'اختر خطك ومواعيدك. الأسعار المباشرة تفتح على موقع الشريك، وفياوس تؤكد حجزك شخصياً — لا أسعار مختلقة هنا.'
+              'Pick your route and dates to see live fares right here — hundreds of airlines and booking sites compared in seconds. Book online, or let FIAUS confirm it personally on WhatsApp.',
+              'اختر خطك ومواعيدك لرؤية الأسعار المباشرة هنا — مئات شركات الطيران ومواقع الحجز تُقارن في ثوانٍ. احجز عبر الإنترنت أو دع فياوس تؤكده شخصياً عبر واتساب.'
             )}
           />
 
@@ -445,40 +701,426 @@ export default function TravelPage() {
               </p>
             )}
 
-            {searched && (
-              <div aria-live="polite" className="mt-6 rounded-xl border border-sky-200 bg-sky-50 p-5 dark:border-sky-900 dark:bg-sky-950/30 sm:p-6">
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold text-slate-950 dark:text-white">
-                  <Plane className="h-4 w-4 text-sky-700 dark:text-sky-300" aria-hidden="true" />
-                  {ar ? airportByCode(from)?.cityAr : airportByCode(from)?.city} ({from})
-                  <ArrowUpRight className="h-4 w-4 rotate-45 text-slate-400 rtl:-rotate-[135deg]" aria-hidden="true" />
-                  {ar ? airportByCode(to)?.cityAr : airportByCode(to)?.city} ({to})
-                  <span className="font-medium text-slate-600 dark:text-slate-300">
-                    · {depart}{trip === 'round-trip' ? ` → ${returnDate}` : ''} · {paxSummary} · {ar ? cabinLabel.ar : cabinLabel.en}
-                  </span>
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {t(
-                    'Live fares open on the partner site — pick your dates there to see current prices for this route. Or send the details to FIAUS and we confirm availability and the total personally before issuing your ticket.',
-                    'الأسعار المباشرة تفتح على موقع الشريك — اختر مواعيدك هناك لرؤية الأسعار الحالية لهذا الخط. أو أرسل التفاصيل إلى فياوس وسنؤكد التوفر والسعر الإجمالي شخصياً قبل إصدار تذكرتك.'
-                  )}
-                </p>
-                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <a href={wegoRoute(from, to)} target="_blank" rel="noopener noreferrer" className={skyBtn}>
-                    {t('Search live fares on Wego', 'الأسعار المباشرة على Wego')}
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                  <a href={BIMAN_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary">
-                    {t('Biman Bangladesh Airlines', 'طيران بيمان بنغلاديش')}
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                  <a href={flightWhatsApp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#128c4a] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0f7a3f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#128c4a] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900">
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    {t('Book through FIAUS on WhatsApp', 'احجز عبر فياوس على واتساب')}
-                  </a>
+          </form>
+
+          {/* ---------- Live results ---------- */}
+          <div ref={resultsRef} className="scroll-mt-24" aria-live="polite">
+            {searchState === 'loading' && query && (
+              <div className="mt-8">
+                <div className="card flex flex-col items-center px-6 py-10 text-center">
+                  <Loader2 className="h-9 w-9 animate-spin text-sky-700 dark:text-sky-300" aria-hidden="true" />
+                  <p className="mt-4 text-lg font-bold text-slate-950 dark:text-white">
+                    {t('Searching hundreds of travel sites…', 'نبحث في مئات مواقع السفر…')}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300" dir="ltr">
+                    {query.from} → {query.to} · {niceDate(query.depart, ar)}
+                    {query.trip === 'round-trip' ? ` → ${niceDate(query.returnDate, ar)}` : ''}
+                  </p>
+                  <p className="mt-3 text-sm font-medium text-sky-800 dark:text-sky-300">
+                    {[
+                      t('Checking airlines and booking sites for live fares', 'نتحقق من شركات الطيران ومواقع الحجز عن الأسعار المباشرة'),
+                      t('Comparing direct and connecting options', 'نقارن بين الرحلات المباشرة ورحلات التوقف'),
+                      t('Still gathering cheaper fares from slower providers', 'ما زلنا نجمع أسعاراً أرخص من مزودين أبطأ'),
+                      t('Almost there — final prices coming in', 'أوشكنا على الانتهاء — الأسعار النهائية قادمة'),
+                    ][Math.min(loadStep, 3)]}
+                  </p>
+                  <div className="mt-6 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-sky-600 transition-all duration-1000"
+                      style={{ width: `${Math.min(92, 18 + loadStep * 22)}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="mt-5 space-y-4" aria-hidden="true">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="card animate-pulse p-5 sm:p-6">
+                      <div className="flex items-center gap-4">
+                        <div className="h-11 w-11 rounded-lg bg-slate-200 dark:bg-slate-800" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-4 w-1/3 rounded bg-slate-200 dark:bg-slate-800" />
+                          <div className="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
+                        </div>
+                        <div className="h-8 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
-          </form>
+
+            {(searchState === 'done' || searchState === 'error') && query && (
+              <div className="mt-8">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h3 className="text-xl font-extrabold text-slate-950 dark:text-white sm:text-2xl">
+                      <span dir="ltr">{airportByCode(query.from)?.city || query.from} ({query.from}) → {airportByCode(query.to)?.city || query.to} ({query.to})</span>
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      {niceDate(query.depart, ar)}
+                      {query.trip === 'round-trip' ? ` → ${niceDate(query.returnDate, ar)}` : ` · ${t('One way', 'ذهاب فقط')}`}
+                      {' · '}{paxSummary} · {ar ? CABINS.find((c) => c.value === query.cabin)?.ar : CABINS.find((c) => c.value === query.cabin)?.en}
+                    </p>
+                  </div>
+                  {searchState === 'done' && results.length > 0 && (
+                    <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                      {t(
+                        `${filtered.length} of ${resultMeta?.totalCandidates?.toLocaleString('en-US') || results.length} flights`,
+                        `${filtered.length} من ${resultMeta?.totalCandidates?.toLocaleString('en-US') || results.length} رحلة`
+                      )}
+                      {resultMeta && !resultMeta.complete && (
+                        <span className="text-amber-700 dark:text-amber-400"> · {t('more fares may still be loading — search again for the full list', 'قد تكون هناك أسعار أخرى قيد التحميل — ابحث مجدداً للقائمة الكاملة')}</span>
+                      )}
+                    </p>
+                  )}
+                </div>
+
+                {/* Cheapest dates strip */}
+                {cheapDates.length > 0 && (
+                  <div className="card mt-5 p-4 sm:p-5">
+                    <p className="flex items-center gap-2 text-sm font-bold text-slate-950 dark:text-white">
+                      <Wallet className="h-4 w-4 text-sky-700 dark:text-sky-300" aria-hidden="true" />
+                      {t('Cheapest one-way fares by date', 'أرخص أسعار الذهاب حسب التاريخ')}
+                      <span className="font-medium text-slate-500 dark:text-slate-400">
+                        {t('— tap a date to search it', '— اضغط تاريخاً للبحث فيه')}
+                      </span>
+                    </p>
+                    <div className="mt-3 flex gap-2 overflow-x-auto pb-1" dir="ltr">
+                      {cheapDates.map((d) => {
+                        const isCheapest = d.price === Math.min(...cheapDates.map((x) => x.price));
+                        const isSelected = d.date === query.depart;
+                        const dt = new Date(`${d.date}T00:00:00`);
+                        return (
+                          <button
+                            key={d.date}
+                            type="button"
+                            onClick={() => pickCheapDate(d.date)}
+                            aria-pressed={isSelected}
+                            className={`min-w-[86px] shrink-0 rounded-lg border px-2 py-2 text-center transition-colors ${
+                              isSelected
+                                ? 'border-sky-700 bg-sky-700 text-white'
+                                : isCheapest
+                                  ? 'border-emerald-500 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-200'
+                                  : 'border-slate-200 bg-white text-slate-700 hover:border-sky-400 dark:border-slate-800 dark:bg-navy-900 dark:text-slate-200'
+                            }`}
+                          >
+                            <span className="block text-[11px] font-semibold uppercase">
+                              {dt.toLocaleDateString('en-GB', { weekday: 'short' })} {dt.getDate()} {dt.toLocaleDateString('en-GB', { month: 'short' })}
+                            </span>
+                            <span className="mt-0.5 block text-sm font-extrabold tabular-nums">{fmtSAR(d.price)}</span>
+                            {isCheapest && <span className="block text-[10px] font-bold uppercase tracking-wide">{t('Cheapest', 'الأرخص')}</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {searchState === 'error' || results.length === 0 ? (
+                  <div className="card mt-5 p-6 text-center sm:p-8">
+                    <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" aria-hidden="true" />
+                    <p className="mt-3 font-bold text-slate-950 dark:text-white">
+                      {searchState === 'error'
+                        ? t('Live search is unavailable right now', 'البحث المباشر غير متاح حالياً')
+                        : t('No flights found for these dates', 'لا توجد رحلات لهذه المواعيد')}
+                    </p>
+                    <p className="mx-auto mt-1 max-w-lg text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      {t(
+                        'Try different dates above, compare on the sites below, or send FIAUS your route on WhatsApp and we will find options for you personally.',
+                        'جرّب مواعيد مختلفة أعلاه، أو قارن في المواقع أدناه، أو أرسل خطك إلى فياوس عبر واتساب وسنجد لك خيارات شخصياً.'
+                      )}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {/* Cheapest / Fastest / Best tabs */}
+                    {tabSummary && (
+                      <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3" role="tablist" aria-label={t('Sort results', 'ترتيب النتائج')}>
+                        {[
+                          { key: 'cheapest', icon: Wallet, label: t('Cheapest', 'الأرخص'), main: fmtSAR(tabSummary.cheapest.price), sub: durLabel(tabSummary.cheapest.totalDurationMins) },
+                          { key: 'fastest', icon: Zap, label: t('Fastest', 'الأسرع'), main: durLabel(tabSummary.fastest.totalDurationMins), sub: fmtSAR(tabSummary.fastest.price) },
+                          { key: 'best', icon: Sparkles, label: t('Best', 'الأفضل'), main: fmtSAR(tabSummary.best.price), sub: durLabel(tabSummary.best.totalDurationMins) },
+                        ].map((tab) => (
+                          <button
+                            key={tab.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={sortTab === tab.key}
+                            onClick={() => { setSortTab(tab.key); setSortBy(tab.key); setVisibleCount(10); }}
+                            className={`rounded-xl border px-3 py-3 text-start transition-colors sm:px-5 ${
+                              sortTab === tab.key
+                                ? 'border-sky-700 bg-sky-700 text-white shadow-panel'
+                                : 'border-slate-200 bg-white text-slate-800 hover:border-sky-400 dark:border-slate-800 dark:bg-navy-850 dark:text-slate-100'
+                            }`}
+                          >
+                            <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide opacity-80">
+                              <tab.icon className="h-3.5 w-3.5" aria-hidden="true" /> {tab.label}
+                            </span>
+                            <span className="mt-1 block text-base font-extrabold tabular-nums sm:text-lg" dir="ltr">{tab.main}</span>
+                            <span className="block text-xs tabular-nums opacity-75" dir="ltr">{tab.sub}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[260px_1fr]">
+                      {/* Filters */}
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setFiltersOpen((o) => !o)}
+                          aria-expanded={filtersOpen}
+                          className="btn-secondary w-full lg:hidden"
+                        >
+                          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                          {t('Filters', 'عوامل التصفية')}
+                          {(stopFilter.length + airlineFilter.length + (maxPrice != null ? 1 : 0) + (depBlock !== 'any' ? 1 : 0)) > 0 &&
+                            ` (${stopFilter.length + airlineFilter.length + (maxPrice != null ? 1 : 0) + (depBlock !== 'any' ? 1 : 0)})`}
+                        </button>
+                        <aside className={`${filtersOpen ? 'mt-4 block' : 'hidden'} card p-5 lg:sticky lg:top-24 lg:mt-0 lg:block`} aria-label={t('Filters', 'عوامل التصفية')}>
+                          <div className="flex items-center justify-between">
+                            <h4 className="flex items-center gap-2 font-bold text-slate-950 dark:text-white">
+                              <SlidersHorizontal className="h-4 w-4 text-sky-700 dark:text-sky-300" aria-hidden="true" />
+                              {t('Filters', 'عوامل التصفية')}
+                            </h4>
+                            {(stopFilter.length || airlineFilter.length || maxPrice != null || depBlock !== 'any') ? (
+                              <button
+                                type="button"
+                                onClick={() => { setStopFilter([]); setAirlineFilter([]); setMaxPrice(null); setDepBlock('any'); }}
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-300"
+                              >
+                                <X className="h-3.5 w-3.5" aria-hidden="true" /> {t('Clear all', 'مسح الكل')}
+                              </button>
+                            ) : null}
+                          </div>
+
+                          <fieldset className="mt-5">
+                            <legend className="text-sm font-bold text-slate-950 dark:text-white">{t('Stops', 'التوقفات')}</legend>
+                            <div className="mt-2 space-y-1.5">
+                              {[
+                                { v: 0, label: t('Direct', 'مباشرة') },
+                                { v: 1, label: t('1 stop', 'توقف واحد') },
+                                { v: 2, label: t('2+ stops', 'توقفان فأكثر') },
+                              ].map((o) => (
+                                <label key={o.v} className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200">
+                                  <input
+                                    type="checkbox"
+                                    className="h-4 w-4 rounded accent-sky-700"
+                                    checked={stopFilter.includes(o.v)}
+                                    onChange={(e) => setStopFilter((f) => (e.target.checked ? [...f, o.v] : f.filter((x) => x !== o.v)))}
+                                  />
+                                  <span className="flex-1">{o.label}</span>
+                                  <span className="text-xs tabular-nums text-slate-400">{stopCounts[o.v]}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
+
+                          {priceBounds && priceBounds.max > priceBounds.min && (
+                            <div className="mt-6">
+                              <label htmlFor="max-price" className="text-sm font-bold text-slate-950 dark:text-white">
+                                {t('Max price per person', 'أقصى سعر للشخص')}
+                              </label>
+                              <p className="mt-1 text-sm font-semibold tabular-nums text-sky-800 dark:text-sky-300" dir="ltr">
+                                {fmtSAR(maxPrice ?? priceBounds.max)}
+                              </p>
+                              <input
+                                id="max-price"
+                                type="range"
+                                min={priceBounds.min}
+                                max={priceBounds.max}
+                                step={10}
+                                value={maxPrice ?? priceBounds.max}
+                                onChange={(e) => setMaxPrice(Number(e.target.value) >= priceBounds.max ? null : Number(e.target.value))}
+                                className="mt-1 w-full accent-sky-700"
+                              />
+                              <div className="flex justify-between text-[11px] tabular-nums text-slate-400" dir="ltr">
+                                <span>{fmtSAR(priceBounds.min)}</span>
+                                <span>{fmtSAR(priceBounds.max)}</span>
+                              </div>
+                            </div>
+                          )}
+
+                          <fieldset className="mt-6">
+                            <legend className="text-sm font-bold text-slate-950 dark:text-white">{t('Airlines', 'شركات الطيران')}</legend>
+                            <div className="mt-2 max-h-56 space-y-1.5 overflow-y-auto pe-1">
+                              {airlineOptions.map((a) => (
+                                <label key={a.name} className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200">
+                                  <input
+                                    type="checkbox"
+                                    className="h-4 w-4 shrink-0 rounded accent-sky-700"
+                                    checked={airlineFilter.includes(a.name)}
+                                    onChange={(e) => setAirlineFilter((f) => (e.target.checked ? [...f, a.name] : f.filter((x) => x !== a.name)))}
+                                  />
+                                  <span className="min-w-0 flex-1 truncate">{a.name}</span>
+                                  <span className="shrink-0 text-xs tabular-nums text-slate-400" dir="ltr">{fmtSAR(a.minPrice)}+</span>
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
+
+                          <div className="mt-6">
+                            <label htmlFor="dep-block" className="text-sm font-bold text-slate-950 dark:text-white">
+                              {t('Departure time', 'وقت المغادرة')}
+                            </label>
+                            <select id="dep-block" className={`${inputCls} mt-2`} value={depBlock} onChange={(e) => setDepBlock(e.target.value)}>
+                              <option value="any">{t('Any time', 'أي وقت')}</option>
+                              <option value="midnight">{t('Night (00:00–06:00)', 'ليلاً (00:00–06:00)')}</option>
+                              <option value="morning">{t('Morning (06:00–12:00)', 'صباحاً (06:00–12:00)')}</option>
+                              <option value="afternoon">{t('Afternoon (12:00–18:00)', 'بعد الظهر (12:00–18:00)')}</option>
+                              <option value="night">{t('Evening (18:00–24:00)', 'مساءً (18:00–24:00)')}</option>
+                            </select>
+                          </div>
+                        </aside>
+                      </div>
+
+                      {/* Result cards */}
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-sm text-slate-600 dark:text-slate-300">
+                            {t(`${filtered.length} flights shown`, `عرض ${filtered.length} رحلة`)}
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <label htmlFor="sort-by" className="text-sm font-medium text-slate-600 dark:text-slate-300">{t('Sort', 'ترتيب')}</label>
+                            <select
+                              id="sort-by"
+                              className="field-input w-auto py-2"
+                              value={sortBy}
+                              onChange={(e) => { setSortBy(e.target.value); setSortTab(['cheapest', 'fastest', 'best'].includes(e.target.value) ? e.target.value : ''); }}
+                            >
+                              <option value="best">{t('Best', 'الأفضل')}</option>
+                              <option value="cheapest">{t('Cheapest first', 'الأرخص أولاً')}</option>
+                              <option value="fastest">{t('Fastest first', 'الأسرع أولاً')}</option>
+                              <option value="depart-asc">{t('Earliest departure', 'أبكر مغادرة')}</option>
+                              <option value="depart-desc">{t('Latest departure', 'أحدث مغادرة')}</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        {filtered.length === 0 ? (
+                          <div className="card mt-4 p-6 text-center">
+                            <p className="font-bold text-slate-950 dark:text-white">{t('No flights match these filters', 'لا توجد رحلات تطابق عوامل التصفية')}</p>
+                            <button
+                              type="button"
+                              onClick={() => { setStopFilter([]); setAirlineFilter([]); setMaxPrice(null); setDepBlock('any'); }}
+                              className="mt-3 text-sm font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-300"
+                            >
+                              {t('Clear all filters', 'مسح كل عوامل التصفية')}
+                            </button>
+                          </div>
+                        ) : (
+                          <ul className="mt-4 space-y-4">
+                            {filtered.slice(0, visibleCount).map((r, idx) => (
+                              <li key={r.id || `${r.airline}-${r.departTime}-${r.price}-${idx}`} className="card overflow-hidden">
+                                <div className="grid grid-cols-1 sm:grid-cols-[1fr_190px]">
+                                  <div className="p-5">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-white ${avatarColor(r.airlineCode || r.airline)}`} aria-hidden="true">
+                                        {(r.airlineCode || r.airline.slice(0, 2)).toUpperCase()}
+                                      </span>
+                                      <span className="font-bold text-slate-950 dark:text-white">{r.airline}</span>
+                                      {r.labels.includes('cheapest') && (
+                                        <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{t('Cheapest', 'الأرخص')}</span>
+                                      )}
+                                      {r.labels.includes('cheapest_direct') && (
+                                        <span className="rounded-md bg-sky-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-sky-800 dark:bg-sky-950 dark:text-sky-300">{t('Cheapest direct', 'أرخص مباشرة')}</span>
+                                      )}
+                                      {r.labels.includes('best_value') && (
+                                        <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-950 dark:text-amber-300">{t('Best value', 'أفضل قيمة')}</span>
+                                      )}
+                                    </div>
+                                    <div className="mt-4 space-y-4">
+                                      {r.legs.map((leg, li) => (
+                                        <LegRow
+                                          key={li}
+                                          leg={leg}
+                                          t={t}
+                                          dateLabel={r.legs.length > 1 ? niceDate(li === 0 ? query.depart : query.returnDate, ar) : ''}
+                                        />
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="flex flex-col justify-center gap-2 border-t border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-navy-950/60 sm:border-s sm:border-t-0">
+                                    <p className="text-2xl font-extrabold tabular-nums text-slate-950 dark:text-white" dir="ltr">{fmtSAR(r.price)}</p>
+                                    <p className="-mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                      {t('per person', 'للشخص')}
+                                      {paxTotal > 1 && <> · <span dir="ltr">{fmtSAR(r.price * paxTotal)}</span> {t(`total for ${paxTotal}`, `الإجمالي لـ ${paxTotal}`)}</>}
+                                    </p>
+                                    {r.bookUrl && (
+                                      <a href={r.bookUrl} target="_blank" rel="noopener noreferrer" className={`${skyBtn} w-full px-4 py-2.5`}>
+                                        {t('Select', 'اختر')}
+                                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                                      </a>
+                                    )}
+                                    <a
+                                      href={flightWhatsAppFor(r)}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#128c4a] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0f7a3f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#128c4a]"
+                                    >
+                                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                                      {t('Book via FIAUS WhatsApp', 'احجز عبر واتساب فياوس')}
+                                    </a>
+                                  </div>
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        {visibleCount < filtered.length && (
+                          <button type="button" onClick={() => setVisibleCount((n) => n + 10)} className="btn-secondary mt-5 w-full">
+                            {t(`Show more flights (${filtered.length - visibleCount} remaining)`, `عرض المزيد من الرحلات (${filtered.length - visibleCount} متبقية)`)}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* Compare elsewhere + honesty note */}
+                <div className="card mt-6 p-5 sm:p-6">
+                  <h4 className="font-bold text-slate-950 dark:text-white">{t('Compare this route on', 'قارن هذا الخط على')}</h4>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {[
+                      { label: 'Skyscanner', href: skyscannerUrl(query.from, query.to, query.depart, query.trip === 'round-trip' ? query.returnDate : '') },
+                      { label: 'Google Flights', href: googleFlightsUrl(query.from, query.to, query.depart, query.trip === 'round-trip' ? query.returnDate : '') },
+                      { label: 'Wego', href: resultMeta?.wegoUrl || wegoRoute(query.from, query.to) },
+                      ...(['DAC', 'CGP', 'ZYL'].includes(query.from) || ['DAC', 'CGP', 'ZYL'].includes(query.to)
+                        ? [{ label: 'Biman Bangladesh', href: BIMAN_URL }]
+                        : []),
+                    ].map((c) => (
+                      <a
+                        key={c.label}
+                        href={c.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-500 hover:text-sky-800 dark:border-slate-700 dark:text-slate-100 dark:hover:border-sky-500 dark:hover:text-sky-300"
+                      >
+                        {c.label}
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                      </a>
+                    ))}
+                    <a
+                      href={flightWhatsApp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#128c4a] px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0f7a3f]"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      {t('Book through FIAUS on WhatsApp', 'احجز عبر فياوس على واتساب')}
+                    </a>
+                  </div>
+                  <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                    {t(
+                      'Live prices via Wego metasearch, checked just now. Fares can change and the final price is confirmed at booking — or let FIAUS book it for you on WhatsApp and we confirm availability and the total personally before issuing your ticket.',
+                      'أسعار مباشرة عبر محرك بحث Wego، تم التحقق منها الآن. قد تتغير الأسعار ويُؤكد السعر النهائي عند الحجز — أو دع فياوس تحجز لك عبر واتساب وسنؤكد التوفر والإجمالي شخصياً قبل إصدار تذكرتك.'
+                    )}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -645,20 +1287,24 @@ export default function TravelPage() {
           </div>
 
           <div className="card mt-8 p-6 sm:p-8">
-            <h3 className="font-bold text-slate-950 dark:text-white">{t('Popular routes — live fares on Wego', 'خطوط شائعة — أسعار مباشرة على Wego')}</h3>
+            <h3 className="font-bold text-slate-950 dark:text-white">{t('Popular routes — live fares', 'خطوط شائعة — أسعار مباشرة')}</h3>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              {t('Opens the live fare page for that route; choose your dates there, then let FIAUS confirm your booking.', 'يفتح صفحة الأسعار المباشرة لذلك الخط؛ اختر مواعيدك هناك ثم دع فياوس تؤكد حجزك.')}
+              {t('Tap a route to load it into the flight search above, then pick your dates.', 'اضغط خطاً لتحميله في بحث الطيران أعلاه، ثم اختر مواعيدك.')}
             </p>
             <ul className="mt-5 flex flex-wrap gap-2">
               {popularRoutes.map(([a, b]) => (
                 <li key={`${a}-${b}`}>
-                  <a
-                    href={wegoRoute(a, b)} target="_blank" rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFrom(a); setTo(b); resetSearch();
+                      document.getElementById('flight-search')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
                     className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-500 hover:text-sky-800 dark:border-slate-700 dark:text-slate-100 dark:hover:border-sky-500 dark:hover:text-sky-300"
                   >
                     <span dir="ltr">{airportByCode(a)?.city} {a} → {airportByCode(b)?.city} {b}</span>
-                    <ExternalLink className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                  </a>
+                    <Search className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  </button>
                 </li>
               ))}
             </ul>
@@ -782,7 +1428,9 @@ export default function TravelPage() {
         <div className="container-site">
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <TravelLogo className="h-20 w-auto text-[#0b2a5b] dark:text-white" />
+              <div className="inline-block rounded-2xl bg-white px-4 py-2 ring-1 ring-slate-200 dark:ring-slate-700">
+                <AgencyLogo className="h-16 w-auto" fallbackClassName="h-16 w-auto text-[#0b2a5b]" />
+              </div>
               <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                 {t('Start with one message', 'ابدأ برسالة واحدة')}
               </h2>
