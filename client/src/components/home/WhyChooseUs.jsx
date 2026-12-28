@@ -1,53 +1,55 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { Quote } from 'lucide-react';
+import { Gauge, Languages, PenTool, ShieldCheck } from 'lucide-react';
 
 export default function WhyChooseUs() {
   const { language } = useLanguage();
   const ar = language === 'ar';
 
-  const metrics = [
-    { v: '~8s → <1s', l: ar ? 'زمن فتح شاشة الفوترة' : 'Billing screen load time' },
-    { v: '15,385', l: ar ? 'منتج في كتالوج واحد' : 'Products in one catalog' },
-    { v: '100%', l: ar ? 'بيع يعمل دون إنترنت' : 'Sales keep working offline' },
-    { v: '60/60', l: ar ? 'درجة منصة CareSync' : 'CareSync platform score' },
+  const points = [
+    {
+      icon: PenTool,
+      title: ar ? 'تصميم على مقاسك' : 'Designed around you',
+      body: ar ? 'لا قوالب جاهزة مكررة — كل موقع وتطبيق يُبنى حول علامتك وهدفك.' : 'No recycled templates — every website and app is built around your brand and goal.',
+    },
+    {
+      icon: Gauge,
+      title: ar ? 'سرعة حقيقية' : 'Real speed',
+      body: ar ? 'صفحات خفيفة تفتح بسرعة على الجوال، لأن كل ثانية تأخير تخسرك عميلاً.' : 'Light pages that open fast on mobile, because every second of delay costs you a customer.',
+    },
+    {
+      icon: Languages,
+      title: ar ? 'عربي وإنجليزي أصيل' : 'Native Arabic & English',
+      body: ar ? 'واجهات RTL كاملة وتجربة متساوية باللغتين، لا ترجمة لاحقة.' : 'Full RTL interfaces and an equal experience in both languages, not an afterthought translation.',
+    },
+    {
+      icon: ShieldCheck,
+      title: ar ? 'دعم بعد الإطلاق' : 'Support after launch',
+      body: ar ? 'لا نختفي بعد التسليم — صيانة وتطوير مستمر مع نمو عملك.' : 'We don’t disappear after delivery — ongoing maintenance and growth as your business scales.',
+    },
   ];
 
   return (
     <section className="py-16 sm:py-20 bg-white dark:bg-navy-900 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5">
-            <p className="text-[11px] font-semibold tracking-[0.32em] uppercase text-[#a8843f] dark:text-[#d8c49a]">
-              {ar ? 'من متجرنا أولاً' : 'Proven in our own store first'}
-            </p>
-            <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight">
-              {ar ? 'نبيع ما نستخدمه كل يوم' : 'We sell what we use every day'}
-            </h2>
-            <div className="mt-6 flex gap-3.5">
-              <Quote className="w-6 h-6 text-[#c6a05c] shrink-0 mt-1" />
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                {ar
-                  ? 'نظام نقاط البيع لدينا لم يُبنَ في مكتب — بُني خلف كاونتر سوبرماركت حقيقي، حيث كل ثانية تأخير تعني طابوراً أطول. لهذا صار سريعاً، ويعمل دون اتصال، ولا يضيّع فاتورة واحدة.'
-                  : 'Our POS wasn’t built in an office — it was built behind a real supermarket counter, where every second of delay means a longer queue. That’s why it’s fast, works offline, and never loses a bill.'}
-              </p>
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-semibold tracking-[0.32em] uppercase text-brand-700 dark:text-gold-300">
+            {ar ? 'لماذا فياوس تك' : 'Why FIAUS Tech'}
+          </p>
+          <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+            {ar ? 'حديث، ذكي، ويعمل فعلاً' : 'Modern, smart, and it actually works'}
+          </h2>
+        </div>
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+          {points.map(({ icon: Icon, title, body }) => (
+            <div key={title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-navy-850/70 p-7">
+              <span className="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-950 border border-brand-100 dark:border-brand-800 text-brand-700 dark:text-gold-300 flex items-center justify-center">
+                <Icon className="w-5 h-5" />
+              </span>
+              <h3 className="mt-4 font-bold text-slate-950 dark:text-white">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{body}</p>
             </div>
-            <p className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">
-              {ar ? '— فريق فياوس تك، من واقع التشغيل اليومي' : '— The FIAUS Tech team, from daily operations'}
-            </p>
-          </div>
-
-          <div className="lg:col-span-7 grid grid-cols-2 gap-4">
-            {metrics.map((m) => (
-              <div
-                key={m.l}
-                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-navy-850/70 px-6 py-7 text-center"
-              >
-                <p className="text-2xl sm:text-3xl font-extrabold text-[#0a4a57] dark:text-[#e2c484]">{m.v}</p>
-                <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{m.l}</p>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
     </section>
