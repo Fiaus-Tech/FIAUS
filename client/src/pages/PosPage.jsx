@@ -128,7 +128,7 @@ export default function PosPage({ onOpenStartProject }) {
                   <div className="flex items-center gap-2.5 rounded-[10px] border border-emerald-200/15 bg-white/[0.06] px-3.5 py-3 text-sm text-emerald-50/70 shadow-[inset_0_1px_3px_rgba(0,0,0,0.35)]">
                     <Barcode className="h-4 w-4 shrink-0 text-emerald-300" />
                     <span className="truncate">{ar ? 'امسح الباركود أو ابحث في المنتجات…' : 'Scan barcode or search products…'}</span>
-                    <span dir="ltr" className="ms-auto shrink-0 rounded bg-emerald-400/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-200">&lt; 1s</span>
+                    <span dir="ltr" className="ms-auto shrink-0 rounded bg-emerald-400/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-200">FAST</span>
                   </div>
                   <ul className="mt-3 divide-y divide-white/[0.07] text-sm">
                     {(ar

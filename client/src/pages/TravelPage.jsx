@@ -51,10 +51,10 @@ const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-const inputCls = 'field-input min-w-0 max-w-full';
-const labelCls = 'field-label';
+const inputCls = 'field-input travel-field min-w-0 max-w-full';
+const labelCls = 'field-label travel-label';
 const skyBtn =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900';
+  'travel-search-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 px-6 py-3.5 text-[15px] font-extrabold text-[#082f49] shadow-[0_14px_30px_-10px_rgba(217,119,6,0.65)] transition-all hover:-translate-y-0.5 hover:shadow-[0_20px_36px_-12px_rgba(217,119,6,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2';
 
 
 /* ---------- Live fare helpers ---------- */
@@ -507,7 +507,7 @@ export default function TravelPage() {
   ));
 
   return (
-    <main className="overflow-x-clip bg-white transition-colors dark:bg-navy-900">
+    <main className="travel-premium overflow-x-clip bg-[#f4f8fb] transition-colors dark:bg-navy-900">
       {/* ---------- 1. Hero ---------- */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#041e33] via-[#082f49] to-[#0c4a6e] text-white">
         {/* Decorative sky glow + dotted flight path */}
@@ -594,27 +594,41 @@ export default function TravelPage() {
             </div>
 
             <div className="relative lg:col-span-5">
-              <figure className="relative mx-auto w-full min-w-0 max-w-[340px] lg:ms-auto lg:me-4">
-                <div aria-hidden="true" className="absolute -inset-3 rounded-[1.4rem] border border-sky-300/25" />
-                <img
-                  src="/assets/travel/poster-1.jpg"
-                  alt={t('FIAUS Travel Agency poster — Fly Smarter. Ship Faster.', 'ملصق وكالة فياوس للسفر')}
-                  width="900"
-                  height="1205"
-                  loading="eager"
-                  decoding="async"
-                  className="relative h-[380px] w-full rounded-2xl border border-white/25 object-cover object-top shadow-[0_30px_60px_rgba(0,0,0,0.45)] sm:h-[440px]"
-                />
-                <figcaption className="absolute -bottom-5 start-4 end-4 flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-slate-900 shadow-panel sm:-start-6 sm:end-auto">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-700 text-white">
-                    <Zap className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="text-sm leading-snug">
-                    <strong className="block">{t('Live fares below', 'أسعار مباشرة بالأسفل')}</strong>
-                    <span className="text-slate-600">{t('Personally confirmed on WhatsApp', 'تأكيد شخصي عبر واتساب')}</span>
-                  </span>
-                </figcaption>
-              </figure>
+              <div className="travel-route-card relative mx-auto w-full max-w-[460px] overflow-hidden rounded-[28px] border border-white/20 bg-white/[0.07] p-6 shadow-[0_36px_80px_-24px_rgba(0,0,0,0.65)] backdrop-blur-xl lg:ms-auto">
+                <div aria-hidden="true" className="absolute -top-20 end-0 h-52 w-52 rounded-full bg-sky-400/30 blur-3xl" />
+                <div aria-hidden="true" className="absolute -bottom-24 start-0 h-52 w-52 rounded-full bg-amber-400/20 blur-3xl" />
+                <div className="relative flex items-center justify-between gap-3">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-sky-200">{t('Live route search', 'بحث مباشر عن الخطوط')}</p>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" />{t('Live fares', 'أسعار مباشرة')}</span>
+                </div>
+                <div className="relative mt-7 flex items-end justify-between" dir="ltr">
+                  <div><p className="text-4xl font-black tracking-tight">DMM</p><p className="mt-1 text-sm font-semibold text-sky-100/80">Dammam</p></div>
+                  <div className="mb-3 flex flex-1 items-center px-3" aria-hidden="true">
+                    <span className="h-2 w-2 rounded-full bg-amber-400" />
+                    <span className="travel-route-line h-px flex-1" />
+                    <Plane className="h-6 w-6 rotate-45 text-amber-300" />
+                    <span className="travel-route-line h-px flex-1" />
+                    <span className="h-2 w-2 rounded-full bg-sky-300" />
+                  </div>
+                  <div className="text-end"><p className="text-4xl font-black tracking-tight">DAC</p><p className="mt-1 text-sm font-semibold text-sky-100/80">Dhaka</p></div>
+                </div>
+                <div className="relative mt-7 grid grid-cols-3 gap-2.5 text-center">
+                  {[
+                    { icon: Ticket, label: t('Air tickets', 'تذاكر طيران') },
+                    { icon: Package, label: t('Cargo', 'شحن') },
+                    { icon: Globe, label: t('Worldwide', 'حول العالم') },
+                  ].map(({ icon: Icon, label }) => (
+                    <div key={label} className="rounded-2xl border border-white/12 bg-white/[0.06] px-2 py-3.5">
+                      <Icon className="mx-auto h-5 w-5 text-amber-300" aria-hidden="true" />
+                      <p className="mt-1.5 text-xs font-bold text-white">{label}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="relative mt-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-slate-900 shadow-panel">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white"><Zap className="h-5 w-5" aria-hidden="true" /></span>
+                  <span className="text-sm leading-snug"><strong className="block">{t('Compare live fares below', 'قارن الأسعار المباشرة بالأسفل')}</strong><span className="text-slate-600">{t('Personally confirmed on WhatsApp', 'تأكيد شخصي عبر واتساب')}</span></span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -644,7 +658,7 @@ export default function TravelPage() {
       {/* ---------- 2. Flight search ---------- */}
       <section id="flight-search" className="relative z-10 -mt-14 scroll-mt-24 pb-16 sm:-mt-16 sm:pb-20">
         <div className="container-site">
-          <div className="min-w-0 rounded-2xl border border-sky-100 bg-white p-4 min-[400px]:p-5 shadow-[0_24px_60px_rgba(8,47,73,0.22)] ring-1 ring-sky-900/5 dark:border-slate-800 dark:bg-navy-850 sm:p-8">
+          <div className="travel-search-card min-w-0 rounded-[28px] border border-white bg-white p-4 min-[400px]:p-5 shadow-[0_36px_80px_-28px_rgba(8,47,73,0.45)] ring-1 ring-sky-900/5 dark:border-slate-800 dark:bg-navy-850 sm:p-8">
           <SectionHead
             eyebrow={t('Flight search', 'بحث الطيران')}
             title={t('Find your flight', 'ابحث عن رحلتك')}
@@ -654,10 +668,10 @@ export default function TravelPage() {
             )}
           />
 
-          <form onSubmit={onSearch} className="mt-7 min-w-0 rounded-xl border border-sky-100 bg-sky-50/70 p-4 dark:border-slate-800 dark:bg-navy-900/60 sm:p-6" noValidate>
+          <form onSubmit={onSearch} className="travel-form mt-7 min-w-0 rounded-[22px] border border-sky-100 bg-gradient-to-b from-sky-50/90 to-white p-4 dark:border-slate-800 dark:from-navy-900/70 dark:to-navy-850 sm:p-6" noValidate>
             <fieldset>
               <legend className="sr-only">{t('Trip type', 'نوع الرحلة')}</legend>
-              <div className="grid w-full max-w-sm grid-cols-2 rounded-lg border border-slate-300 bg-white/60 p-1 dark:border-slate-700 dark:bg-navy-900/60 sm:inline-grid" role="radiogroup" aria-label={t('Trip type', 'نوع الرحلة')}>
+              <div className="grid w-full max-w-sm grid-cols-2 rounded-full border border-sky-200 bg-white p-1.5 shadow-sm dark:border-slate-700 dark:bg-navy-900/60 sm:inline-grid" role="radiogroup" aria-label={t('Trip type', 'نوع الرحلة')}>
                 {[
                   { value: 'round-trip', label: t('Round trip', 'ذهاب وعودة') },
                   { value: 'one-way', label: t('One way', 'ذهاب فقط') },
@@ -668,7 +682,7 @@ export default function TravelPage() {
                     role="radio"
                     aria-checked={trip === opt.value}
                     onClick={() => { setTrip(opt.value); resetSearch(); }}
-                    className={`min-w-0 rounded-md px-3 py-2 text-sm font-semibold transition-colors sm:px-4 ${trip === opt.value ? 'bg-sky-700 text-white' : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'}`}
+                    className={`min-w-0 rounded-full px-3 py-2.5 text-sm font-bold transition-all sm:px-5 ${trip === opt.value ? 'bg-[#082f49] text-white shadow-md' : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'}`}
                   >
                     {opt.label}
                   </button>
@@ -688,7 +702,7 @@ export default function TravelPage() {
                   type="button"
                   onClick={swap}
                   aria-label={t('Swap departure and destination', 'تبديل المغادرة والوجهة')}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 text-sky-700 transition-colors hover:border-sky-500 hover:bg-sky-50 dark:border-slate-700 dark:text-sky-300 dark:hover:bg-navy-800"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-sky-200 bg-white text-sky-700 shadow-sm transition-all hover:rotate-180 hover:border-sky-500 hover:bg-sky-50 dark:border-slate-700 dark:bg-navy-850 dark:text-sky-300"
                 >
                   <ArrowLeftRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
                 </button>
@@ -825,7 +839,7 @@ export default function TravelPage() {
 
                 {/* Cheapest dates strip */}
                 {cheapDates.length > 0 && (
-                  <div className="card mt-5 min-w-0 overflow-hidden p-4 sm:p-5">
+                  <div className="card travel-dates mt-5 min-w-0 overflow-hidden p-4 sm:p-5">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-slate-950 dark:text-white">
                       <Wallet className="h-4 w-4 text-sky-700 dark:text-sky-300" aria-hidden="true" />
                       {t('Cheapest one-way fares by date', 'أرخص أسعار الذهاب حسب التاريخ')}
@@ -845,7 +859,7 @@ export default function TravelPage() {
                             data-date={d.date}
                             onClick={() => pickCheapDate(d.date)}
                             aria-pressed={isSelected}
-                            className={`w-[92px] flex-none snap-start rounded-xl border px-2 py-2.5 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                            className={`travel-date w-[96px] flex-none snap-start rounded-2xl border px-2 py-3 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
                               isSelected
                                 ? 'border-sky-700 bg-sky-700 text-white'
                                 : isCheapest
@@ -896,7 +910,7 @@ export default function TravelPage() {
                             role="tab"
                             aria-selected={sortTab === tab.key}
                             onClick={() => { setSortTab(tab.key); setSortBy(tab.key); setVisibleCount(10); }}
-                            className={`min-w-0 overflow-hidden rounded-xl border px-2.5 py-3 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 min-[400px]:px-3 sm:px-5 sm:py-4 ${
+                            className={`travel-tab min-w-0 overflow-hidden rounded-2xl border px-2.5 py-3.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 min-[400px]:px-3 sm:px-5 sm:py-4 ${
                               sortTab === tab.key
                                 ? 'border-sky-700 bg-gradient-to-br from-sky-700 to-[#082f49] text-white shadow-panel ring-1 ring-sky-700/40'
                                 : 'border-slate-200 bg-white text-slate-800 hover:border-sky-400 dark:border-slate-800 dark:bg-navy-850 dark:text-slate-100'
@@ -926,7 +940,7 @@ export default function TravelPage() {
                           {(stopFilter.length + airlineFilter.length + (maxPrice != null ? 1 : 0) + (depBlock !== 'any' ? 1 : 0)) > 0 &&
                             ` (${stopFilter.length + airlineFilter.length + (maxPrice != null ? 1 : 0) + (depBlock !== 'any' ? 1 : 0)})`}
                         </button>
-                        <aside className={`${filtersOpen ? 'mt-4 block' : 'hidden'} card min-w-0 overflow-hidden p-5 lg:sticky lg:top-24 lg:mt-0 lg:block`} aria-label={t('Filters', 'عوامل التصفية')}>
+                        <aside className={`${filtersOpen ? 'mt-4 block' : 'hidden'} card travel-filters min-w-0 overflow-hidden p-5 lg:sticky lg:top-24 lg:mt-0 lg:block`} aria-label={t('Filters', 'عوامل التصفية')}>
                           <div className="flex items-center justify-between">
                             <h4 className="flex items-center gap-2 font-bold text-slate-950 dark:text-white">
                               <SlidersHorizontal className="h-4 w-4 text-sky-700 dark:text-sky-300" aria-hidden="true" />
@@ -1060,7 +1074,7 @@ export default function TravelPage() {
                         ) : (
                           <ul className="mt-4 space-y-4">
                             {filtered.slice(0, visibleCount).map((r, idx) => (
-                              <li key={r.id || `${r.airline}-${r.departTime}-${r.price}-${idx}`} className="card min-w-0 overflow-hidden transition-shadow hover:shadow-card-hover">
+                              <li key={r.id || `${r.airline}-${r.departTime}-${r.price}-${idx}`} className="card travel-result min-w-0 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_28px_56px_-24px_rgba(8,47,73,0.45)]">
                                 <div className="grid min-w-0 grid-cols-1 sm:grid-cols-[minmax(0,1fr)_190px]">
                                   <div className="min-w-0 p-4 min-[400px]:p-5 sm:p-6">
                                     <div className="flex flex-wrap items-center gap-2">
