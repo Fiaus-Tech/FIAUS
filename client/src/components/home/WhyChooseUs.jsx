@@ -1,69 +1,55 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { Globe2, Code2, Bot, MessageSquareText, Shield, Sparkles } from 'lucide-react';
+import { Quote } from 'lucide-react';
 
 export default function WhyChooseUs() {
-  const { t } = useLanguage();
+  const { language } = useLanguage();
+  const ar = language === 'ar';
 
-  const pillars = [
-    {
-      icon: Globe2,
-      title: t('whyUs.p1.title'),
-      desc: t('whyUs.p1.desc')
-    },
-    {
-      icon: Code2,
-      title: t('whyUs.p2.title'),
-      desc: t('whyUs.p2.desc')
-    },
-    {
-      icon: Bot,
-      title: t('whyUs.p3.title'),
-      desc: t('whyUs.p3.desc')
-    },
-    {
-      icon: MessageSquareText,
-      title: t('whyUs.p4.title'),
-      desc: t('whyUs.p4.desc')
-    }
+  const metrics = [
+    { v: '~8s → <1s', l: ar ? 'زمن فتح شاشة الفوترة' : 'Billing screen load time' },
+    { v: '15,385', l: ar ? 'منتج في كتالوج واحد' : 'Products in one catalog' },
+    { v: '100%', l: ar ? 'بيع يعمل دون إنترنت' : 'Sales keep working offline' },
+    { v: '60/60', l: ar ? 'درجة منصة CareSync' : 'CareSync platform score' },
   ];
 
   return (
-    <section className="relative py-24 sm:py-32 bg-slate-50/60 dark:bg-navy-950/60 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-start max-w-3xl mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t('whyUs.badge')}</span>
+    <section className="py-16 sm:py-20 bg-white dark:bg-navy-900 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5">
+            <p className="text-[11px] font-semibold tracking-[0.32em] uppercase text-[#a8843f] dark:text-[#d8c49a]">
+              {ar ? 'من متجرنا أولاً' : 'Proven in our own store first'}
+            </p>
+            <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight">
+              {ar ? 'نبيع ما نستخدمه كل يوم' : 'We sell what we use every day'}
+            </h2>
+            <div className="mt-6 flex gap-3.5">
+              <Quote className="w-6 h-6 text-[#c6a05c] shrink-0 mt-1" />
+              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                {ar
+                  ? 'نظام نقاط البيع لدينا لم يُبنَ في مكتب — بُني خلف كاونتر سوبرماركت حقيقي، حيث كل ثانية تأخير تعني طابوراً أطول. لهذا صار سريعاً، ويعمل دون اتصال، ولا يضيّع فاتورة واحدة.'
+                  : 'Our POS wasn’t built in an office — it was built behind a real supermarket counter, where every second of delay means a longer queue. That’s why it’s fast, works offline, and never loses a bill.'}
+              </p>
+            </div>
+            <p className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">
+              {ar ? '— فريق فياوس تك، من واقع التشغيل اليومي' : '— The FIAUS Tech team, from daily operations'}
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
-            {t('whyUs.title')}
-          </h2>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {pillars.map((item, idx) => {
-            const Icon = item.icon;
-            return (
+          <div className="lg:col-span-7 grid grid-cols-2 gap-4">
+            {metrics.map((m) => (
               <div
-                key={idx}
-                className="relative rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/90 dark:border-slate-800/90 p-7 shadow-sm hover:shadow-luxury dark:hover:shadow-luxury-dark hover:border-brand-500/40 transition-all duration-300"
+                key={m.l}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-navy-850/70 px-6 py-7 text-center"
               >
-                <div className="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/80 border border-brand-200/80 dark:border-brand-800/80 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-5">
-                  <Icon className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2.5">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                  {item.desc}
-                </p>
+                <p className="text-2xl sm:text-3xl font-extrabold text-[#0a4a57] dark:text-[#e2c484]">{m.v}</p>
+                <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{m.l}</p>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
-

@@ -1,103 +1,137 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import HeroScene from '../3d/HeroScene';
-import { Sparkles, ArrowUpRight, ShieldCheck, Cpu, Globe } from 'lucide-react';
+import { ArrowUpRight, BookOpen, CheckCircle2, WifiOff, Zap } from 'lucide-react';
 
 export default function HeroSection({ onOpenStartProject }) {
-  const { t, isRTL, language } = useLanguage();
+  const { language, isRTL } = useLanguage();
+  const ar = language === 'ar';
 
   const scrollToWork = () => {
-    const el = document.getElementById('selected-work');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.getElementById('recent-work')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const proof = ar
+    ? ['نظام نقاط بيع يعمل فعلياً في متجرنا', 'فوترة دون اتصال + رمز ZATCA', 'إنجليزي / عربي / بنغالي']
+    : ['POS running live in our own supermarket', 'Offline billing + ZATCA QR', 'English / Arabic / Bengali'];
+
   return (
-    <section className="relative min-h-[92vh] flex items-center justify-center pt-28 pb-16 overflow-hidden bg-white dark:bg-navy-900 transition-colors">
-      {/* Background Subtle Tech Grid & Radial Glow */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-60 pointer-events-none" />
-      <div className="absolute inset-0 bg-radial-gradient pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column: Value Proposition & CTAs */}
-          <div className="lg:col-span-7 flex flex-col items-start text-start space-y-6">
-            {/* Top Pill Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-brand-600 dark:bg-brand-400 animate-pulse" />
-              <span>{t('hero.badge')}</span>
-            </div>
-
-            {/* Tagline / Subtitle */}
-            <p className="text-sm sm:text-base font-bold text-brand-600 dark:text-brand-400 tracking-wide">
-              {t('hero.tagline')}
+    <section
+      className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20 text-white"
+      style={{
+        background:
+          'radial-gradient(ellipse 65% 55% at 78% 30%, rgba(198,160,92,0.18) 0%, rgba(198,160,92,0) 60%), linear-gradient(155deg, #07303a 0%, #04222a 50%, #02141a 100%)',
+      }}
+    >
+      <div className="pointer-events-none absolute inset-3 sm:inset-5 border border-[#c6a05c]/20" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
+          <div className="lg:col-span-6">
+            <p className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#d8c49a]">
+              {ar ? 'فياوس تك — أنظمة للتجارة والأعمال' : 'FIAUS Tech — Systems for retail & business'}
             </p>
-
-            {/* Main Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.15]">
-              {t('hero.titleLine1')}{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-sky-500 dark:from-brand-400 dark:to-sky-300">
-                {t('hero.titleHighlight')}
-              </span>{' '}
-              {t('hero.titleLine2')}
+            <h1 className="mt-6 text-4xl sm:text-5xl xl:text-[3.4rem] font-extrabold leading-[1.12] tracking-tight text-[#f6efdd]">
+              {ar ? (
+                <>نبني أنظمة نقاط البيع والويب والذكاء الاصطناعي التي <span className="text-[#e2c484]">تعمل فعلاً</span> في متجرك</>
+              ) : (
+                <>We build POS, web &amp; AI systems that <span className="text-[#e2c484]">actually run</span> your business</>
+              )}
             </h1>
-
-            {/* Subheading */}
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl font-normal">
-              {t('hero.subhead')}
+            <p className="mt-6 text-base sm:text-lg leading-relaxed text-[#d9e2e0]/85 max-w-xl">
+              {ar
+                ? 'لسنا وكالة قوالب جاهزة. نظام نقاط البيع الخاص بنا يخدم متجراً حقيقياً كل يوم — فوترة سريعة، بيع دون اتصال، ومزامنة تلقائية. نبني لعملك بنفس المعيار.'
+                : 'Not a template agency. Our own POS runs a real supermarket every day — fast billing, offline sales, automatic sync. We build for your business to the same standard.'}
             </p>
 
-            {/* Primary & Secondary Action Buttons */}
-            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
+            <div className="mt-8 flex flex-col sm:flex-row gap-3.5">
               <button
                 onClick={onOpenStartProject}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-base font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-xl shadow-md hover:shadow-glow transition-all duration-200 group"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-[#231a08] bg-gradient-to-b from-[#e6c98c] to-[#c6a05c] hover:from-[#efd49c] hover:to-[#d3ae6b] shadow-lg shadow-black/30 transition-all"
               >
-                <Sparkles className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                <span>{t('hero.ctaPrimary')}</span>
-                <ArrowUpRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} />
+                {ar ? 'ابدأ مشروعك' : 'Start a project'}
+                <ArrowUpRight className={`w-4 h-4 ${isRTL ? '-scale-x-100' : ''}`} />
               </button>
-
               <button
                 onClick={scrollToWork}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold text-slate-800 dark:text-slate-100 bg-slate-100/80 dark:bg-navy-800/80 hover:bg-slate-200 dark:hover:bg-navy-750 border border-slate-200 dark:border-slate-700/80 rounded-xl transition-all"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-[#f3e5c3] border border-[#c6a05c]/50 hover:bg-[#c6a05c]/10 transition-colors"
               >
-                <span>{t('hero.ctaSecondary')}</span>
+                {ar ? 'شاهد أحدث أعمالنا' : 'See recent work'}
               </button>
             </div>
 
-            {/* Trust Pillars strip */}
-            <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 w-full grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600 dark:text-slate-400 font-medium">
-              <div className="flex items-center gap-2">
-                <Globe className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
-                <span>{t('hero.trustBadges.global')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
-                <span>{t('hero.trustBadges.engineering')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>{t('hero.trustBadges.performance')}</span>
-              </div>
-            </div>
+            <ul className="mt-9 space-y-2.5 text-sm text-[#d9e2e0]/85">
+              {proof.map((item) => (
+                <li key={item} className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#c6a05c] shrink-0" />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Right Column: Interactive 3D Canvas */}
-          <div className="lg:col-span-5 relative flex items-center justify-center">
-            <div className="w-full relative rounded-2xl overflow-hidden p-2">
-              <HeroScene />
-              
-              {/* Subtle overlay helper tag */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-medium bg-white/70 dark:bg-navy-900/80 backdrop-blur-md border border-slate-200/60 dark:border-slate-700/60 text-slate-600 dark:text-slate-300 shadow-sm pointer-events-none">
-                {language === 'ar' ? 'نموذج ثلاثي الأبعاد تفاعلي • حرك المؤشر' : 'Interactive 3D Visualizer • Drag or Move'}
+          {/* Product showcase */}
+          <div className="lg:col-span-6 relative">
+            <div className="relative rounded-2xl bg-[#062830]/90 border border-[#c6a05c]/25 shadow-[0_32px_70px_rgba(0,0,0,0.5)] p-5 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] tracking-[0.28em] uppercase text-[#d8c49a]">FIAUS Tech POS</p>
+                  <p className="mt-1 font-bold text-[#f6efdd]">{ar ? 'لوحة تحكم المتجر' : 'Store dashboard'}</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/25">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" /> LIVE
+                </span>
+              </div>
+
+              <div className="mt-5 grid grid-cols-3 gap-3 text-center">
+                {[
+                  { v: '15,385', l: ar ? 'منتج' : 'products' },
+                  { v: '<1s', l: ar ? 'بحث وفوترة' : 'search & bill' },
+                  { v: '2', l: ar ? 'فرع' : 'branches' },
+                ].map((s) => (
+                  <div key={s.l} className="rounded-xl bg-white/5 border border-white/10 py-3.5 px-2">
+                    <p className="text-lg sm:text-xl font-extrabold text-[#e2c484]">{s.v}</p>
+                    <p className="text-[11px] text-[#d9e2e0]/70 mt-0.5">{s.l}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 space-y-2.5">
+                {[
+                  { icon: Zap, t: ar ? 'فوترة بالباركود — F8 للدفع والطباعة' : 'Barcode billing — F8 to pay & print' },
+                  { icon: WifiOff, t: ar ? 'البيع يعمل دون إنترنت، والمزامنة تلقائياً' : 'Sells offline, syncs automatically' },
+                  { icon: CheckCircle2, t: ar ? 'رمز QR متوافق مع ZATCA على كل فاتورة' : 'ZATCA QR on every receipt' },
+                ].map(({ icon: Icon, t }) => (
+                  <div key={t} className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-[#e8e2d2]">
+                    <Icon className="w-4 h-4 text-[#c6a05c] shrink-0" />
+                    {t}
+                  </div>
+                ))}
               </div>
             </div>
+
+            <Link
+              to="/publications"
+              className="group absolute -bottom-8 -left-2 sm:left-6 flex items-center gap-3.5 rounded-2xl bg-[#f6efdd] text-[#231a08] pl-3 pr-5 py-3 shadow-[0_20px_45px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 transition-transform"
+            >
+              <img
+                src="/books/ojonma-second-volume-cover.jpg"
+                alt=""
+                className="w-10 h-14 object-cover rounded-sm ring-1 ring-black/15"
+                loading="lazy"
+              />
+              <span>
+                <span className="block text-[10px] font-bold tracking-[0.22em] uppercase text-[#8a6a2f]">FIAUS Publication</span>
+                <span className="block text-sm font-bold mt-0.5" style={{ fontFamily: "'Noto Serif Bengali', serif" }}>
+                  অজন্মা জীবনের ময়নাতদন্ত
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#8a6a2f] mt-0.5">
+                  <BookOpen className="w-3.5 h-3.5" /> {ar ? 'اقرأ الكتاب' : 'Read the book'}
+                </span>
+              </span>
+            </Link>
           </div>
         </div>
       </div>
     </section>
   );
 }
-
