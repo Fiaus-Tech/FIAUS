@@ -44,7 +44,7 @@ router.post('/', async (req, res) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     const upstream = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
