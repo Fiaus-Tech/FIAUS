@@ -11,19 +11,27 @@
     <link rel="canonical" href="https://www.fiaus.com/" />
     <meta name="theme-color" content="#0b0f1f" />
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph / Facebook. Per-route shells (travel/pos/publications/…)
+         are generated at build time by client/scripts/generate-route-shells.mjs
+         and served via vercel.json rewrites; this is the homepage default. -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FIAUS Tech" />
     <meta property="og:url" content="https://www.fiaus.com/" />
     <meta property="og:title" content="FIAUS Tech | Website & App Development" />
     <meta property="og:description" content="Websites, web apps and mobile apps, designed and built in English and Arabic — plus specialist sectors: POS systems, travel, and publishing." />
-    <meta property="og:image" content="https://www.fiaus.com/books/ojonma-second-volume-cover.jpg" />
+    <meta property="og:image" content="https://www.fiaus.com/assets/og/home.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FIAUS Tech — Website & App Development" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://www.fiaus.com/" />
     <meta name="twitter:title" content="FIAUS Tech | Website & App Development" />
     <meta name="twitter:description" content="Websites, web apps and mobile apps in English and Arabic, with full RTL support." />
-    <meta name="twitter:image" content="https://www.fiaus.com/books/ojonma-second-volume-cover.jpg" />
+    <meta name="twitter:image" content="https://www.fiaus.com/assets/og/home.jpg" />
+    <meta name="twitter:image:alt" content="FIAUS Tech — Website & App Development" />
 
     <!-- Fonts: only the weights the site uses, display=swap throughout.
          Plus Jakarta Sans (EN UI), Cairo (AR UI), Hind Siliguri +

@@ -499,8 +499,17 @@ export default function TravelPage() {
   return (
     <main className="bg-white transition-colors dark:bg-navy-900">
       {/* ---------- 1. Hero ---------- */}
-      <section className="bg-[#082f49] text-white">
-        <div className="container-site pt-28 sm:pt-36 pb-12 sm:pb-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#041e33] via-[#082f49] to-[#0c4a6e] text-white">
+        {/* Decorative sky glow + dotted flight path */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-32 end-[-10%] h-96 w-96 rounded-full bg-sky-400/20 blur-3xl" />
+          <div className="absolute bottom-0 start-[-6%] h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
+          <svg className="absolute inset-x-0 top-16 h-64 w-full text-sky-300/25" viewBox="0 0 1200 260" fill="none" preserveAspectRatio="none">
+            <path d="M-20 220 C 260 60, 520 240, 760 110 S 1120 40, 1240 90" stroke="currentColor" strokeWidth="2" strokeDasharray="3 10" strokeLinecap="round" />
+          </svg>
+          <Plane className="absolute end-[12%] top-24 hidden h-7 w-7 rotate-45 text-sky-200/50 lg:block" />
+        </div>
+        <div className="container-site relative pt-28 sm:pt-32 pb-24 sm:pb-28">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-sky-100/70">
             <Link to="/" className="transition-colors hover:text-white">{t('Home', 'الرئيسية')}</Link>
             <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -539,40 +548,68 @@ export default function TravelPage() {
                   {t('Ask on WhatsApp', 'اسأل عبر واتساب')}
                 </a>
               </div>
+
+              {/* Popular route chips — load straight into the search below */}
+              <p className="mt-9 text-[11px] font-bold uppercase tracking-[0.2em] text-sky-200/80">
+                {t('Popular routes', 'خطوط شائعة')}
+              </p>
+              <ul className="mt-3 flex max-w-xl flex-wrap gap-2">
+                {popularRoutes.slice(0, 6).map(([a, b]) => (
+                  <li key={`${a}-${b}`}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFrom(a); setTo(b); resetSearch();
+                        document.getElementById('flight-search')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/35 bg-white/5 px-3.5 py-1.5 text-sm font-semibold text-sky-50 transition-colors hover:border-amber-300/70 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                    >
+                      <Plane className="h-3.5 w-3.5 rotate-45 text-amber-300" aria-hidden="true" />
+                      <span dir="ltr">{airportByCode(a)?.city} {a} → {airportByCode(b)?.city} {b}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-sky-50/90">
+                {[
+                  { icon: BadgeCheck, text: t('Personally confirmed before issuing', 'تأكيد شخصي قبل الإصدار') },
+                  { icon: Ticket, text: t('Ticket + cargo, one desk', 'التذكرة والشحن من مكتب واحد') },
+                  { icon: MapPin, text: t('Inside Fresh Basket Supermarket', 'داخل سوبرماركت فريش باسكت') },
+                ].map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-center gap-2">
+                    <Icon className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />{text}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="max-w-md overflow-hidden rounded-xl bg-white text-slate-900 shadow-panel lg:ms-auto">
-                <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-sky-800">
-                    {t('Ticket & cargo, one roof', 'التذاكر والشحن تحت سقف واحد')}
-                  </p>
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden="true" />
-                </div>
-                <ul className="divide-y divide-slate-100">
-                  {[
-                    { icon: Ticket, text: t('Air Ticket', 'تذاكر طيران') },
-                    { icon: Package, text: t('Cargo Service', 'خدمة الشحن') },
-                    { icon: Globe, text: t('Worldwide Ticketing', 'تذاكر حول العالم') },
-                  ].map(({ icon: Icon, text }) => (
-                    <li key={text} className="flex items-center gap-3 px-6 py-3.5 text-[15px] font-medium">
-                      <Icon className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
-                      {text}
-                    </li>
-                  ))}
-                </ul>
-                <div className="flex flex-wrap gap-1.5 border-t border-slate-200 bg-sky-50 px-6 py-4">
-                  {['BD', 'IN', 'PK', 'PH'].map((c) => (
-                    <span key={c} className="rounded-md border border-sky-200 bg-white px-2 py-0.5 font-mono text-xs font-bold text-sky-800">{c}</span>
-                  ))}
-                  <span className="px-1 py-0.5 text-sm text-slate-600">{t('and many other countries…', 'ودول كثيرة أخرى…')}</span>
-                </div>
-              </div>
+            <div className="relative lg:col-span-5">
+              <figure className="relative mx-auto max-w-[340px] lg:ms-auto lg:me-4">
+                <div aria-hidden="true" className="absolute -inset-3 rounded-[1.4rem] border border-sky-300/25" />
+                <img
+                  src="/assets/travel/poster-1.jpg"
+                  alt={t('FIAUS Travel Agency poster — Fly Smarter. Ship Faster.', 'ملصق وكالة فياوس للسفر')}
+                  width="900"
+                  height="1205"
+                  loading="eager"
+                  decoding="async"
+                  className="relative h-[380px] w-full rounded-2xl border border-white/25 object-cover object-top shadow-[0_30px_60px_rgba(0,0,0,0.45)] sm:h-[440px]"
+                />
+                <figcaption className="absolute -bottom-5 start-4 end-4 flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-slate-900 shadow-panel sm:-start-6 sm:end-auto">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-700 text-white">
+                    <Zap className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="text-sm leading-snug">
+                    <strong className="block">{t('Live fares below', 'أسعار مباشرة بالأسفل')}</strong>
+                    <span className="text-slate-600">{t('Personally confirmed on WhatsApp', 'تأكيد شخصي عبر واتساب')}</span>
+                  </span>
+                </figcaption>
+              </figure>
             </div>
           </div>
 
           {/* Contact strip */}
-          <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-sky-200/25 bg-sky-200/25 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-sky-200/25 bg-sky-200/25 sm:grid-cols-2 lg:grid-cols-4">
             {contactItems.map(({ icon: Icon, label, value, href }) => {
               const inner = (
                 <>
@@ -595,8 +632,9 @@ export default function TravelPage() {
       </section>
 
       {/* ---------- 2. Flight search ---------- */}
-      <section id="flight-search" className="section-y scroll-mt-24">
+      <section id="flight-search" className="relative z-10 -mt-14 scroll-mt-24 pb-16 sm:-mt-16 sm:pb-20">
         <div className="container-site">
+          <div className="rounded-2xl border border-sky-100 bg-white p-5 shadow-[0_24px_60px_rgba(8,47,73,0.22)] ring-1 ring-sky-900/5 dark:border-slate-800 dark:bg-navy-850 sm:p-8">
           <SectionHead
             eyebrow={t('Flight search', 'بحث الطيران')}
             title={t('Find your flight', 'ابحث عن رحلتك')}
@@ -606,7 +644,7 @@ export default function TravelPage() {
             )}
           />
 
-          <form onSubmit={onSearch} className="card mt-10 p-5 sm:p-8" noValidate>
+          <form onSubmit={onSearch} className="mt-7 rounded-xl bg-sky-50/70 p-4 dark:bg-navy-900/60 sm:p-6" noValidate>
             <fieldset>
               <legend className="sr-only">{t('Trip type', 'نوع الرحلة')}</legend>
               <div className="inline-flex rounded-lg border border-slate-300 p-1 dark:border-slate-700" role="radiogroup" aria-label={t('Trip type', 'نوع الرحلة')}>
@@ -702,6 +740,7 @@ export default function TravelPage() {
             )}
 
           </form>
+          </div>
 
           {/* ---------- Live results ---------- */}
           <div ref={resultsRef} className="scroll-mt-24" aria-live="polite">
@@ -1320,14 +1359,14 @@ export default function TravelPage() {
       </section>
 
       {/* ---------- 7. Posters ---------- */}
-      <section className="section-y">
+      <section className="py-12 sm:py-16">
         <div className="container-site">
           <SectionHead
             eyebrow={t('FIAUS Travel Agency', 'وكالة فياوس للسفر')}
             title={t('Ticket or cargo — one desk', 'تذكرة أو شحن — مكتب واحد')}
             lead={t('Your ticket and cargo, all solutions under one roof at Fresh Basket Supermarket.', 'تذكرتك وشحنك، كل الحلول تحت سقف واحد في سوبرماركت فريش باسكت.')}
           />
-          <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="mx-auto mt-8 grid max-w-xl grid-cols-1 gap-5 sm:grid-cols-2">
             {[
               {
                 src: '/assets/travel/poster-1.jpg',
@@ -1347,7 +1386,9 @@ export default function TravelPage() {
               },
             ].map((p) => (
               <figure key={p.src} className="card overflow-hidden">
-                <img src={p.src} alt={p.alt} width="900" height="1205" loading="lazy" decoding="async" className="h-auto w-full" />
+                <a href={p.src} target="_blank" rel="noopener noreferrer" aria-label={t('Open full poster', 'افتح الملصق كاملاً')} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+                  <img src={p.src} alt={p.alt} width="900" height="1205" loading="lazy" decoding="async" className="h-64 w-full object-cover object-top sm:h-72" />
+                </a>
                 <figcaption className="border-t border-slate-200 px-5 py-3.5 text-sm font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200">
                   {p.caption}
                 </figcaption>

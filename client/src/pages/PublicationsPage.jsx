@@ -252,15 +252,23 @@ export default function PublicationsPage() {
   return (
     <main className="bg-white dark:bg-navy-950 transition-colors">
       {/* Series hero */}
-      <section className="bg-[#04222a]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-16 sm:pb-20">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#03181e] via-[#04222a] to-[#07303a]">
+        {/* Literary backdrop: gold glow + oversized Bengali watermark */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute left-1/2 top-24 h-80 w-[42rem] max-w-none -translate-x-1/2 rounded-full bg-[#c6a05c]/15 blur-3xl" />
+          <span style={bnSerif} className="absolute -top-6 left-1/2 -translate-x-1/2 select-none whitespace-nowrap text-[11rem] font-bold leading-none text-white/[0.04] sm:text-[15rem]">
+            অজন্মা
+          </span>
+          <span className="absolute inset-x-8 top-24 hidden h-px bg-gradient-to-r from-transparent via-[#c6a05c]/40 to-transparent sm:block" />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-10 sm:pb-12">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-[#d9e2e0]/70">
             <Link to="/" className="hover:text-white transition-colors">Home</Link>
             <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
             <span aria-current="page" className="text-[#e8dab8]">Publications</span>
           </nav>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20 text-center">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20 text-center">
           <p className="text-[11px] sm:text-xs font-semibold tracking-[0.35em] uppercase text-[#d8c49a]">
             FIAUS Publication
           </p>
@@ -280,27 +288,39 @@ export default function PublicationsPage() {
             যে জীবন জন্মায়নি, তার গল্প থেকে শুরু — আর যে জীবন কখনো মরেনি,
             সেখানে গিয়ে শেষ। প্রথম খণ্ড থেকে পড়া শুরু করুন, তারপর দ্বিতীয় খণ্ড।
           </p>
-          <p style={bnSerif} className="mt-6 text-lg text-[#f3e5c3]">ফাহাদ</p>
+          <p style={bnSerif} className="mt-6 text-lg text-[#f3e5c3]">— ফাহাদ —</p>
+          <blockquote style={bnSerif} className="mx-auto mt-8 max-w-xl text-lg italic leading-relaxed text-[#e8dab8]/90 sm:text-xl">
+            “কিছু মানুষ জীবনে আসে থেকে যাওয়ার জন্য নয়,
+            সারা জীবন মনে থেকে যাওয়ার জন্য।”
+          </blockquote>
+          <ul style={bnSans} className="mt-8 flex flex-wrap items-center justify-center gap-2.5 text-sm font-semibold text-[#e8dab8]">
+            {['২ খণ্ড', '৩৮টি অধ্যায়', '২৯৩ পৃষ্ঠা', 'PDF — বিনামূল্যে পড়ুন'].map((chip) => (
+              <li key={chip} className="border border-[#c6a05c]/50 bg-white/[0.03] px-3.5 py-1.5">{chip}</li>
+            ))}
+          </ul>
 
           {/* Both covers, in order */}
-          <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-10 sm:gap-8 lg:gap-14">
+          <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-10 sm:gap-8 lg:gap-14">
             {volumes.map((volume, idx) => (
               <React.Fragment key={volume.id}>
                 {idx > 0 && (
                   <ArrowRight className="hidden sm:block w-8 h-8 shrink-0 text-[#c6a05c]/80 rotate-90 sm:rotate-0" />
                 )}
-                <a href={`#${volume.id}`} className="group flex flex-col items-center">
-                  <span className="block border border-[#c6a05c]/40 bg-[#07303a] p-2.5">
-                    <img
-                      src={volume.cover}
-                      alt={`অজন্মা জীবনের ময়নাতদন্ত — ${volume.label} বইয়ের প্রচ্ছদ`}
-                      width="660"
-                      height="1020"
-                      className="w-48 sm:w-56 xl:w-64 h-auto"
-                      loading="lazy"
-                      decoding="async"
-                    />
+                <a href={`#${volume.id}`} className="group flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05c] focus-visible:ring-offset-4 focus-visible:ring-offset-[#04222a]">
+                  <span className={`block border border-[#c6a05c]/60 bg-[#07303a] p-2.5 shadow-[0_35px_60px_rgba(0,0,0,0.55)] ring-1 ring-black/40 transition-transform duration-300 group-hover:rotate-0 group-hover:-translate-y-1.5 ${idx === 0 ? '-rotate-2' : 'rotate-2'}`}>
+                    <span className="block border border-[#c6a05c]/30 p-1">
+                      <img
+                        src={volume.cover}
+                        alt={`অজন্মা জীবনের ময়নাতদন্ত — ${volume.label} বইয়ের প্রচ্ছদ`}
+                        width="660"
+                        height="1020"
+                        className="w-52 sm:w-64 xl:w-72 h-auto"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </span>
                   </span>
+                  <span aria-hidden="true" className="mt-5 h-px w-56 bg-gradient-to-r from-transparent via-[#c6a05c]/70 to-transparent sm:w-72" />
                   <span style={bnSerif} className="mt-6 text-xl font-bold text-[#f3e5c3] group-hover:text-[#e2c484] transition-colors">
                     {volume.label}
                   </span>

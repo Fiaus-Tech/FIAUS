@@ -8,6 +8,118 @@
       "destination": "/api"
     },
     {
+      "source": "/travel",
+      "destination": "/travel.html"
+    },
+    {
+      "source": "/travel/",
+      "destination": "/travel.html"
+    },
+    {
+      "source": "/pos",
+      "destination": "/pos.html"
+    },
+    {
+      "source": "/pos/",
+      "destination": "/pos.html"
+    },
+    {
+      "source": "/publications",
+      "destination": "/publications.html"
+    },
+    {
+      "source": "/publications/",
+      "destination": "/publications.html"
+    },
+    {
+      "source": "/services",
+      "destination": "/services.html"
+    },
+    {
+      "source": "/services/",
+      "destination": "/services.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/projects.html"
+    },
+    {
+      "source": "/projects/",
+      "destination": "/projects.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/about/",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/ai-solutions",
+      "destination": "/ai-solutions.html"
+    },
+    {
+      "source": "/ai-solutions/",
+      "destination": "/ai-solutions.html"
+    },
+    {
+      "source": "/process",
+      "destination": "/process.html"
+    },
+    {
+      "source": "/process/",
+      "destination": "/process.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/faq/",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/contact/",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/start-a-project",
+      "destination": "/start-a-project.html"
+    },
+    {
+      "source": "/start-a-project/",
+      "destination": "/start-a-project.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/blog/",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/privacy/",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/terms/",
+      "destination": "/terms.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

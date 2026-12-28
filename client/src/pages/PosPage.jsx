@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import SectorSamples from '../components/common/SectorSamples';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { ArrowUpRight, ChevronRight, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Barcode, ChevronRight, MessageCircle, QrCode, WifiOff } from 'lucide-react';
 
 const LIVE_DEMO = 'https://fiaus-tech-pos.vercel.app/login';
 const WHATSAPP =
@@ -35,8 +35,20 @@ export default function PosPage({ onOpenStartProject }) {
   return (
     <main className="bg-white dark:bg-navy-900 transition-colors">
       {/* Sector header */}
-      <section className="bg-[#04342a] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-14 sm:pb-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#02231c] via-[#04342a] to-[#065f46] text-white">
+        {/* Retail backdrop: dotted grid + barcode stripes */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div
+            className="absolute inset-0 opacity-[0.14]"
+            style={{ backgroundImage: 'radial-gradient(circle, #6ee7b7 1px, transparent 1px)', backgroundSize: '26px 26px' }}
+          />
+          <div className="absolute -top-28 end-[-8%] h-96 w-96 rounded-full bg-emerald-400/20 blur-3xl" />
+          <div
+            className="absolute bottom-0 start-0 h-24 w-56 opacity-20 [mask-image:linear-gradient(to_top,black,transparent)]"
+            style={{ background: 'repeating-linear-gradient(90deg, #a7f3d0 0 3px, transparent 3px 8px, #a7f3d0 8px 9px, transparent 9px 15px, #a7f3d0 15px 19px, transparent 19px 24px)' }}
+          />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-14 sm:pb-20">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-emerald-100/70">
             <Link to="/" className="hover:text-white transition-colors">{ar ? 'الرئيسية' : 'Home'}</Link>
             <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -82,11 +94,65 @@ export default function PosPage({ onOpenStartProject }) {
                   {ar ? 'كيف يعمل دون اتصال؟' : 'How offline billing works'}
                 </Link>
               </p>
+              <ul className="mt-8 flex flex-wrap gap-2">
+                {(ar
+                  ? ['15,385 منتجاً', 'فرعان حيّان', 'بيع دون إنترنت', 'ZATCA على كل فاتورة', 'طباعة 58/80مم']
+                  : ['15,385 products', '2 live branches', 'Sells fully offline', 'ZATCA on every receipt', '58/80mm printing']
+                ).map((chip) => (
+                  <li key={chip} className="rounded-full border border-emerald-200/35 bg-white/5 px-3.5 py-1.5 text-sm font-semibold text-emerald-50">
+                    {chip}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Receipt-style spec sheet */}
+            {/* Billing terminal visual + receipt-style spec sheet.
+                NOTE: no real POS screenshot exists in the repo (projects/p3 is
+                TECH-GURD), so this is an illustrative sale-screen mock. */}
             <div className="lg:col-span-5">
-              <div className="bg-[#fdfdf8] text-slate-900 rounded-sm shadow-[0_24px_50px_rgba(0,0,0,0.35)] px-6 py-7 sm:px-8 max-w-md lg:ms-auto">
+              <div aria-hidden="true" className="relative z-10 mx-auto max-w-md overflow-hidden rounded-2xl border border-emerald-200/25 bg-[#06231d]/95 shadow-[0_30px_60px_rgba(0,0,0,0.45)] lg:ms-auto">
+                <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3">
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  <span className="ms-2 text-xs font-bold tracking-[0.18em] text-emerald-100/90">FIAUS TECH POS</span>
+                  <span className="ms-auto inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200">
+                    <WifiOff className="h-3 w-3" /> {ar ? 'يعمل دون اتصال' : 'Offline-ready'}
+                  </span>
+                </div>
+                <div className="px-5 py-4">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-emerald-50/70">
+                    <Barcode className="h-4 w-4 shrink-0 text-emerald-300" />
+                    <span className="truncate">{ar ? 'امسح الباركود أو ابحث في 15,385 منتجاً…' : 'Scan barcode or search 15,385 products…'}</span>
+                    <span className="ms-auto shrink-0 rounded bg-emerald-400/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-200">&lt; 1s</span>
+                  </div>
+                  <ul className="mt-3 divide-y divide-white/[0.07] text-sm">
+                    {(ar
+                      ? [['أرز 5 كغ', '× 1', '24.95'], ['حليب طازج 1 لتر', '× 2', '13.00'], ['بيض 30 حبة', '× 1', '18.50']]
+                      : [['Rice 5kg', '× 1', '24.95'], ['Fresh milk 1L', '× 2', '13.00'], ['Eggs 30 pcs', '× 1', '18.50']]
+                    ).map(([name, qty, price]) => (
+                      <li key={name} className="flex items-baseline gap-3 py-2.5">
+                        <span className="min-w-0 flex-1 truncate font-medium text-emerald-50">{name}</span>
+                        <span className="font-mono text-xs text-emerald-100/60">{qty}</span>
+                        <span className="font-mono font-semibold tabular-nums text-white">{price}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-dashed border-white/15 pt-3.5">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100/80">
+                      <QrCode className="h-4 w-4 text-emerald-300" /> ZATCA QR
+                    </span>
+                    <span className="ms-auto text-end">
+                      <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-100/60">{ar ? 'الإجمالي' : 'Total'} · SAR</span>
+                      <span className="block font-mono text-xl font-extrabold tabular-nums text-white">56.45</span>
+                    </span>
+                    <span className="rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-extrabold text-emerald-950">
+                      F8 · {ar ? 'دفع وطباعة' : 'Pay & print'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="relative z-0 mx-auto -mt-5 max-w-[400px] rotate-1 bg-[#fdfdf8] text-slate-900 rounded-sm shadow-[0_24px_50px_rgba(0,0,0,0.35)] px-6 pt-9 pb-7 sm:px-8 lg:ms-auto lg:me-6">
                 <p className="text-center text-[11px] font-semibold tracking-[0.3em] uppercase text-slate-500">FIAUS Tech POS</p>
                 <p className="mt-2 text-center font-bold text-lg">{ar ? 'يعمل الآن في متجرنا' : 'Running in our store today'}</p>
                 <div className="my-5 border-t border-dashed border-slate-300" />

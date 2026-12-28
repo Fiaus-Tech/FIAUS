@@ -2,8 +2,8 @@ import React, { lazy, Suspense } from 'react';
 import HeroSection from '../components/home/HeroSection';
 
 // Below-the-fold sections load as separate chunks so the hero paints first.
-// Order: development first (services, work, packages), specialist sectors
-// further down, then FAQ and the closing call to action.
+// Order: sector gateway cards right after the hero (development card first,
+// so the core offer stays primary), then services/work/packages, FAQ, CTA.
 const ServicesSection = lazy(() => import('../components/home/ServicesSection'));
 const ProjectsShowcase = lazy(() => import('../components/home/ProjectsShowcase'));
 const RecentWorkSection = lazy(() => import('../components/home/RecentWorkSection'));
@@ -23,13 +23,13 @@ export default function HomePage({ onOpenStartProject }) {
     <div className="flex min-h-screen flex-col">
       <HeroSection onOpenStartProject={onOpenStartProject} />
       <Suspense fallback={<SectionPlaceholder />}>
+        <SectorsSection />
         <ServicesSection onOpenStartProject={onOpenStartProject} />
         <ProjectsShowcase />
         <RecentWorkSection />
         <PackagesSection onOpenStartProject={onOpenStartProject} />
         <WhyChooseUs />
         <ProcessSection />
-        <SectorsSection />
         <FAQSection />
         <CTASection onOpenStartProject={onOpenStartProject} />
       </Suspense>

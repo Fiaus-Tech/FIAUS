@@ -1,0 +1,163 @@
+// Per-route static shells for social/SEO meta.
+//
+// The SPA serves one index.html for every route, so link crawlers
+// (Facebook, WhatsApp, X, ...) saw the same og:image everywhere —
+// previously the book cover, even for the homepage. After `vite build`
+// this script copies dist/index.html to dist/<route>.html with that
+// route's title/description/canonical/OG/Twitter tags swapped in.
+// vercel.json rewrites /travel -> /travel.html etc. (before the SPA
+// fallback), so crawlers get correct meta while React Router still
+// boots from the same bundle and renders the matching page.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const SITE = 'https://www.fiaus.com';
+const OG = (name) => `${SITE}/assets/og/${name}.jpg`;
+
+const HOME_DESC =
+  'FIAUS Tech designs and builds websites, web apps and mobile apps in English and Arabic. Specialist sectors: POS systems for retail, FIAUS Travel Agency, and FIAUS Publication books.';
+
+// route -> meta. og defaults to the home image; sector routes use their own.
+const ROUTES = {
+  travel: {
+    title: 'FIAUS Travel Agency | Air Tickets & Cargo — Saudi Arabia & Worldwide',
+    description:
+      'FIAUS Travel Agency — air tickets and cargo from Saudi Arabia to Bangladesh, India, Pakistan, the Philippines and worldwide. Fly smarter. Ship faster.',
+    og: OG('travel'),
+    ogAlt: 'FIAUS Travel Agency — Air Tickets & Cargo',
+    themeColor: '#062a5e',
+  },
+  pos: {
+    title: 'FIAUS POS System | Retail POS for Supermarkets & Shops',
+    description:
+      'FIAUS POS System — fast retail billing for supermarkets and shops, with full offline selling and a ZATCA QR on every bill. The POS that never stops selling.',
+    og: OG('pos'),
+    ogAlt: 'FIAUS POS System — the POS that never stops selling',
+    themeColor: '#064e3b',
+  },
+  publications: {
+    title: 'FIAUS Publication | অজন্মা জীবনের ময়নাতদন্ত — প্রথম ও দ্বিতীয় খণ্ড',
+    description:
+      'অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ-এর উপন্যাসের প্রথম ও দ্বিতীয় খণ্ড। Read both volumes free online at FIAUS Publication.',
+    og: OG('publications'),
+    ogAlt: 'FIAUS Publication — অজন্মা জীবনের ময়নাতদন্ত, প্রথম ও দ্বিতীয় খণ্ড',
+    themeColor: '#083a3e',
+  },
+  services: {
+    title: 'Services | FIAUS Tech — Website & App Development',
+    description:
+      'Website, web app and mobile app development services from FIAUS Tech — designed and built in English and Arabic with full RTL support.',
+  },
+  projects: {
+    title: 'Projects | FIAUS Tech — Websites & Apps We Built',
+    description:
+      'Selected FIAUS Tech work: e-commerce stores, healthcare platforms, contracting sites and more, built in English and Arabic.',
+  },
+  about: {
+    title: 'About | FIAUS Tech',
+    description:
+      'FIAUS Tech is a website and app development company with specialist sectors: POS systems for retail, FIAUS Travel Agency, and FIAUS Publication.',
+  },
+  'ai-solutions': {
+    title: 'AI Solutions | FIAUS Tech',
+    description:
+      'AI assistants and automation for your website or shop, built by FIAUS Tech in English and Arabic.',
+  },
+  process: {
+    title: 'Our Process | FIAUS Tech',
+    description:
+      'How FIAUS Tech designs, builds and launches websites, web apps and mobile apps — step by step.',
+  },
+  faq: {
+    title: 'FAQ | FIAUS Tech',
+    description:
+      'Answers about FIAUS Tech website and app development, the FIAUS POS System, travel agency and publications.',
+  },
+  contact: {
+    title: 'Contact | FIAUS Tech',
+    description:
+      'Contact FIAUS Tech for website and app development, the FIAUS POS System, air tickets and cargo, or FIAUS Publication books.',
+  },
+  'start-a-project': {
+    title: 'Start a Project | FIAUS Tech',
+    description:
+      'Tell FIAUS Tech about your website, web app or mobile app project and get a quote in English or Arabic.',
+  },
+  blog: {
+    title: 'Blog | FIAUS Tech',
+    description:
+      'Notes from FIAUS Tech on building websites and apps, running a supermarket POS in Saudi Arabia, and ZATCA receipts.',
+  },
+  privacy: {
+    title: 'Privacy Policy | FIAUS Tech',
+    description: 'How FIAUS Tech handles your information on fiaus.com.',
+  },
+  terms: {
+    title: 'Terms of Service | FIAUS Tech',
+    description: 'Terms for using fiaus.com and FIAUS Tech services.',
+  },
+};
+
+const esc = (s) =>
+  s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+function replaceOnce(html, pattern, replacement, label) {
+  if (!pattern.test(html)) {
+    throw new Error(`generate-route-shells: pattern not found for ${label}`);
+  }
+  return html.replace(pattern, replacement);
+}
+
+const meta = (attr, key, value) =>
+  new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`);
+
+function shell(template, route, cfg) {
+  const url = `${SITE}/${route}`;
+  const og = cfg.og ?? OG('home');
+  const ogAlt = cfg.ogAlt ?? 'FIAUS Tech — Website & App Development';
+  const description = cfg.description ?? HOME_DESC;
+  let html = template;
+  html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${esc(cfg.title)}</title>`, 'title');
+  html = replaceOnce(html, meta('name', 'description'), `$1${esc(description)}$2`, 'description');
+  html = replaceOnce(
+    html,
+    /(<link rel="canonical" href=")[^"]*(")/,
+    `$1${url}$2`,
+    'canonical',
+  );
+  if (cfg.themeColor) {
+    html = replaceOnce(html, meta('name', 'theme-color'), `$1${cfg.themeColor}$2`, 'theme-color');
+  }
+  for (const [key, value] of [
+    ['og:url', url],
+    ['og:title', cfg.title],
+    ['og:description', description],
+    ['og:image', og],
+    ['og:image:alt', ogAlt],
+  ]) {
+    html = replaceOnce(html, meta('property', key), `$1${esc(value)}$2`, key);
+  }
+  for (const [key, value] of [
+    ['twitter:url', url],
+    ['twitter:title', cfg.title],
+    ['twitter:description', description],
+    ['twitter:image', og],
+    ['twitter:image:alt', ogAlt],
+  ]) {
+    html = replaceOnce(html, meta('name', key), `$1${esc(value)}$2`, key);
+  }
+  return html;
+}
+
+const indexPath = join(dist, 'index.html');
+if (!existsSync(indexPath)) {
+  throw new Error(`generate-route-shells: ${indexPath} missing — run vite build first`);
+}
+const template = readFileSync(indexPath, 'utf8');
+
+for (const [route, cfg] of Object.entries(ROUTES)) {
+  writeFileSync(join(dist, `${route}.html`), shell(template, route, cfg));
+  console.log(`route shell: /${route} -> dist/${route}.html`);
+}
