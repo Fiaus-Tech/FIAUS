@@ -42,7 +42,7 @@ router.post('/', async (req, res) => {
 
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(), 55000);
     const upstream = await fetch(
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',
       {
