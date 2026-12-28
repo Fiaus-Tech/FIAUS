@@ -14,7 +14,7 @@ const defaultSettings = {
   phone: '+966 51 126 9264',
   whatsapp: '+966511269264',
   telegram: 'https://t.me/fiaustech',
-  websiteUrl: 'https://fiaus.tech',
+  websiteUrl: 'https://www.fiaus.com',
   socialLinks: {
     facebook: 'https://facebook.com/fiaustech',
     instagram: 'https://instagram.com/fiaustech',
