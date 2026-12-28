@@ -47,13 +47,13 @@ export default function AboutPage({ onOpenStartProject }) {
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
             {language === 'ar'
-              ? 'نبني حلولاً رقمية وأنظمة ذكاء اصطناعي تقود المستقبل'
-              : 'Engineering Purpose-Driven Digital Experiences & Intelligent AI Systems'}
+              ? 'مطوّر وصاحب متجر وكاتب — نبني ما نعيشه'
+              : 'Developer, store owner, author — we build what we live'}
           </h1>
           <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
             {language === 'ar'
-              ? 'فياوس تك هي وكالة رقمية وحلول ذكاء اصطناعي حديثة، تأسست لتمكين الشركات الطموحة في المملكة العربية السعودية وحول العالم من خلال أنظمة تقنية عالية الكفاءة وتطبيقات مخصصة.'
-              : 'FIAUS Tech is an international Digital & AI Agency engineered to empower forward-looking businesses across Saudi Arabia and global markets with high-performance web systems, custom AI automation, and scalable cloud products.'}
+              ? 'بدأت فياوس تك من خلف كاونتر سوبرماركت حقيقي في السعودية: بنينا نظام نقاط البيع لمتجرنا أولاً، ثم صرنا نبني للآخرين بنفس المعيار — أنظمة سريعة تعمل دون اتصال ولا تضيّع عملك. وإلى جانب التقنية، ننشر الكتب عبر FIAUS Publication.'
+              : 'FIAUS Tech started behind the counter of a real supermarket in Saudi Arabia: we built the POS for our own store first, then started building for others to the same standard — fast systems that work offline and never lose your business. Alongside technology, we publish books through FIAUS Publication.'}
           </p>
         </div>
 

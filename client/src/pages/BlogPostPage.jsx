@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { fetchBlogPostBySlug } from '../services/api';
+import { localBlogPosts } from '../data/blogPosts';
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,12 +25,19 @@ export default function BlogPostPage({ onOpenStartProject }) {
     const loadPost = async () => {
       setLoading(true);
       try {
-        const res = await fetchBlogPostBySlug(slug);
-        if (res.success && res.data) {
-          setPost(res.data);
+        const local = localBlogPosts.find((b) => b.slug === slug);
+        if (local) {
+          setPost(local);
+        } else {
+          const res = await fetchBlogPostBySlug(slug);
+          if (res.success && res.data) {
+            setPost(res.data);
+          }
         }
       } catch (e) {
-        console.error('Failed to load blog post', e);
+        const local = localBlogPosts.find((b) => b.slug === slug);
+        if (local) setPost(local);
+        else console.error('Failed to load blog post', e);
       } finally {
         setLoading(false);
       }

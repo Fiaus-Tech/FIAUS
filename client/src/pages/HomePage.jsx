@@ -1,6 +1,6 @@
 import React from 'react';
 import HeroSection from '../components/home/HeroSection';
-import ProjectsShowcase from '../components/home/ProjectsShowcase';
+import RecentWorkSection from '../components/home/RecentWorkSection';
 import ServicesSection from '../components/home/ServicesSection';
 import AISection from '../components/home/AISection';
 import WhyChooseUs from '../components/home/WhyChooseUs';
@@ -12,14 +12,13 @@ export default function HomePage({ onOpenStartProject }) {
   return (
     <div className="flex flex-col min-h-screen">
       <HeroSection onOpenStartProject={onOpenStartProject} />
-      <ProjectsShowcase />
+      <RecentWorkSection />
+      <WhyChooseUs />
       <ServicesSection onOpenStartProject={onOpenStartProject} />
       <AISection onOpenStartProject={onOpenStartProject} />
-      <WhyChooseUs />
       <ProcessSection />
       <FAQSection />
       <CTASection onOpenStartProject={onOpenStartProject} />
     </div>
   );
 }
-

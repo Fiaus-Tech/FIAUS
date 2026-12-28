@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { fetchBlogPosts } from '../services/api';
+import { localBlogPosts } from '../data/blogPosts';
 import { Sparkles, BookOpen, Clock, ArrowUpRight, Search, Calendar, User } from 'lucide-react';
 
-const starterBlogPosts = [
+const starterBlogPosts = [...localBlogPosts,
   {
     _id: 'blog_1',
     title: 'AI Automation for Modern Businesses: Transforming Operations with Autonomous Agents',
