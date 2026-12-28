@@ -32,6 +32,7 @@ export default function Navbar({ onOpenStartProject }) {
     { name: t('nav.work'), path: '/projects' },
     { name: t('nav.aiSolutions'), path: '/ai-solutions' },
     { name: t('nav.process'), path: '/process' },
+    { name: language === 'ar' ? 'المنشورات' : 'Publications', path: '/publications' },
     { name: t('nav.about'), path: '/about' },
     { name: t('nav.contact'), path: '/contact' }
   ];

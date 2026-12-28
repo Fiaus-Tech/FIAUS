@@ -117,6 +117,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/publications" className="text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                  {language === 'ar' ? 'المنشورات' : 'Publications'}
+                </Link>
+              </li>
+              <li>
                 <Link to="/faq" className="text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
                   {language === 'ar' ? 'الأسئلة الشائعة' : 'FAQ'}
                 </Link>
