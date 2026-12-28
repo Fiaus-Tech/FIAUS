@@ -41,21 +41,13 @@ export default function FloatingWhatsApp() {
         rel="noopener noreferrer"
         aria-label={labelText}
         title={tooltipText}
-        className={`group fixed z-40 flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-[#1ebe5d] to-[#25d366] text-white shadow-lg shadow-emerald-600/30 hover:shadow-xl hover:shadow-emerald-500/50 hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-400/50 transition-all duration-300 bottom-5 sm:bottom-6 ${
+        className={`group fixed bottom-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#128c4a] text-white shadow-panel transition-colors hover:bg-[#0e7a3f] sm:bottom-6 sm:h-14 sm:w-14 ${
           isRTL ? 'left-5 sm:left-6' : 'right-5 sm:right-6'
         }`}
       >
-      {/* Subtle pulsing ring animation */}
-      <span className="absolute inset-0 rounded-full bg-[#25d366] opacity-30 group-hover:animate-ping pointer-events-none" />
-
-      {/* Online Status Dot */}
-      <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-3 h-3 bg-white rounded-full flex items-center justify-center shadow-xs">
-        <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-      </span>
-
       {/* Official WhatsApp SVG Glyph */}
       <svg
-        className="w-6 h-6 sm:w-7 sm:h-7 fill-current relative z-10 drop-shadow-sm"
+        className="relative z-10 h-6 w-6 fill-current sm:h-7 sm:w-7"
         viewBox="0 0 24 24"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
@@ -65,7 +57,7 @@ export default function FloatingWhatsApp() {
 
       {/* Desktop Hover Tooltip */}
       <span
-        className={`hidden md:block absolute top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950/90 dark:bg-navy-900/95 text-white shadow-xl backdrop-blur-md border border-slate-800/80 pointer-events-none opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ${
+        className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink-950 px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-panel transition-opacity duration-150 group-hover:opacity-100 md:block ${
           isRTL ? 'left-full ml-3.5' : 'right-full mr-3.5'
         }`}
       >

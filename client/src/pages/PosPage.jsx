@@ -2,7 +2,12 @@ import React, { useEffect } from 'react';
 import SectorSamples from '../components/common/SectorSamples';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { ArrowUpRight, Barcode, Boxes, CheckCircle2, Printer, QrCode, Store, WifiOff, Zap } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, MessageCircle } from 'lucide-react';
+
+const LIVE_DEMO = 'https://fiaus-tech-pos.vercel.app/login';
+const WHATSAPP =
+  'https://wa.me/966511269264?text=' +
+  encodeURIComponent('Hello FIAUS, I want to know about the FIAUS POS System for my store.');
 
 export default function PosPage({ onOpenStartProject }) {
   const { language } = useLanguage();
@@ -15,65 +20,100 @@ export default function PosPage({ onOpenStartProject }) {
   }, []);
 
   const features = [
-    { icon: Barcode, title: ar ? 'فوترة بالباركود' : 'Barcode billing', body: ar ? 'مسح فوري وبحث بأقل من ثانية حتى مع 15,385 منتجاً.' : 'Instant scanning and sub-second search, even with 15,385 products.' },
-    { icon: WifiOff, title: ar ? 'بيع دون اتصال' : 'Offline sales', body: ar ? 'الإنترنت انقطع؟ البيع والطباعة يستمران، والمزامنة تلقائياً دون تكرار.' : 'Internet down? Selling and printing continue, then sync automatically with no duplicates.' },
-    { icon: QrCode, title: ar ? 'رمز ZATCA' : 'ZATCA QR', body: ar ? 'رمز QR متوافق مع متطلبات الفوترة السعودية على كل فاتورة.' : 'Saudi e-invoicing compliant QR code on every receipt.' },
-    { icon: Boxes, title: ar ? 'مخزون وفروع' : 'Inventory & branches', body: ar ? 'مخزون حي عبر الفروع، تنبيهات نقص، وتقارير مبيعات واضحة.' : 'Live stock across branches, low-stock alerts, and clear sales reports.' },
-    { icon: Printer, title: ar ? 'طباعة فورية' : 'Instant printing', body: ar ? 'F8 للدفع، اختيار نقداً أو بطاقة، وطباعة تلقائية 58/80مم.' : 'F8 to pay, cash or card, automatic 58/80mm receipt printing.' },
-    { icon: Zap, title: ar ? 'سرعة مجرّبة' : 'Proven speed', body: ar ? 'شاشة الفوترة من 8 ثوانٍ إلى أقل من ثانية في متجر حقيقي.' : 'Billing screen from ~8 seconds to under 1 in a real store.' },
+    { title: ar ? 'فوترة بالباركود' : 'Barcode billing', body: ar ? 'مسح فوري وبحث بأقل من ثانية حتى مع 15,385 منتجاً.' : 'Instant scanning and sub-second search, even with 15,385 products in the catalogue.' },
+    { title: ar ? 'بيع دون اتصال' : 'Offline sales', body: ar ? 'الإنترنت انقطع؟ البيع والطباعة يستمران، والمزامنة تلقائياً دون تكرار.' : 'Internet down? Selling and printing continue, then sync automatically with no duplicate bills.' },
+    { title: ar ? 'رمز ZATCA' : 'ZATCA QR on every receipt', body: ar ? 'رمز QR متوافق مع متطلبات الفوترة السعودية على كل فاتورة.' : 'Saudi e-invoicing compliant QR code printed on every receipt, new or reprinted.' },
+    { title: ar ? 'مخزون وفروع' : 'Inventory & branches', body: ar ? 'مخزون حي عبر الفروع، تنبيهات نقص، وتقارير مبيعات واضحة.' : 'Live stock across branches, low-stock alerts, and sales reports you can read at a glance.' },
+    { title: ar ? 'طباعة فورية' : 'Counter-speed checkout', body: ar ? 'F8 للدفع، اختيار نقداً أو بطاقة، وطباعة تلقائية 58/80مم.' : 'F8 to pay, cash or card, automatic 58/80mm receipt printing — built for a busy queue.' },
+    { title: ar ? 'سرعة مجرّبة' : 'Proven speed', body: ar ? 'شاشة الفوترة من 8 ثوانٍ إلى أقل من ثانية في متجر حقيقي.' : 'Billing screen cut from ~8 seconds to under 1 second in a real, trading store.' },
   ];
+
+  const receiptRows = ar
+    ? [['المنتجات', '15,385'], ['البحث والفوترة', '< 1s'], ['الفروع', '2'], ['الدفع', 'F8']]
+    : [['Products', '15,385'], ['Search & bill', '< 1s'], ['Branches', '2'], ['Pay key', 'F8']];
 
   return (
     <main className="bg-white dark:bg-navy-900 transition-colors">
-      <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20 text-white" style={{ background: 'radial-gradient(ellipse 65% 55% at 78% 30%, rgba(52,211,153,0.20) 0%, rgba(198,160,92,0) 60%), linear-gradient(155deg, #064e3b 0%, #022c22 50%, #011a14 100%)' }}>
-        <div className="pointer-events-none absolute inset-3 sm:inset-5 border border-emerald-300/20" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      {/* Sector header */}
+      <section className="bg-[#04342a] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-14 sm:pb-20">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-emerald-100/70">
+            <Link to="/" className="hover:text-white transition-colors">{ar ? 'الرئيسية' : 'Home'}</Link>
+            <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
+            <span aria-current="page" className="text-emerald-100">{ar ? 'نظام نقاط البيع' : 'POS System'}</span>
+          </nav>
+
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-7">
-              <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.3em] uppercase text-emerald-200">
-                <Store className="w-4 h-4" /> {ar ? 'قطاع فياوس — أنظمة نقاط البيع' : 'FIAUS Sector — POS Systems'}
+              <p className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-emerald-300">
+                <span className="h-px w-8 bg-emerald-400" aria-hidden="true" />
+                {ar ? 'قطاع فياوس — أنظمة نقاط البيع' : 'FIAUS Sector — POS Systems'}
               </p>
-              <h1 className="mt-6 text-4xl sm:text-5xl font-extrabold leading-tight text-emerald-50">
-                {ar ? <>نظام نقاط بيع <span className="text-emerald-300">لا يتوقف</span> أبداً</> : <>The POS system that <span className="text-emerald-300">never stops</span> selling</>}
+              <h1 className="mt-6 text-4xl sm:text-5xl font-bold leading-[1.12] tracking-tight">
+                {ar ? 'نظام نقاط بيع لا يتوقف عن البيع' : 'The POS system that never stops selling'}
               </h1>
-              <p className="mt-6 text-base sm:text-lg leading-relaxed text-emerald-100/85 max-w-xl">
+              <p className="mt-6 text-base sm:text-lg leading-relaxed text-emerald-50/85 max-w-xl">
                 {ar
                   ? 'بُني خلف كاونتر سوبرماركت حقيقي بفرعين، ويعمل هناك كل يوم. فوترة سريعة، بيع دون اتصال، مخزون حي، ورمز ZATCA على كل فاتورة.'
                   : 'Built behind the counter of a real two-branch supermarket, and running there every day. Fast billing, offline sales, live inventory, and ZATCA QR on every receipt.'}
               </p>
-              <div className="mt-8 flex flex-col sm:flex-row gap-3.5">
-                <button onClick={onOpenStartProject} className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-emerald-950 bg-gradient-to-b from-emerald-300 to-emerald-500 hover:from-emerald-200 hover:to-emerald-400 shadow-lg shadow-black/30 transition-all">
-                  {ar ? 'اطلب عرضاً لمتجرك' : 'Request a demo for your store'} <ArrowUpRight className="w-4 h-4" />
-                </button>
-                <Link to="/blog/offline-pos-billing-saudi-supermarket" className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-emerald-100 border border-emerald-300/40 hover:bg-emerald-300/10 transition-colors">
+              <div className="mt-9 flex flex-col sm:flex-row gap-3">
+                <a
+                  href={LIVE_DEMO}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md font-semibold text-emerald-950 bg-emerald-300 hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#04342a] transition-colors"
+                >
+                  {ar ? 'افتح النظام المباشر' : 'Open the live system'} <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={WHATSAPP}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md font-semibold text-white border border-emerald-200/40 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  {ar ? 'اسأل عبر واتساب' : 'Ask on WhatsApp'}
+                </a>
+              </div>
+              <p className="mt-5 text-sm text-emerald-100/70">
+                {ar ? 'النظام المباشر هو نظام متجرنا الفعلي — تسجيل الدخول للموظفين.' : 'The live link is our own store system — sign-in is for staff.'}{' '}
+                <Link to="/blog/offline-pos-billing-saudi-supermarket" className="underline underline-offset-4 decoration-emerald-300/60 hover:text-white">
                   {ar ? 'كيف يعمل دون اتصال؟' : 'How offline billing works'}
                 </Link>
-              </div>
+              </p>
             </div>
+
+            {/* Receipt-style spec sheet */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl bg-[#04342a]/90 border border-emerald-300/25 shadow-[0_32px_70px_rgba(0,0,0,0.5)] p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] tracking-[0.28em] uppercase text-emerald-200">FIAUS Tech POS</p>
-                    <p className="mt-1 font-bold text-emerald-50">{ar ? 'لوحة تحكم المتجر' : 'Store dashboard'}</p>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/25">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" /> LIVE
-                  </span>
-                </div>
-                <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-                  {[{ v: '15,385', l: ar ? 'منتج' : 'products' }, { v: '<1s', l: ar ? 'بحث وفوترة' : 'search & bill' }, { v: '2', l: ar ? 'فرع' : 'branches' }].map((s) => (
-                    <div key={s.l} className="rounded-xl bg-white/5 border border-white/10 py-3.5 px-2">
-                      <p className="text-lg sm:text-xl font-extrabold text-emerald-300">{s.v}</p>
-                      <p className="text-[11px] text-emerald-100/70 mt-0.5">{s.l}</p>
+              <div className="bg-[#fdfdf8] text-slate-900 rounded-sm shadow-[0_24px_50px_rgba(0,0,0,0.35)] px-6 py-7 sm:px-8 max-w-md lg:ms-auto">
+                <p className="text-center text-[11px] font-semibold tracking-[0.3em] uppercase text-slate-500">FIAUS Tech POS</p>
+                <p className="mt-2 text-center font-bold text-lg">{ar ? 'يعمل الآن في متجرنا' : 'Running in our store today'}</p>
+                <div className="my-5 border-t border-dashed border-slate-300" />
+                <dl className="font-mono text-sm">
+                  {receiptRows.map(([k, v]) => (
+                    <div key={k} className="flex items-baseline justify-between gap-4 py-1.5">
+                      <dt className="text-slate-600">{k}</dt>
+                      <dd className="font-semibold tabular-nums">{v}</dd>
                     </div>
                   ))}
-                </div>
-                <ul className="mt-5 space-y-2.5 text-sm text-emerald-50">
-                  {(ar ? ['فوترة بالباركود — F8 للدفع والطباعة', 'البيع يعمل دون إنترنت', 'رمز ZATCA على كل فاتورة'] : ['Barcode billing — F8 to pay & print', 'Sells fully offline', 'ZATCA QR on every receipt']).map((t) => (
-                    <li key={t} className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />{t}</li>
+                </dl>
+                <div className="my-5 border-t border-dashed border-slate-300" />
+                <ul className="space-y-2 text-sm text-slate-700">
+                  {(ar
+                    ? ['فوترة بالباركود — F8 للدفع والطباعة', 'البيع يعمل دون إنترنت', 'رمز ZATCA على كل فاتورة']
+                    : ['Barcode billing — F8 to pay & print', 'Sells fully offline', 'ZATCA QR on every receipt']
+                  ).map((t) => (
+                    <li key={t} className="flex gap-2.5">
+                      <span className="mt-[7px] w-1.5 h-1.5 shrink-0 bg-emerald-700" aria-hidden="true" />{t}
+                    </li>
                   ))}
                 </ul>
+                <div
+                  aria-hidden="true"
+                  className="mt-6 h-9 opacity-80"
+                  style={{ background: 'repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 5px, #0f172a 5px 6px, transparent 6px 10px, #0f172a 10px 13px, transparent 13px 16px)' }}
+                />
               </div>
             </div>
           </div>
@@ -81,32 +121,68 @@ export default function PosPage({ onOpenStartProject }) {
       </section>
 
       <SectorSamples sector="pos" />
-      <section className="py-16 sm:py-20">
+
+      {/* Features as a spec list */}
+      <section className="py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
-            {ar ? 'كل ما يحتاجه متجرك' : 'Everything your store needs'}
-          </h2>
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-            {features.map(({ icon: Icon, title, body }) => (
-              <div key={title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-navy-850/70 p-7">
-                <span className="w-11 h-11 rounded-xl flex items-center justify-center text-emerald-300" style={{ background: 'linear-gradient(155deg, #059669, #065f46)' }}>
-                  <Icon className="w-5 h-5" />
-                </span>
-                <h3 className="mt-4 font-bold text-slate-950 dark:text-white">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{body}</p>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-4">
+              <p className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-emerald-700 dark:text-emerald-300">
+                <span className="h-px w-8 bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" />
+                {ar ? 'الإمكانيات' : 'Capabilities'}
+              </p>
+              <h2 className="mt-5 text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white">
+                {ar ? 'كل ما يحتاجه متجرك' : 'Everything your store needs'}
+              </h2>
+              <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-300 max-w-sm">
+                {ar
+                  ? 'لا مزايا للعرض فقط — كل نقطة هنا تُستخدم يومياً عند الكاونتر.'
+                  : 'No features for show — every item here is used daily at our own counter.'}
+              </p>
+            </div>
+            <ol className="lg:col-span-8 divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
+              {features.map((f, i) => (
+                <li key={f.title} className="grid grid-cols-[3rem_1fr] sm:grid-cols-[4rem_14rem_1fr] gap-x-4 gap-y-1 py-6">
+                  <span className="font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums pt-0.5">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3 className="font-bold text-slate-950 dark:text-white">{f.title}</h3>
+                  <p className="col-start-2 sm:col-start-3 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{f.body}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-          <div className="mt-14 rounded-2xl p-8 sm:p-10 text-center text-white" style={{ background: 'linear-gradient(155deg, #059669, #065f46)' }}>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-emerald-50">
-              {ar ? 'جاهز لترقية متجرك؟' : 'Ready to upgrade your store?'}
-            </h3>
-            <p className="mt-3 text-emerald-100/85 max-w-xl mx-auto">
-              {ar ? 'أخبرنا عن متجرك — عدد الفروع والمنتجات — ونرد عليك بخطة واضحة وعرض سعر.' : 'Tell us about your store — branches and product count — and we reply with a clear plan and quote.'}
-            </p>
-            <button onClick={onOpenStartProject} className="mt-6 inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-emerald-950 bg-gradient-to-b from-emerald-300 to-emerald-500 hover:from-emerald-200 hover:to-emerald-400 transition-all">
-              {ar ? 'ابدأ الآن' : 'Get started'} <ArrowUpRight className="w-4 h-4" />
-            </button>
+
+          {/* Closing CTA */}
+          <div className="mt-20 bg-[#04342a] text-white px-6 py-10 sm:px-12 sm:py-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7">
+                <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                  {ar ? 'جاهز لترقية متجرك؟' : 'Ready to upgrade your store?'}
+                </h3>
+                <p className="mt-3 leading-relaxed text-emerald-50/85 max-w-xl">
+                  {ar
+                    ? 'أخبرنا عن متجرك — عدد الفروع والمنتجات — ونرد عليك بخطة واضحة وعرض سعر.'
+                    : 'Tell us about your store — branches and product count — and we reply with a clear plan and quote.'}
+                </p>
+              </div>
+              <div className="lg:col-span-5 flex flex-col sm:flex-row lg:justify-end gap-3">
+                <button
+                  onClick={onOpenStartProject}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md font-semibold text-emerald-950 bg-emerald-300 hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#04342a] transition-colors"
+                >
+                  {ar ? 'اطلب عرضاً لمتجرك' : 'Request a demo'} <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+                <a
+                  href={WHATSAPP}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md font-semibold text-white border border-emerald-200/40 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

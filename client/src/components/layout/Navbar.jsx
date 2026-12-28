@@ -3,7 +3,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSettings } from '../../context/SettingsContext';
-import { Sun, Moon, Globe, Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Sun, Moon, Globe, Menu, X, ArrowUpRight, Mail } from 'lucide-react';
+
+const LOGO_FALLBACK =
+  'https://res.cloudinary.com/n5yq0whs/image/upload/v1789044874/FIAUS/branding/logo.jpg';
 
 export default function Navbar({ onOpenStartProject }) {
   const [scrolled, setScrolled] = useState(false);
@@ -12,180 +15,220 @@ export default function Navbar({ onOpenStartProject }) {
   const { language, toggleLanguage, isRTL, t } = useLanguage();
   const { settings } = useSettings();
   const location = useLocation();
+  const ar = language === 'ar';
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close mobile menu on route change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen]);
+
+  // Development first; the specialist sectors follow, then company links.
   const navLinks = [
-    { name: t('nav.services'), path: '/services' },
-    { name: t('nav.work'), path: '/projects' },
-    { name: language === 'ar' ? 'نقاط البيع' : 'POS System', path: '/pos' },
-    { name: language === 'ar' ? 'السفر' : 'Travel', path: '/travel' },
-    { name: language === 'ar' ? 'المنشورات' : 'Publications', path: '/publications' },
-    { name: t('nav.about'), path: '/about' },
-    { name: t('nav.contact'), path: '/contact' }
+    { name: ar ? 'التطوير' : 'Development', path: '/services' },
+    { name: ar ? 'نظام POS' : 'POS', path: '/pos', dot: 'bg-sector-pos' },
+    { name: ar ? 'السفر' : 'Travel', path: '/travel', dot: 'bg-sector-travel' },
+    { name: ar ? 'المنشورات' : 'Publications', path: '/publications', dot: 'bg-gold-600' },
+    { name: ar ? 'أعمالنا' : 'Work', path: '/projects' },
+    { name: ar ? 'المدونة' : 'Blog', path: '/blog' },
+    { name: t('nav.contact'), path: '/contact' },
   ];
+
+  const isActive = (path) =>
+    path === '/blog'
+      ? location.pathname.startsWith('/blog')
+      : location.pathname === path;
+
+  const toggleButtonClass =
+    'inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950 dark:border-slate-700 dark:bg-navy-850 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:text-white';
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b bg-white/95 backdrop-blur-sm transition-shadow duration-200 dark:bg-navy-900/95 ${
         scrolled
-          ? 'bg-white/90 dark:bg-navy-900/90 backdrop-blur-md shadow-sm border-b border-slate-200/80 dark:border-slate-800/80 py-3.5'
-          : 'bg-transparent py-5'
+          ? 'border-slate-200 shadow-header dark:border-slate-800'
+          : 'border-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Brand Logo & Name */}
-          <Link to="/" className="flex items-center gap-3 group focus:outline-none">
-            <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-md ring-1 ring-slate-200 dark:ring-slate-700/60 bg-white group-hover:scale-105 transition-transform duration-200">
-              <img
-                src={settings?.logo || 'https://res.cloudinary.com/n5yq0whs/image/upload/v1789044874/FIAUS/branding/logo.jpg'}
-                alt="FIAUS Tech Logo"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.target.src = 'https://res.cloudinary.com/n5yq0whs/image/upload/v1789044874/FIAUS/branding/logo.jpg';
-                }}
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        {ar ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
+      </a>
+
+      <div className="container-site">
+        <div className="flex h-[68px] items-center justify-between gap-4">
+          {/* Brand */}
+          <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="FIAUS Tech — home">
+            <img
+              src={settings?.logo || LOGO_FALLBACK}
+              alt=""
+              width="40"
+              height="40"
+              decoding="async"
+              className="h-10 w-10 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+              onError={(e) => {
+                e.currentTarget.src = LOGO_FALLBACK;
+              }}
+            />
+            <span className="flex flex-col leading-tight">
+              <span className="text-[17px] font-extrabold tracking-tight text-slate-950 dark:text-white">
                 FIAUS TECH
               </span>
-              <span className="text-[10px] tracking-wider uppercase font-semibold text-slate-500 dark:text-slate-400">
-                {language === 'ar' ? 'وكالة رقمية وذكاء اصطناعي' : 'Digital & AI Agency'}
+              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                {ar ? 'تطوير المواقع والتطبيقات' : 'Website & App Development'}
               </span>
-            </div>
+            </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+          {/* Desktop navigation */}
+          <nav className="hidden items-center gap-1 xl:flex" aria-label={ar ? 'التنقل الرئيسي' : 'Primary'}>
             {navLinks.map((link) => {
-              const isActive = location.pathname === link.path;
+              const active = isActive(link.path);
               return (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                    isActive
-                      ? 'text-brand-600 dark:text-brand-400 font-semibold bg-brand-50/80 dark:bg-brand-950/40'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-slate-800/40'
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors ${
+                    active
+                      ? 'font-bold text-slate-950 dark:text-white'
+                      : 'font-medium text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
+                  {link.dot && <span className={`h-1.5 w-1.5 rounded-full ${link.dot}`} aria-hidden="true" />}
                   {link.name}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand-600 transition-opacity dark:bg-brand-400 ${
+                      active ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
                 </Link>
               );
             })}
           </nav>
 
-          {/* Desktop Utility & CTA Buttons */}
-          <div className="hidden sm:flex items-center gap-2.5">
-            {/* Language Switcher */}
+          {/* Toggles + CTA */}
+          <div className="flex shrink-0 items-center gap-2">
             <button
+              type="button"
               onClick={toggleLanguage}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-navy-850/80 text-slate-700 dark:text-slate-200 hover:border-brand-500 transition-colors shadow-xs"
-              title={language === 'en' ? 'Switch to Arabic' : 'التحويل للإنجليزية'}
-              aria-label="Toggle Language"
+              className={toggleButtonClass}
+              title={ar ? 'Switch to English' : 'التبديل إلى العربية'}
+              aria-label={ar ? 'Switch to English' : 'التبديل إلى العربية'}
             >
-              <Globe className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-              <span>{language === 'en' ? 'العربية' : 'EN'}</span>
+              <Globe className="h-4 w-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+              <span>{ar ? 'EN' : 'العربية'}</span>
             </button>
-
-            {/* Theme Toggle */}
             <button
+              type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-navy-850/80 text-slate-700 dark:text-slate-200 hover:border-brand-500 transition-colors shadow-xs"
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label="Toggle Theme"
+              className={`${toggleButtonClass} w-10 px-0`}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="h-[18px] w-[18px] text-amber-400" aria-hidden="true" />
               ) : (
-                <Moon className="w-4 h-4 text-slate-600" />
+                <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
               )}
             </button>
-
-            {/* Start a Project CTA Button */}
             <button
+              type="button"
               onClick={onOpenStartProject}
-              className="relative inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-xl shadow-sm hover:shadow-glow transition-all duration-200 group"
+              className="btn-primary btn-sm hidden h-10 md:inline-flex"
             >
-              <Sparkles className="w-3.5 h-3.5 opacity-80 group-hover:scale-110 transition-transform" />
-              <span>{t('nav.startProject')}</span>
-              <ArrowUpRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} />
+              {t('nav.startProject')}
+              <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
             </button>
-          </div>
-
-          {/* Mobile Hamburger & Controls */}
-          <div className="flex sm:hidden items-center gap-2">
             <button
-              onClick={toggleLanguage}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200"
-              aria-label="Toggle Language"
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className={`${toggleButtonClass} w-10 px-0 xl:hidden`}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
-              {language === 'en' ? 'عربي' : 'EN'}
-            </button>
-
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200"
-              aria-label="Toggle Theme"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-            </button>
-
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-800 dark:text-white bg-slate-100 dark:bg-navy-800"
-              aria-label="Open Navigation Menu"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile / tablet menu */}
       {mobileMenuOpen && (
-        <div className="sm:hidden fixed inset-x-0 top-[60px] bg-white/95 dark:bg-navy-900/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 px-6 py-6 shadow-2xl flex flex-col gap-4 animate-in slide-in-from-top-4 duration-200">
-          <nav className="flex flex-col gap-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                className="px-3 py-2.5 rounded-lg text-base font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                {link.name}
-              </Link>
-            ))}
-          </nav>
+        <div
+          id="mobile-menu"
+          className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-navy-900 xl:hidden"
+        >
+          <nav className="container-site py-4" aria-label={ar ? 'قائمة الجوال' : 'Mobile'}>
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {navLinks.map((link) => {
+                const active = isActive(link.path);
+                return (
+                  <li key={link.path}>
+                    <Link
+                      to={link.path}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex items-center justify-between py-3.5 text-[15px] ${
+                        active
+                          ? 'font-bold text-brand-700 dark:text-brand-300'
+                          : 'font-medium text-slate-800 dark:text-slate-100'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        {link.dot && <span className={`h-2 w-2 rounded-full ${link.dot}`} aria-hidden="true" />}
+                        {link.name}
+                      </span>
+                      <ArrowUpRight
+                        className={`h-4 w-4 text-slate-400 ${isRTL ? '-scale-x-100' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
 
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenStartProject();
-              }}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 text-center font-semibold text-white bg-brand-600 rounded-xl shadow-md"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>{t('nav.startProject')}</span>
-              <ArrowUpRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} />
-            </button>
-          </div>
+            <div className="flex flex-col gap-3 pb-2 pt-4 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenStartProject();
+                }}
+                className="btn-primary flex-1"
+              >
+                {t('nav.startProject')}
+                <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
+              </button>
+              <a
+                href={`mailto:${settings?.email || 'fiaustech@hotmail.com'}`}
+                className="btn-secondary flex-1"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                {settings?.email || 'fiaustech@hotmail.com'}
+              </a>
+            </div>
+          </nav>
         </div>
       )}
     </header>
   );
 }
-

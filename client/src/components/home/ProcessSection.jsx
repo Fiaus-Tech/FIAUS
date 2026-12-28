@@ -1,85 +1,58 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { Sparkles, Compass, Layout, Code2, Rocket } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
+// Plain-language process; the full version lives on /process.
 export default function ProcessSection() {
-  const { t, language } = useLanguage();
+  const { language, isRTL } = useLanguage();
+  const ar = language === 'ar';
 
-  const steps = [
-    {
-      number: '01',
-      icon: Compass,
-      title: t('process.step1.title'),
-      desc: t('process.step1.desc')
-    },
-    {
-      number: '02',
-      icon: Layout,
-      title: t('process.step2.title'),
-      desc: t('process.step2.desc')
-    },
-    {
-      number: '03',
-      icon: Code2,
-      title: t('process.step3.title'),
-      desc: t('process.step3.desc')
-    },
-    {
-      number: '04',
-      icon: Rocket,
-      title: t('process.step4.title'),
-      desc: t('process.step4.desc')
-    }
-  ];
+  const steps = ar
+    ? [
+        { title: 'نفهم ونخطط', desc: 'نتحدث عن عملك وهدفك، ونحدد الصفحات والمزايا والجدول الزمني قبل كتابة أي كود.' },
+        { title: 'نصمم الواجهة', desc: 'ترى شكل الموقع أو التطبيق وتجربته أولاً، ونعدّل معك حتى يصبح صحيحاً.' },
+        { title: 'نبني ونختبر', desc: 'نطوّر الواجهة والنظام الخلفي، ونختبر السرعة والأمان على الجوال وسطح المكتب.' },
+        { title: 'نطلق وندعم', desc: 'ننشر المشروع، نضبط SEO والتحليلات، ونبقى معك للصيانة والتطوير.' },
+      ]
+    : [
+        { title: 'Understand & plan', desc: 'We talk through your business and goal, and agree the pages, features and timeline before any code is written.' },
+        { title: 'Design the interface', desc: 'You see and try the look and flow first, and we revise with you until it is right.' },
+        { title: 'Build & test', desc: 'We develop the interface and the system behind it, and test speed and security on mobile and desktop.' },
+        { title: 'Launch & support', desc: 'We publish the project, set up SEO and analytics, and stay with you for maintenance and growth.' },
+      ];
 
   return (
-    <section className="relative py-24 sm:py-32 bg-white dark:bg-navy-900 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-start max-w-3xl mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t('process.badge')}</span>
+    <section className="section-y border-t border-slate-200 bg-paper dark:border-slate-800 dark:bg-navy-900">
+      <div className="container-site">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="eyebrow">{ar ? 'طريقة عملنا' : 'How we work'}</p>
+            <h2 className="section-title">{ar ? 'أربع خطوات واضحة' : 'Four clear steps'}</h2>
+            <p className="section-lead">
+              {ar
+                ? 'تعرف دائماً أين وصل مشروعك وما الخطوة التالية — دون مفاجآت.'
+                : 'You always know where your project stands and what happens next — no surprises.'}
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
-            {t('process.title')}
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            {t('process.subtitle')}
-          </p>
+          <Link to="/process" className="btn-secondary">
+            {ar ? 'التفاصيل الكاملة' : 'The full process'}
+            <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {steps.map((step, idx) => {
-            const Icon = step.icon;
-            return (
-              <div
-                key={idx}
-                className="relative rounded-3xl bg-slate-50/70 dark:bg-navy-850/70 border border-slate-200/90 dark:border-slate-800/80 p-8 shadow-sm hover:shadow-luxury dark:hover:shadow-luxury-dark transition-all duration-300 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="text-3xl font-black font-mono text-brand-600 dark:text-brand-400">
-                      {step.number}
-                    </span>
-                    <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                  </div>
-
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
-                    {step.title}
-                  </h3>
-
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                    {step.desc}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <ol className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-2 xl:grid-cols-4 xl:gap-8">
+          {steps.map((step, i) => (
+            <li key={step.title} className="border-t-2 border-slate-950 pt-6 dark:border-white">
+              <p className="font-mono text-sm font-bold text-brand-700 dark:text-brand-300">
+                {String(i + 1).padStart(2, '0')}
+              </p>
+              <h3 className="mt-3 text-h3 text-slate-950 dark:text-white">{step.title}</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{step.desc}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
 }
-

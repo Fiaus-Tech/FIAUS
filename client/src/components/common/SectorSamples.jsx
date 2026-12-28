@@ -184,39 +184,56 @@ const SAMPLES = {
 };
 
 export default function SectorSamples({ sector }) {
-  const { language } = useLanguage();
+  const { language, isRTL } = useLanguage();
   const ar = language === 'ar';
   const data = SAMPLES[sector];
   if (!data) return null;
   const pick = (v) => (typeof v === 'string' ? v : ar ? v.ar : v.en);
+  const bar = {
+    dev: 'bg-sector-dev',
+    pos: 'bg-sector-pos',
+    travel: 'bg-sector-travel',
+    publications: 'bg-gold-600',
+  }[sector];
 
   return (
     <section className="py-14 sm:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p className={`text-[11px] font-semibold tracking-[0.32em] uppercase ${data.accent}`}>
+      <div className="container-site">
+        <p className={`flex items-center gap-3 text-eyebrow uppercase ${data.accent}`}>
+          <span className={`h-px w-8 shrink-0 ${bar}`} aria-hidden="true" />
           {ar ? 'نماذج من أعمالنا' : 'Project samples'}
         </p>
-        <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">
-          {ar ? 'شاهد بنفسك' : 'See it yourself'}
-        </h2>
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <h2 className="section-title">{ar ? 'شاهد بنفسك' : 'See it yourself'}</h2>
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {data.items.map((item) => {
             const inner = (
               <>
-                <p className={`text-[11px] font-bold tracking-[0.16em] uppercase ${data.accent}`}>{pick(item.kind)}</p>
-                <h3 className="mt-1.5 font-bold text-slate-950 dark:text-white leading-snug">{pick(item.name)}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 flex-1">{pick(item.body)}</p>
-                <p className="mt-4 text-xs font-semibold text-slate-400 dark:text-slate-500">{item.stack}</p>
+                <span className={`h-1 w-10 rounded-full ${bar}`} aria-hidden="true" />
+                <p className={`mt-5 text-[11px] font-bold uppercase tracking-[0.16em] ${data.accent}`}>
+                  {pick(item.kind)}
+                </p>
+                <h3 className="mt-1.5 font-bold leading-snug text-slate-950 dark:text-white">
+                  {pick(item.name)}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  {pick(item.body)}
+                </p>
+                <p className="mt-5 text-xs font-semibold text-slate-400 dark:text-slate-500">
+                  {item.stack}
+                </p>
                 {(item.href || item.to) && (
                   <span className={`mt-2 inline-flex items-center gap-1.5 text-sm font-semibold ${data.accent}`}>
                     {ar ? 'افتح النموذج' : 'Open sample'}
-                    {item.href ? <ExternalLink className="w-3.5 h-3.5" /> : <ArrowUpRight className="w-4 h-4" />}
+                    {item.href ? (
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
+                    )}
                   </span>
                 )}
               </>
             );
-            const cls =
-              'flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-850 p-6 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all';
+            const cls = 'card card-hover flex flex-col p-6';
             if (item.to)
               return (
                 <Link key={pick(item.name)} to={item.to} className={cls}>

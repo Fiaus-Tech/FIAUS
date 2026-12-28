@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ChevronLeft, ChevronRight, ExternalLink, Github, Sparkles } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function ProjectModal({ project, isOpen, onClose, initialIndex = 0 }) {
@@ -47,10 +47,10 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl bg-white dark:bg-navy-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={localizedProjectTitle} onClick={onClose}>
+      <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-panel dark:border-slate-800 dark:bg-navy-900" onClick={(e) => e.stopPropagation()}>
         {/* Header Bar */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-navy-850/80">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-navy-850">
           <div>
             {localizedCategory && (
               <span className="text-xs uppercase tracking-wider font-bold text-brand-600 dark:text-brand-400 block">
@@ -68,7 +68,7 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 rounded-lg hover:bg-brand-100 transition-colors"
+                className="btn-secondary btn-sm hidden sm:inline-flex"
               >
                 <span>{language === 'ar' ? 'معاينة حية' : 'Live Demo'}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -76,7 +76,7 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
             )}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 transition-colors"
+              className="rounded-lg bg-slate-100 p-1.5 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:bg-navy-800 dark:text-slate-400 dark:hover:text-white"
               aria-label="Close modal"
             >
               <X className="w-5 h-5" />
@@ -85,12 +85,15 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
         </div>
 
         {/* Main Screenshot Display */}
-        <div className="relative flex-1 bg-slate-900/90 flex items-center justify-center p-3 sm:p-6 overflow-hidden min-h-[320px] sm:min-h-[440px]">
+        <div className="relative flex min-h-[320px] flex-1 items-center justify-center overflow-hidden bg-slate-950 p-3 sm:min-h-[440px] sm:p-6">
           {currentScreenshot.url ? (
             <img
               src={currentScreenshot.url}
               alt={localizedShotTitle}
-              className="max-h-[60vh] max-w-full object-contain rounded-lg shadow-lg border border-slate-800"
+              width="1280"
+              height="800"
+              decoding="async"
+              className="max-h-[60vh] max-w-full rounded-lg border border-slate-800 object-contain"
             />
           ) : (
             <div className="text-slate-400 text-sm">No image available</div>
@@ -101,7 +104,7 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
             <>
               <button
                 onClick={prevSlide}
-                className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-xs transition-all shadow-md"
+                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-2.5 text-white transition-colors hover:bg-black"
                 aria-label="Previous image"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -109,7 +112,7 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
 
               <button
                 onClick={nextSlide}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-xs transition-all shadow-md"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-2.5 text-white transition-colors hover:bg-black"
                 aria-label="Next image"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -119,7 +122,7 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
 
           {/* Image Caption & Counter */}
           <div className="absolute bottom-4 inset-x-0 flex items-center justify-center px-4 pointer-events-none">
-            <div className="px-4 py-1.5 rounded-full text-xs font-semibold bg-black/75 backdrop-blur-md text-white border border-white/10 shadow-lg">
+            <div className="rounded-full border border-white/15 bg-black/80 px-4 py-1.5 text-xs font-semibold text-white">
               {localizedShotTitle} ({activeIndex + 1} / {screenshots.length})
             </div>
           </div>
@@ -136,7 +139,7 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
                   onClick={() => setActiveIndex(idx)}
                   className={`relative w-20 h-14 rounded-lg overflow-hidden shrink-0 border-2 transition-all ${
                     activeIndex === idx
-                      ? 'border-brand-500 ring-2 ring-brand-500/40 scale-105'
+                      ? 'border-brand-600 ring-2 ring-brand-600/30'
                       : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
                   title={itemTitle}
@@ -144,7 +147,11 @@ export default function ProjectModal({ project, isOpen, onClose, initialIndex = 
                   <img
                     src={item.url}
                     alt={itemTitle}
-                    className="w-full h-full object-cover"
+                    width="160"
+                    height="112"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
                   />
                 </button>
               );

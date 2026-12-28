@@ -1,23 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import {
-  Cpu,
-  Bot,
-  Zap,
-  MessageSquare,
-  Sparkles,
-  ArrowUpRight,
-  Database,
-  Network,
-  ShieldCheck,
-  LineChart,
-  Layers,
-  FileCheck,
-  CheckCircle2,
-  Workflow,
-  Headphones,
-  Settings
-} from 'lucide-react';
+import { Cpu, Bot, MessageSquare, ArrowUpRight, Database, LineChart, FileCheck, Workflow } from 'lucide-react';
 
 export default function AISolutionsPage({ onOpenStartProject }) {
   const { t, isRTL, language } = useLanguage();
@@ -25,10 +8,10 @@ export default function AISolutionsPage({ onOpenStartProject }) {
   const offerings = [
     {
       icon: Bot,
-      title: language === 'ar' ? 'وكلاء ومساعدو الذكاء الاصطناعي' : 'Custom AI Agents & Copilots',
+      title: language === 'ar' ? 'وكلاء ومساعدو الذكاء الاصطناعي' : 'AI agents and assistants',
       desc: language === 'ar'
         ? 'وكلاء أذكياء مدربون على بيانات ومعرفة شركتك لأداء المهام المعقدة، الرد على الاستفسارات، وتوجيه العمليات آلياً.'
-        : 'Domain-specific autonomous agents trained on proprietary enterprise knowledge bases to assist teams, route operations, and process client requests.'
+        : 'Assistants trained on your company documents and procedures, to answer questions, prepare drafts, and route requests to the right person.'
     },
     {
       icon: Workflow,
@@ -42,14 +25,14 @@ export default function AISolutionsPage({ onOpenStartProject }) {
       title: language === 'ar' ? 'أتمتة وروبوتات واتساب السحابية' : 'WhatsApp Cloud API & AI Chatbots',
       desc: language === 'ar'
         ? 'روبوتات محادثة تفاعلية على مدار الساعة عبر واجهة Meta الرسمية لتأهيل العملاء المحتملين والدعم الفوري.'
-        : 'Official Meta WhatsApp Cloud API integration with conversational intelligence for 24/7 client onboarding, automated inquiries, and broadcast updates.'
+        : 'Official Meta WhatsApp Cloud API setup for round-the-clock replies, customer onboarding, and broadcast updates.'
     },
     {
       icon: Database,
-      title: language === 'ar' ? 'البحث الذكي وقواعد المعرفة (RAG)' : 'Enterprise RAG & Knowledge Retrieval',
+      title: language === 'ar' ? 'البحث الذكي وقواعد المعرفة (RAG)' : 'Document search and knowledge bases (RAG)',
       desc: language === 'ar'
         ? 'بناء محركات استرجاع معرفي ذكية تتيح للفرق البحث واستخراج المعلومات الدقيقة من مئات المستندات في ثوانٍ.'
-        : 'Vector database architectures allowing instant semantic search, compliance verification, and deep document intelligence across internal archives.'
+        : 'Search across contracts, manuals, and records in plain language, with answers drawn from your own documents.'
     },
     {
       icon: FileCheck,
@@ -60,10 +43,10 @@ export default function AISolutionsPage({ onOpenStartProject }) {
     },
     {
       icon: LineChart,
-      title: language === 'ar' ? 'تحليلات الأعمال والذكاء التنبؤي' : 'Predictive Intelligence & Insights',
+      title: language === 'ar' ? 'تحليلات الأعمال والذكاء التنبؤي' : 'Reporting and forecasting',
       desc: language === 'ar'
         ? 'ربط البيانات التشغيلية بنماذج تحليلية متقدمة لاكتشاف الفرص، توقع اتجاهات الطلب، وتحسين اتخاذ القرارات.'
-        : 'Actionable data pipelines connecting telemetry, customer engagement, and sales funnels to identify growth bottlenecks and automate reporting.'
+        : 'Connect sales, support, and operations data to regular reports and simple forecasts your team can act on.'
     }
   ];
 
@@ -107,21 +90,21 @@ export default function AISolutionsPage({ onOpenStartProject }) {
       title: language === 'ar' ? 'التصميم المعماري واختيار النماذج' : 'Architecture & Model Selection',
       desc: language === 'ar'
         ? 'نصمم بنية آمنة تدمج النماذج المناسبة (LLMs, Vector DBs, Cloud APIs) مع مراعاة سرية البيانات وسرعة المعالجة.'
-        : 'We engineer a resilient architecture combining domain-tailored models, vector storage, and secure APIs aligned with enterprise privacy.'
+        : 'We design a dependable setup combining suitable models, vector storage, and secure APIs, with your data kept private.'
     },
     {
       step: '03',
       title: language === 'ar' ? 'التطوير وربط الأنظمة عبر APIs' : 'Pipeline Engineering & Integration',
       desc: language === 'ar'
         ? 'بناء مسارات الـ Webhooks، وكلاء الذكاء الاصطناعي، وربطها بأنظمتكم الحالية (CRM, Database, WhatsApp) بدون توقف للخدمة.'
-        : 'We construct end-to-end webhook pipelines, conversational agents, and data transformers connected seamlessly to your live systems.'
+        : 'We construct end-to-end webhook pipelines, conversational agents, and data transformers connected directly to your live systems.'
     },
     {
       step: '04',
       title: language === 'ar' ? 'الاختبار الصارم والإطلاق السحابي' : 'Validation, Deployment & Scaling',
       desc: language === 'ar'
         ? 'إجراء اختبارات دقيقة لضمان عدم وجود أخطاء في الردود أو مزامنة البيانات، مع مراقبة الأداء وتحديث النماذج باستمرار.'
-        : 'Rigorous regression testing against hallucination benchmarks, followed by zero-downtime deployment and telemetry monitoring.'
+        : 'Testing against agreed sample cases before launch, then careful deployment with monitoring in place.'
     }
   ];
 
@@ -129,31 +112,30 @@ export default function AISolutionsPage({ onOpenStartProject }) {
     <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Dedicated Hero Section */}
-        <div className="max-w-4xl mb-20 space-y-6 text-start">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">
+        <div className="max-w-4xl mb-14 space-y-6 text-start">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
             <Cpu className="w-3.5 h-3.5" />
-            <span>{language === 'ar' ? 'حلول الذكاء الاصطناعي والأتمتة' : 'ENTERPRISE AI & AUTOMATION'}</span>
+            <span>{language === 'ar' ? 'حلول الذكاء الاصطناعي والأتمتة' : 'AI & AUTOMATION'}</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
+          <h1 className="text-4xl sm:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
             {language === 'ar'
               ? 'تحويل العمليات اليدوية إلى منظومات ذاتية التشغيل والنمو'
-              : 'Architecting Autonomous AI Agents & Intelligent Workflow Systems'}
+              : 'AI agents and workflow automation, built around your systems'}
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
             {language === 'ar'
               ? 'نساعد الشركات الرائدة في المملكة العربية السعودية ودولياً على خفض التكاليف التشغيلية ومضاعفة الإنتاجية عبر وكلاء ذكاء اصطناعي مخصصين، أتمتة مسارات العمل، والتكامل السحابي الشامل.'
-              : 'FIAUS Tech engineers proprietary AI copilots, enterprise RAG knowledge systems, and multi-channel automation pipelines designed to eliminate operational friction and accelerate business velocity.'}
+              : 'We build AI assistants, document search (RAG), and automation pipelines that connect to the tools your team already uses — so routine work takes less time and fewer manual steps.'}
           </p>
 
 
           <div className="pt-2 flex flex-wrap items-center gap-4">
             <button
               onClick={onOpenStartProject}
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-xl shadow-md hover:shadow-glow transition-all"
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900 shadow-sm hover:shadow-md transition"
             >
-              <Sparkles className="w-4 h-4" />
               <span>{t('hero.ctaPrimary')}</span>
               <ArrowUpRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} />
             </button>
@@ -162,27 +144,27 @@ export default function AISolutionsPage({ onOpenStartProject }) {
               href="https://wa.me/966511269264"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-750 border border-slate-200 dark:border-slate-700 rounded-xl transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-800 border border-slate-200 dark:border-slate-700 rounded-lg transition"
             >
               <MessageSquare className="w-4 h-4 text-emerald-500" />
-              <span>{language === 'ar' ? 'استشارة واتساب مباشرة' : 'Direct AI Consultation'}</span>
+              <span>{language === 'ar' ? 'استشارة واتساب مباشرة' : 'Ask on WhatsApp'}</span>
             </a>
           </div>
         </div>
 
         {/* Section 1: Core AI & Automation Solutions */}
-        <div className="mb-24">
+        <div className="mb-20">
           <div className="max-w-3xl mb-12 space-y-3">
             <span className="text-xs uppercase tracking-wider font-bold text-brand-600 dark:text-brand-400">
-              {language === 'ar' ? 'قدراتنا في الذكاء الاصطناعي' : 'Core AI Offerings'}
+              {language === 'ar' ? 'قدراتنا في الذكاء الاصطناعي' : 'What we build'}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              {language === 'ar' ? 'حلول مصممة خصيصاً لاحتياجات أعمالك' : 'Engineered For Enterprise Scale & Reliability'}
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white tracking-tight">
+              {language === 'ar' ? 'حلول مصممة خصيصاً لاحتياجات أعمالك' : 'Built to fit your existing systems'}
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
               {language === 'ar'
                 ? 'لا نعتمد على الأدوات العامة، بل نبني حلولاً مخصصة تندمج مباشرة مع بنيتكم التحتية وقواعد بياناتكم.'
-                : 'We build tailored architectures connecting private enterprise datasets with advanced language models and automated execution flows.'}
+                : 'We do not resell generic tools. Each system is connected to your data, your channels, and your approval steps.'}
             </p>
           </div>
 
@@ -192,10 +174,10 @@ export default function AISolutionsPage({ onOpenStartProject }) {
               return (
                 <div
                   key={idx}
-                  className="rounded-3xl bg-slate-50/80 dark:bg-navy-850/80 border border-slate-200/90 dark:border-slate-800/80 p-8 shadow-sm hover:shadow-luxury dark:hover:shadow-luxury-dark hover:border-brand-500/40 transition-all duration-300 flex flex-col justify-between"
+                  className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 shadow-sm hover:shadow-md dark:hover:shadow-md hover:border-brand-300 dark:hover:border-brand-700 transition duration-200 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-6">
+                    <div className="w-11 h-11 rounded-lg bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-6">
                       <Icon className="w-6 h-6" />
                     </div>
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
@@ -212,13 +194,13 @@ export default function AISolutionsPage({ onOpenStartProject }) {
         </div>
 
         {/* Section 2: Real Automation Use Cases */}
-        <div className="mb-24 rounded-3xl bg-slate-50/70 dark:bg-navy-850/70 border border-slate-200/90 dark:border-slate-800/80 p-8 sm:p-14">
+        <div className="mb-20 rounded-2xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 sm:p-14">
           <div className="max-w-3xl mb-12 space-y-3">
             <span className="text-xs uppercase tracking-wider font-bold text-brand-600 dark:text-brand-400">
               {language === 'ar' ? 'حالات الاستخدام الواقعية' : 'Practical Automation Use Cases'}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              {language === 'ar' ? 'كيف ترفع الأتمتة كفاءة قطاعات الأعمال؟' : 'How Automated Workflows Drive Direct ROI'}
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white tracking-tight">
+              {language === 'ar' ? 'كيف ترفع الأتمتة كفاءة قطاعات الأعمال؟' : 'Where automation pays off first'}
             </h2>
           </div>
 
@@ -226,7 +208,7 @@ export default function AISolutionsPage({ onOpenStartProject }) {
             {useCases.map((uc, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-3 shadow-xs"
+                className="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-3 shadow-sm"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 flex items-center justify-center font-bold text-xs">
@@ -245,13 +227,13 @@ export default function AISolutionsPage({ onOpenStartProject }) {
         </div>
 
         {/* Section 3: Engineering Approach / Framework */}
-        <div className="mb-24">
+        <div className="mb-20">
           <div className="max-w-3xl mb-12 space-y-3">
             <span className="text-xs uppercase tracking-wider font-bold text-brand-600 dark:text-brand-400">
-              {language === 'ar' ? 'منهجية تنفيذ مشاريع الذكاء الاصطناعي' : 'AI Engineering Framework'}
+              {language === 'ar' ? 'منهجية تنفيذ مشاريع الذكاء الاصطناعي' : 'How we deliver'}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              {language === 'ar' ? 'من التحليل وحتى الإطلاق والمراقبة المستمرة' : 'From Data Auditing to Production Deployment'}
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white tracking-tight">
+              {language === 'ar' ? 'من التحليل وحتى الإطلاق والمراقبة المستمرة' : 'From audit to launch'}
             </h2>
           </div>
 
@@ -259,9 +241,9 @@ export default function AISolutionsPage({ onOpenStartProject }) {
             {frameworkSteps.map((fs, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xs"
+                className="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm"
               >
-                <span className="text-3xl font-black font-mono text-brand-600 dark:text-brand-400">
+                <span className="text-3xl font-bold font-mono text-brand-600 dark:text-brand-400">
                   {fs.step}
                 </span>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -276,30 +258,28 @@ export default function AISolutionsPage({ onOpenStartProject }) {
         </div>
 
         {/* Section 4: High-Contrast CTA */}
-        <div className="relative rounded-3xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-14 text-white border border-brand-800/60 shadow-2xl overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="relative rounded-2xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-14 text-white border border-brand-800/60 shadow-sm overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-4 max-w-2xl text-start z-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-500/20 text-brand-300 border border-brand-500/30">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{language === 'ar' ? 'ابدأ التحول الذكي' : 'Unlock Autonomous Growth'}</span>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-300">
+              <span>{language === 'ar' ? 'ابدأ التحول الذكي' : 'Next step'}</span>
             </div>
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight">
               {language === 'ar'
                 ? 'جاهز لأتمتة عمليات مؤسستك بأحدث حلول الذكاء الاصطناعي؟'
-                : 'Ready to build custom AI copilots and automate your business operations?'}
+                : 'Have a manual process you want to automate?'}
             </h3>
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-normal">
               {language === 'ar'
                 ? 'تواصل مع فريقنا التقني لمناقشة أهدافك وبناء المخطط التقني للأتمتة المخصصة.'
-                : 'Connect with our senior technical architects today. We evaluate your current systems and deliver an actionable AI implementation roadmap.'}
+                : 'Tell us how the work runs today. We will map what can be automated, what it connects to, and what it will cost to build.'}
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full lg:w-auto z-10 shrink-0">
             <button
               onClick={onOpenStartProject}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-xl shadow-lg hover:shadow-glow transition-all duration-200 group"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900 shadow-sm hover:shadow-md transition duration-200 group"
             >
-              <Sparkles className="w-4 h-4 group-hover:scale-110 transition-transform" />
               <span>{t('hero.ctaPrimary')}</span>
               <ArrowUpRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} />
             </button>
@@ -308,10 +288,10 @@ export default function AISolutionsPage({ onOpenStartProject }) {
               href="https://wa.me/966511269264"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition"
             >
               <MessageSquare className="w-4 h-4 text-emerald-400" />
-              <span>{language === 'ar' ? 'محادثة واتساب سريعة' : 'Quick WhatsApp Chat'}</span>
+              <span>{language === 'ar' ? 'محادثة واتساب سريعة' : 'WhatsApp us'}</span>
             </a>
           </div>
         </div>

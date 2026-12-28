@@ -3,17 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchProjectBySlug } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import ProjectModal from '../components/common/ProjectModal';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ExternalLink,
-  Github,
-  CheckCircle2,
-  Lock,
-  Layers,
-  Sparkles,
-  Images
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, Github, CheckCircle2, Lock, Images } from 'lucide-react';
 
 export default function CaseStudyPage({ onOpenStartProject }) {
   const { slug } = useParams();
@@ -42,15 +32,15 @@ export default function CaseStudyPage({ onOpenStartProject }) {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center pt-28">
-        <div className="w-8 h-8 border-3 border-brand-600 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-[70vh] flex items-center justify-center pt-28 bg-white dark:bg-navy-900" role="status" aria-label="Loading">
+        <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!project) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center pt-28 text-center px-4 space-y-4">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center pt-28 pb-16 text-center px-4 space-y-4 bg-white dark:bg-navy-900">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
           {t('common.notFound')}
         </h2>
@@ -59,7 +49,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
         </p>
         <Link
           to="/projects"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold shadow-md"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-600 text-white text-sm font-semibold shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t('common.back')}</span>
@@ -131,7 +121,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
             {localizedTitle}
           </h1>
 
@@ -147,13 +137,13 @@ export default function CaseStudyPage({ onOpenStartProject }) {
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-xl shadow-md hover:shadow-glow transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900 shadow-sm hover:shadow-md transition"
             >
               <span>{t('projects.liveDemo')}</span>
               <ExternalLink className="w-4 h-4" />
             </a>
           ) : (
-            <div className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 rounded-xl">
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 rounded-lg">
               <Lock className="w-4 h-4" />
               <span>{t('projects.statusPrivate')}</span>
             </div>
@@ -164,7 +154,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-750 border border-slate-200 dark:border-slate-700 rounded-xl transition-all"
+              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-800 border border-slate-200 dark:border-slate-700 rounded-lg transition"
             >
               <Github className="w-4 h-4" />
               <span>{t('projects.viewCode')}</span>
@@ -173,7 +163,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
 
           <button
             onClick={() => openGallery(0)}
-            className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-200 bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 rounded-xl transition-all"
+            className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-200 bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-600 rounded-lg transition"
           >
             <Images className="w-4 h-4 text-brand-600 dark:text-brand-400" />
             <span>{t('projects.viewGallery')}</span>
@@ -181,23 +171,27 @@ export default function CaseStudyPage({ onOpenStartProject }) {
         </div>
 
         {/* Featured Cover Showcase */}
-        <div className="my-12 rounded-3xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
-          <div
+        <div className="my-12 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <button
+            type="button"
             onClick={() => openGallery(0)}
-            className="cursor-pointer relative aspect-[16/9] overflow-hidden group"
+            aria-label={language === 'ar' ? 'استعراض المعرض' : 'View gallery'}
+            className="block w-full cursor-pointer relative aspect-[16/9] overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-inset"
           >
             <img
               src={project.coverImage}
               alt={localizedTitle}
-              className="w-full h-full object-cover object-top group-hover:scale-102 transition-transform duration-500"
+              className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-500"
+              decoding="async"
+              fetchPriority="high"
             />
-            <div className="absolute inset-0 bg-slate-950/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <span className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-brand-600 shadow-lg flex items-center gap-2">
+            <span className="absolute inset-0 bg-slate-950/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <span className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-brand-600 shadow-sm flex items-center gap-2">
                 <Images className="w-4 h-4" />
-                <span>{language === 'ar' ? 'تكبير واستعراض المعرض' : 'Click to Expand Gallery'}</span>
+                <span>{language === 'ar' ? 'تكبير واستعراض المعرض' : 'View gallery'}</span>
               </span>
-            </div>
-          </div>
+            </span>
+          </button>
         </div>
 
         {/* Technical Architecture Specs Grid */}
@@ -205,9 +199,9 @@ export default function CaseStudyPage({ onOpenStartProject }) {
           {/* Left Column: Challenge & Solution */}
           <div className="lg:col-span-8 space-y-8">
             {localizedChallenge && (
-              <div className="rounded-3xl bg-slate-50/80 dark:bg-navy-850/80 border border-slate-200/90 dark:border-slate-800/80 p-8 shadow-sm">
+              <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
-                  {language === 'ar' ? 'التحدي الهندسي ومتطلبات المشروع' : 'Engineering Challenge & Requirements'}
+                  {language === 'ar' ? 'التحدي الهندسي ومتطلبات المشروع' : 'The challenge'}
                 </h3>
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                   {localizedChallenge}
@@ -216,9 +210,9 @@ export default function CaseStudyPage({ onOpenStartProject }) {
             )}
 
             {localizedSolution && (
-              <div className="rounded-3xl bg-slate-50/80 dark:bg-navy-850/80 border border-slate-200/90 dark:border-slate-800/80 p-8 shadow-sm">
+              <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
-                  {language === 'ar' ? 'الحل البرمجي والتنفيذ' : 'Technical Solution & Architecture'}
+                  {language === 'ar' ? 'الحل البرمجي والتنفيذ' : 'What we built'}
                 </h3>
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                   {localizedSolution}
@@ -230,28 +224,31 @@ export default function CaseStudyPage({ onOpenStartProject }) {
             {screenshots.length > 0 && (
               <div className="space-y-4">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                  {language === 'ar' ? 'واجهات وشاشات النظام' : 'System Interfaces & Screenshots'}
+                  {language === 'ar' ? 'واجهات وشاشات النظام' : 'Screens'}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {screenshots.map((shot, idx) => {
                     const shotTitle = language === 'ar' && shot.titleAr ? shot.titleAr : (shot.title || (language === 'ar' && shot.captionAr ? shot.captionAr : shot.caption) || `${localizedTitle} - Shot ${idx + 1}`);
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={idx}
                         onClick={() => openGallery(idx)}
-                        className="cursor-pointer group rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm hover:shadow-md transition-all"
+                        className="cursor-pointer group rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm hover:shadow-md transition text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900"
                       >
-                        <div className="aspect-[16/10] overflow-hidden">
+                        <span className="block aspect-[16/10] overflow-hidden">
                           <img
                             src={shot.url}
                             alt={shotTitle}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                            loading="lazy"
+                            decoding="async"
                           />
-                        </div>
-                        <div className="p-3 bg-white dark:bg-navy-850 border-t border-slate-100 dark:border-slate-800/60 text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
+                        </span>
+                        <span className="block p-3 bg-white dark:bg-navy-850 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
                           {shotTitle}
-                        </div>
-                      </div>
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
@@ -262,7 +259,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
           {/* Right Column: Stack & Features Sidebar */}
           <div className="lg:col-span-4 space-y-6">
             {/* Tech Stack */}
-            <div className="rounded-3xl bg-slate-50/80 dark:bg-navy-850/80 border border-slate-200/90 dark:border-slate-800/80 p-6 shadow-sm">
+            <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
               <h4 className="text-sm uppercase tracking-wider font-bold text-slate-900 dark:text-white mb-4">
                 {t('projects.techStack')}
               </h4>
@@ -270,7 +267,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
                 {project.technologies?.map((tech, idx) => (
                   <span
                     key={idx}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-navy-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-2xs"
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-navy-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-sm"
                   >
                     {tech}
                   </span>
@@ -280,7 +277,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
 
             {/* Core Features */}
             {localizedFeatures.length > 0 && (
-              <div className="rounded-3xl bg-slate-50/80 dark:bg-navy-850/80 border border-slate-200/90 dark:border-slate-800/80 p-6 shadow-sm">
+              <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
                 <h4 className="text-sm uppercase tracking-wider font-bold text-slate-900 dark:text-white mb-4">
                   {t('projects.keyFeatures')}
                 </h4>
@@ -296,18 +293,18 @@ export default function CaseStudyPage({ onOpenStartProject }) {
             )}
 
             {/* CTA Box */}
-            <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-6 text-white shadow-xl space-y-4">
+            <div className="rounded-2xl bg-slate-900 dark:bg-navy-950 border border-slate-800 p-6 text-white shadow-sm space-y-4">
               <h4 className="text-lg font-bold">
-                {language === 'ar' ? 'هل تريد بناء منصة مماثلة؟' : 'Need a Similar Platform?'}
+                {language === 'ar' ? 'هل تريد بناء منصة مماثلة؟' : 'Planning something similar?'}
               </h4>
-              <p className="text-xs text-brand-100 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 {language === 'ar'
                   ? 'يقوم فريقنا بهندسة حلول مخصصة تتماشى مع أهداف عملك بدقة وسرعة.'
-                  : 'Our engineering team can build a tailored, high-converting digital system for your business.'}
+                  : 'We can scope and build a system like this for your business, in clear milestones.'}
               </p>
               <button
                 onClick={onOpenStartProject}
-                className="w-full py-2.5 text-xs font-bold text-brand-900 bg-white hover:bg-slate-100 rounded-xl shadow-sm transition-all"
+                className="w-full py-3 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900"
               >
                 {t('hero.ctaPrimary')}
               </button>

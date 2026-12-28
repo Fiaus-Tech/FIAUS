@@ -1,18 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { submitLeadInquiry } from '../../services/api';
-import {
-  X,
-  Sparkles,
-  Send,
-  CheckCircle2,
-  AlertCircle,
-  MessageSquare,
-  Mail,
-  Phone,
-  Paperclip,
-  ArrowUpRight
-} from 'lucide-react';
+import { X, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function StartProjectModal({ isOpen, onClose }) {
   const { t, isRTL, language } = useLanguage();
@@ -32,6 +21,15 @@ export default function StartProjectModal({ isOpen, onClose }) {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -61,27 +59,22 @@ export default function StartProjectModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-navy-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-3 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={t('leadForm.title')} onClick={resetAndClose}>
+      <div className="relative my-8 w-full max-w-2xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-panel dark:border-slate-800 dark:bg-navy-900" onClick={(e) => e.stopPropagation()}>
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-navy-850/80">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                {t('leadForm.title')}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {t('leadForm.subtitle')}
-              </p>
-            </div>
+        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-5 dark:border-slate-800 dark:bg-navy-850 sm:px-8">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              {t('leadForm.title')}
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              {t('leadForm.subtitle')}
+            </p>
           </div>
 
           <button
             onClick={resetAndClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 transition-colors"
+            className="rounded-lg bg-slate-100 p-1.5 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:bg-navy-800 dark:text-slate-400 dark:hover:text-white"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -92,7 +85,7 @@ export default function StartProjectModal({ isOpen, onClose }) {
         <div className="p-6 sm:p-8 max-h-[80vh] overflow-y-auto">
           {success ? (
             <div className="text-center py-10 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto animate-bounce">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h4 className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -104,7 +97,7 @@ export default function StartProjectModal({ isOpen, onClose }) {
               <div className="pt-4">
                 <button
                   onClick={resetAndClose}
-                  className="px-6 py-2.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-all shadow-md"
+                  className="btn-primary"
                 >
                   {t('common.close')}
                 </button>
@@ -122,7 +115,7 @@ export default function StartProjectModal({ isOpen, onClose }) {
               {/* Grid 1: Name & Email */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="field-label">
                     {t('leadForm.fullName')} *
                   </label>
                   <input
@@ -132,12 +125,12 @@ export default function StartProjectModal({ isOpen, onClose }) {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder={t('leadForm.fullNamePlaceholder')}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-navy-850 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+                    className="field-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="field-label">
                     {t('leadForm.email')} *
                   </label>
                   <input
@@ -147,7 +140,7 @@ export default function StartProjectModal({ isOpen, onClose }) {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder={t('leadForm.emailPlaceholder')}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-navy-850 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+                    className="field-input"
                   />
                 </div>
               </div>
@@ -155,7 +148,7 @@ export default function StartProjectModal({ isOpen, onClose }) {
               {/* Grid 2: WhatsApp & Country */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="field-label">
                     {t('leadForm.whatsapp')}
                   </label>
                   <input
@@ -164,19 +157,19 @@ export default function StartProjectModal({ isOpen, onClose }) {
                     value={formData.whatsapp}
                     onChange={handleChange}
                     placeholder={t('leadForm.whatsappPlaceholder')}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-navy-850 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+                    className="field-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="field-label">
                     {t('leadForm.country')}
                   </label>
                   <select
                     name="country"
                     value={formData.country}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-navy-850 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+                    className="field-input"
                   >
                     <option value="Saudi Arabia">Saudi Arabia (المملكة العربية السعودية)</option>
                     <option value="United Arab Emirates">United Arab Emirates (الإمارات)</option>
@@ -194,40 +187,40 @@ export default function StartProjectModal({ isOpen, onClose }) {
               {/* Grid 3: Service Needed & Budget */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="field-label">
                     {t('leadForm.service')}
                   </label>
                   <select
                     name="serviceNeeded"
                     value={formData.serviceNeeded}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-navy-850 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+                    className="field-input"
                   >
-                    <option value="Web Development">Web & Frontend Development</option>
-                    <option value="Full-Stack Development">Full-Stack Platform Engineering</option>
-                    <option value="AI Solutions">Custom AI & LLM Solutions</option>
-                    <option value="AI Automation">Workflow & Process Automation</option>
-                    <option value="WhatsApp Marketing & AI">WhatsApp AI & Marketing</option>
-                    <option value="E-Commerce">E-Commerce Architecture</option>
-                    <option value="Google & Meta Ads">Google & Meta Ads Growth</option>
-                    <option value="UI/UX & Branding">Luxury UI/UX & Brand Design</option>
+                    <option value="Web Development">Website development</option>
+                    <option value="Full-Stack Development">Web app / system</option>
+                    <option value="AI Solutions">AI assistant / LLM integration</option>
+                    <option value="AI Automation">Workflow automation</option>
+                    <option value="WhatsApp Marketing & AI">WhatsApp for business</option>
+                    <option value="E-Commerce">E-commerce store</option>
+                    <option value="Google & Meta Ads">Google & Meta ads</option>
+                    <option value="UI/UX & Branding">UI/UX & brand design</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="field-label">
                     {t('leadForm.budget')}
                   </label>
                   <select
                     name="budget"
                     value={formData.budget}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-navy-850 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+                    className="field-input"
                   >
-                    <option value="$1,500 - $3,000">$1,500 - $3,000 (MVP / Launchpad)</option>
-                    <option value="$3,000 - $5,000">$3,000 - $5,000 (Standard Platform)</option>
-                    <option value="$5,000 - $10,000">$5,000 - $10,000 (Comprehensive System)</option>
-                    <option value="$10,000+">$10,000+ (Enterprise / Scaled AI)</option>
+                    <option value="$1,500 - $3,000">$1,500 - $3,000</option>
+                    <option value="$3,000 - $5,000">$3,000 - $5,000</option>
+                    <option value="$5,000 - $10,000">$5,000 - $10,000</option>
+                    <option value="$10,000+">$10,000+</option>
                     <option value="To be discussed">Flexible / To be discussed</option>
                   </select>
                 </div>
@@ -235,7 +228,7 @@ export default function StartProjectModal({ isOpen, onClose }) {
 
               {/* Project Details */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="field-label">
                   {t('leadForm.details')} *
                 </label>
                 <textarea
@@ -245,13 +238,13 @@ export default function StartProjectModal({ isOpen, onClose }) {
                   value={formData.projectDetails}
                   onChange={handleChange}
                   placeholder={t('leadForm.detailsPlaceholder')}
-                  className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-navy-850 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50 resize-none"
+                  className="field-input resize-none"
                 />
               </div>
 
               {/* Preferred Contact Method */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                <label className="field-label">
                   {t('leadForm.preferredContact')}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -260,9 +253,9 @@ export default function StartProjectModal({ isOpen, onClose }) {
                       type="button"
                       key={channel}
                       onClick={() => setFormData({ ...formData, preferredContact: channel })}
-                      className={`px-3 py-2 text-xs font-semibold rounded-xl border transition-all ${
+                      className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
                         formData.preferredContact === channel
-                          ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
+                          ? 'border-brand-600 bg-brand-600 text-white'
                           : 'bg-slate-50 dark:bg-navy-850 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                       }`}
                     >
@@ -277,7 +270,7 @@ export default function StartProjectModal({ isOpen, onClose }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-6 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-xl shadow-md hover:shadow-glow transition-all duration-200 disabled:opacity-50"
+                  className="btn-primary btn-lg w-full"
                 >
                   <Send className="w-4 h-4" />
                   <span>{submitting ? t('leadForm.submitting') : t('leadForm.submit')}</span>

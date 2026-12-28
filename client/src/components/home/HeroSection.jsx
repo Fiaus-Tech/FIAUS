@@ -1,9 +1,19 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { ArrowUpRight, Bot, CheckCircle2, Cloud, Code2, Globe, Palette, ShoppingBag, Smartphone } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Bot,
+  Check,
+  Cloud,
+  Globe,
+  LayoutDashboard,
+  Palette,
+  ShoppingBag,
+  Smartphone,
+} from 'lucide-react';
 
-const CUBE = 210;
+const CUBE = 184;
 const HALF = CUBE / 2;
 
 export default function HeroSection({ onOpenStartProject }) {
@@ -11,107 +21,160 @@ export default function HeroSection({ onOpenStartProject }) {
   const ar = language === 'ar';
 
   const proof = ar
-    ? ['مواقع وتطبيقات مصممة خصيصاً، لا قوالب جاهزة', 'عربي / إنجليزي مع دعم RTL كامل', 'من الفكرة إلى الإطلاق والدعم']
-    : ['Custom websites & apps — no generic templates', 'English / Arabic with full RTL support', 'From idea to launch and ongoing support'];
+    ? [
+        'تصميم وبناء مخصص — لا قوالب جاهزة',
+        'عربي وإنجليزي مع دعم RTL كامل',
+        'عرض سعر واضح قبل بدء العمل، ودعم بعد الإطلاق',
+      ]
+    : [
+        'Designed and built for you — no off-the-shelf templates',
+        'English and Arabic, with full RTL support',
+        'A clear quote before work starts, and support after launch',
+      ];
 
+  // Flat solid faces in the brand/ink family — depth from shade, not gradient.
   const faces = [
-    { icon: Globe, label: ar ? 'مواقع' : 'Websites', transform: `rotateY(0deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(99,102,241,0.92), rgba(67,56,202,0.92))' },
-    { icon: Smartphone, label: ar ? 'تطبيقات' : 'Apps', transform: `rotateY(90deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(139,92,246,0.92), rgba(109,40,217,0.92))' },
-    { icon: ShoppingBag, label: ar ? 'تجارة إلكترونية' : 'E-commerce', transform: `rotateY(180deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(59,130,246,0.92), rgba(37,99,235,0.92))' },
-    { icon: Bot, label: ar ? 'ذكاء اصطناعي' : 'AI Solutions', transform: `rotateY(270deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(34,211,238,0.90), rgba(8,145,178,0.92))' },
-    { icon: Palette, label: 'UI / UX', transform: `rotateX(90deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(217,70,239,0.88), rgba(162,28,175,0.90))' },
-    { icon: Cloud, label: ar ? 'سحابة' : 'Cloud', transform: `rotateX(-90deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(129,140,248,0.92), rgba(79,70,229,0.92))' },
+    { icon: Globe, label: ar ? 'مواقع' : 'Websites', transform: `rotateY(0deg) translateZ(${HALF}px)`, bg: '#4338ca' },
+    { icon: Smartphone, label: ar ? 'تطبيقات جوال' : 'Mobile Apps', transform: `rotateY(90deg) translateZ(${HALF}px)`, bg: '#101828' },
+    { icon: ShoppingBag, label: ar ? 'تجارة إلكترونية' : 'E-commerce', transform: `rotateY(180deg) translateZ(${HALF}px)`, bg: '#3730a3' },
+    { icon: LayoutDashboard, label: ar ? 'أنظمة ولوحات' : 'Web Systems', transform: `rotateY(270deg) translateZ(${HALF}px)`, bg: '#1d2939' },
+    { icon: Palette, label: 'UI / UX', transform: `rotateX(90deg) translateZ(${HALF}px)`, bg: '#4f46e5' },
+    { icon: Bot, label: ar ? 'ذكاء اصطناعي' : 'AI & Automation', transform: `rotateX(-90deg) translateZ(${HALF}px)`, bg: '#312e81' },
+  ];
+
+  const sectors = [
+    { name: ar ? 'نظام POS' : 'POS System', to: '/pos', dot: 'bg-sector-pos' },
+    { name: ar ? 'وكالة السفر' : 'Travel Agency', to: '/travel', dot: 'bg-sector-travel' },
+    { name: ar ? 'المنشورات' : 'Publication', to: '/publications', dot: 'bg-gold-600' },
   ];
 
   return (
-    <section className="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-24 bg-[#f6f7ff] dark:bg-navy-900 transition-colors">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 55% 45% at 82% 18%, rgba(139,92,246,0.20) 0%, rgba(139,92,246,0) 60%), radial-gradient(ellipse 45% 40% at 8% 88%, rgba(34,211,238,0.16) 0%, rgba(34,211,238,0) 60%), radial-gradient(ellipse 35% 30% at 45% 45%, rgba(99,102,241,0.10) 0%, rgba(99,102,241,0) 65%)',
-        }}
-      />
-      <div className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-50" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
+    <section className="bg-paper dark:bg-navy-900">
+      <div className="container-site pb-16 pt-32 sm:pb-20 sm:pt-40">
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10">
+          {/* Copy */}
           <div className="lg:col-span-6">
-            <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-brand-700 dark:text-brand-300">
-              <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse" />
-              {ar ? 'فياوس تك — تطوير مواقع وتطبيقات' : 'FIAUS Tech — Website & App Development'}
+            <p className="eyebrow">
+              {ar ? 'فياوس تك — شركة تطوير مواقع وتطبيقات' : 'FIAUS Tech — Website & App Development'}
             </p>
-            <h1 className="mt-6 text-4xl sm:text-5xl xl:text-[3.4rem] font-extrabold leading-[1.12] tracking-tight text-slate-950 dark:text-white">
+            <h1 className="mt-6 text-display-sm text-slate-950 dark:text-white sm:text-display">
               {ar ? (
-                <>نصمم ونبني <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-violet-500 to-cyan-400">مواقع وتطبيقات</span> تنمّي عملك</>
+                <>
+                  نصمم ونبني{' '}
+                  <span className="text-brand-700 dark:text-brand-300">مواقع وتطبيقات</span>{' '}
+                  لعملك
+                </>
               ) : (
-                <>We design &amp; build <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-violet-500 to-cyan-400">websites and apps</span> that grow your business</>
+                <>
+                  We design and build{' '}
+                  <span className="text-brand-700 dark:text-brand-300">websites and apps</span>{' '}
+                  for your business
+                </>
               )}
             </h1>
-            <p className="mt-6 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">
+            <p className="mt-6 max-w-xl text-lead text-slate-600 dark:text-slate-300">
               {ar
-                ? 'شركة تطوير حديثة للمواقع وتطبيقات الويب والجوال — سريعة، ذكية، ومبنية على مقاس عملك. وتحت مظلة فياوس قطاعات متخصصة: أنظمة نقاط البيع، السفر، والنشر.'
-                : 'A modern development company for websites, web apps and mobile apps — fast, smart and built around your business. Under the FIAUS umbrella sit specialist sectors: POS systems, travel, and publishing.'}
+                ? 'مواقع شركات ومتاجر إلكترونية وتطبيقات ويب وجوال، بالعربية والإنجليزية. نعمل من السعودية مع عملاء عن بُعد، من أول مكالمة حتى الإطلاق والدعم.'
+                : 'Company websites, online stores, web apps and mobile apps, in English and Arabic. We work from Saudi Arabia with clients remotely — from the first call through launch and support.'}
             </p>
 
-            <div className="mt-8 flex flex-col sm:flex-row gap-3.5">
-              <button
-                onClick={onOpenStartProject}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-600 to-violet-600 hover:from-brand-500 hover:to-violet-500 shadow-lg shadow-brand-600/25 transition-all"
-              >
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={onOpenStartProject} className="btn-primary btn-lg">
                 {ar ? 'ابدأ مشروعك' : 'Start a project'}
-                <ArrowUpRight className={`w-4 h-4 ${isRTL ? '-scale-x-100' : ''}`} />
+                <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
               </button>
-              <Link
-                to="/projects"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-slate-800 dark:text-slate-100 bg-white/80 dark:bg-navy-800/80 hover:bg-white dark:hover:bg-navy-800 border border-slate-200 dark:border-slate-700/80 shadow-sm transition-all"
-              >
+              <Link to="/projects" className="btn-secondary btn-lg">
                 {ar ? 'شاهد أعمالنا' : 'See our work'}
               </Link>
             </div>
 
-            <ul className="mt-9 space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+            <ul className="mt-10 space-y-2.5 border-t border-slate-200 pt-6 text-sm text-slate-700 dark:border-slate-800 dark:text-slate-300">
               {proof.map((item) => (
-                <li key={item} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
                   {item}
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* 3D animated scene */}
-          <div className="lg:col-span-6 relative flex items-center justify-center min-h-[380px] sm:min-h-[440px]">
-            <div className="pointer-events-none absolute w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] rounded-full border border-dashed border-brand-300/50 dark:border-brand-700/50 fiaus-orbit" />
-            <div className="pointer-events-none absolute w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] rounded-full bg-gradient-to-tr from-brand-500/15 via-violet-500/15 to-cyan-400/15 blur-2xl" />
+          {/* Cube panel */}
+          <div className="lg:col-span-6">
+            <div className="card overflow-hidden">
+              <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                  {ar ? 'ما نبنيه' : 'What we build'}
+                </p>
+                <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">FIAUS TECH</p>
+              </div>
 
-            <div className="fiaus-scene relative" style={{ width: CUBE, height: CUBE }}>
-              <div className="fiaus-cube relative w-full h-full">
-                {faces.map(({ icon: Icon, label, transform, bg }) => (
-                  <div
-                    key={label}
-                    className="fiaus-face text-white shadow-2xl"
-                    style={{ transform, background: bg, border: '1px solid rgba(255,255,255,0.35)' }}
-                  >
-                    <Icon className="w-10 h-10" strokeWidth={1.6} />
-                    <span className="text-sm font-bold tracking-wide">{label}</span>
+              <div className="bg-grid-pattern flex min-h-[340px] items-center justify-center bg-slate-50 px-6 py-12 dark:bg-navy-900 sm:min-h-[380px]">
+                <div
+                  className="fiaus-scene"
+                  style={{ width: CUBE, height: CUBE }}
+                  role="img"
+                  aria-label={
+                    ar
+                      ? 'مكعب يعرض خدماتنا: مواقع، تطبيقات جوال، تجارة إلكترونية، أنظمة ويب، تصميم واجهات، وذكاء اصطناعي'
+                      : 'A rotating cube showing our services: websites, mobile apps, e-commerce, web systems, UI/UX, and AI automation'
+                  }
+                >
+                  <div className="fiaus-cube" aria-hidden="true">
+                    {faces.map(({ icon: Icon, label, transform, bg }) => (
+                      <div
+                        key={label}
+                        className="fiaus-face text-white"
+                        style={{ transform, backgroundColor: bg }}
+                      >
+                        <Icon className="h-9 w-9" strokeWidth={1.5} aria-hidden="true" />
+                        <span className="px-3 text-center text-sm font-bold leading-snug">{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <dl className="grid grid-cols-3 divide-x divide-slate-200 border-t border-slate-200 text-center dark:divide-slate-800 dark:border-slate-800 rtl:divide-x-reverse">
+                {[
+                  { dt: ar ? 'اللغات' : 'Languages', dd: ar ? 'عربي / إنجليزي' : 'EN / AR · RTL' },
+                  { dt: ar ? 'المنصات' : 'Platforms', dd: ar ? 'ويب + جوال' : 'Web + Mobile' },
+                  { dt: ar ? 'التسليم' : 'Delivery', dd: ar ? 'إطلاق + دعم' : 'Launch + Support' },
+                ].map(({ dt, dd }) => (
+                  <div key={dt} className="px-3 py-4">
+                    <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+                      {dt}
+                    </dt>
+                    <dd className="mt-1 text-[13px] font-bold text-slate-900 dark:text-white">{dd}</dd>
                   </div>
                 ))}
-              </div>
-            </div>
-
-            <div className="fiaus-float absolute top-2 left-0 sm:left-6 flex items-center gap-2.5 rounded-2xl bg-white/90 dark:bg-navy-850/90 backdrop-blur border border-slate-200/80 dark:border-slate-700/60 shadow-lg px-4 py-3">
-              <span className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-300 flex items-center justify-center">
-                <Code2 className="w-4 h-4" />
-              </span>
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{ar ? 'كود نظيف وسريع' : 'Clean, fast code'}</span>
-            </div>
-            <div className="fiaus-float-slow absolute bottom-2 right-0 sm:right-4 flex items-center gap-2.5 rounded-2xl bg-white/90 dark:bg-navy-850/90 backdrop-blur border border-slate-200/80 dark:border-slate-700/60 shadow-lg px-4 py-3">
-              <span className="w-8 h-8 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-300 flex items-center justify-center">
-                <Smartphone className="w-4 h-4" />
-              </span>
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{ar ? 'ويب + جوال' : 'Web + Mobile'}</span>
+              </dl>
             </div>
           </div>
+        </div>
+
+        {/* Specialist sectors — present, but secondary to development. */}
+        <div className="mt-14 flex flex-col gap-3 border-t border-slate-200 pt-6 dark:border-slate-800 sm:flex-row sm:items-center">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+            {ar ? 'وتحت مظلة فياوس أيضاً:' : 'Also under FIAUS:'}
+          </p>
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {sectors.map((s) => (
+              <li key={s.to}>
+                <Link
+                  to={s.to}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 transition-colors hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-300"
+                >
+                  <span className={`h-2 w-2 rounded-full ${s.dot}`} aria-hidden="true" />
+                  {s.name}
+                  <ArrowUpRight className={`h-3.5 w-3.5 text-slate-400 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 sm:ms-auto">
+            <Cloud className="h-4 w-4" aria-hidden="true" />
+            {ar ? 'نشر واستضافة ودعم مستمر' : 'Deployment, hosting and ongoing support'}
+          </p>
         </div>
       </div>
     </section>

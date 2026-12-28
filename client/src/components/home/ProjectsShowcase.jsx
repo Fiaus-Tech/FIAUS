@@ -1,19 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { fetchProjects } from '../../services/api';
-import ProjectModal from '../common/ProjectModal';
 import {
   ExternalLink,
   Github,
   Images,
   ArrowUpRight,
-  Layers,
-  CheckCircle2,
+  Check,
   Lock,
-  Sparkles
 } from 'lucide-react';
 
+// The gallery modal only loads when a visitor opens it.
+const ProjectModal = lazy(() => import('../common/ProjectModal'));
+
+// Real projects, shown immediately and kept if the API is unreachable.
 const fallbackProjects = [
   {
     _id: 'p1',
@@ -22,12 +23,12 @@ const fallbackProjects = [
     slug: 'acc-est',
     category: 'Web Engineering',
     categoryAr: 'هندسة الويب والمؤسسات',
-    projectType: 'Enterprise Corporate Web Platform',
-    shortDescription: 'High-performance modern corporate portal with interactive project showcases, client portal integration, and bilingual presentation.',
+    projectType: 'Corporate website',
+    shortDescription: 'Corporate website with project showcases, a client portal, and bilingual English/Arabic presentation.',
     shortDescriptionAr: 'منصة مؤسسية حديثة وعالية الأداء مع معارض مشاريع تفاعلية وبوابة عملاء متكاملة.',
-    technologies: ['React', 'Next.js', 'Tailwind CSS', 'Framer Motion', 'Node.js'],
-    features: ['Dynamic Project Showcase', 'Bilingual Architecture', 'Interactive Corporate Timeline', 'Client Engagement Portal', 'Optimized Core Web Vitals'],
-    featuresAr: ['عرض تفاعلي للمشاريع', 'بنية ثنائية اللغة', 'جدول زمني تفاعلي', 'بوابة تفاعل العملاء', 'أداء وسرعة قياسية'],
+    technologies: ['React', 'Next.js', 'Tailwind CSS', 'Node.js'],
+    features: ['Dynamic Project Showcase', 'Bilingual Architecture', 'Interactive Corporate Timeline', 'Client Engagement Portal', 'Fast page loads'],
+    featuresAr: ['عرض تفاعلي للمشاريع', 'بنية ثنائية اللغة', 'جدول زمني تفاعلي', 'بوابة تفاعل العملاء', 'تحميل سريع للصفحات'],
     coverImage: 'https://res.cloudinary.com/n5yq0whs/image/upload/v1789044884/FIAUS/projects/p1/main.png',
     screenshots: [
       { title: 'Corporate Overview', url: 'https://res.cloudinary.com/n5yq0whs/image/upload/v1789044884/FIAUS/projects/p1/main.png' },
@@ -48,8 +49,8 @@ const fallbackProjects = [
     slug: 'rabiora-ecommerce',
     category: 'E-Commerce & Retail',
     categoryAr: 'التجارة الإلكترونية والتجزئة',
-    projectType: 'Full-Stack E-Commerce & Subscription Architecture',
-    shortDescription: 'Scalable e-commerce ecosystem featuring dynamic product catalogs, customer subscription workflows, and full backend management.',
+    projectType: 'E-commerce store',
+    shortDescription: 'Online store with product catalogue, customer subscriptions, and a full admin backend.',
     shortDescriptionAr: 'منظومة تجارة إلكترونية متكاملة وقابلة للتوسع تتميز بكتالوج منتجات ديناميكي وإدارة الاشتراكات ولوحة تحكم شاملة.',
     technologies: ['React', 'Node.js', 'Express', 'MongoDB', 'Tailwind CSS', 'REST API'],
     features: ['Multi-Theme Support (Light & Dark)', 'Customer Subscriber Workflow', 'Administrative Product Management', 'Responsive Checkout Flow', 'Real-Time Inventory Updates'],
@@ -74,8 +75,8 @@ const fallbackProjects = [
     slug: 'tech-gurd',
     category: 'Cybersecurity & Tools',
     categoryAr: 'الأمن السيبراني وأدوات الحماية',
-    projectType: 'Security & Browser Ad-Blocking Platform',
-    shortDescription: 'Real-time web privacy and ad-blocking suite with live threat telemetry, browser extension distribution, and customizable protection tiers.',
+    projectType: 'Security & ad-blocking tool',
+    shortDescription: 'Web privacy and ad-blocking tool with a live threat dashboard, browser extension, and adjustable protection levels.',
     shortDescriptionAr: 'منصة حماية الخصوصية وحجب الإعلانات المزعجة في الوقت الفعلي مع لوحة تحكم بالتهديدات وتوزيع ملحق المتصفح.',
     technologies: ['TypeScript', 'React', 'Browser Extension APIs', 'WebSockets', 'Tailwind CSS'],
     features: ['Live Telemetry & Threat Blocking', 'Browser Extension Distribution Hub', 'Customizable Filter Lists', 'Security Dashboard Metrics', 'Low Latency Rules Engine'],
@@ -100,8 +101,8 @@ const fallbackProjects = [
     slug: 'current-ache-bd',
     category: 'Full-Stack & Cloud',
     categoryAr: 'التطبيقات السحابية وأنظمة البيانات',
-    projectType: 'National Power & Energy Telemetry Platform',
-    shortDescription: 'Real-time public utility monitoring platform aggregating national power grid metrics, area-by-area load shedding history, and live stats.',
+    projectType: 'Power grid monitoring platform',
+    shortDescription: 'Public platform tracking national power-grid figures, area-by-area load-shedding history, and live statistics.',
     shortDescriptionAr: 'منصة وطنية لمتابعة شبكة الكهرباء والطاقة في الوقت الفعلي مع تقارير وإحصاءات تاريخية ومناطقية مفصلة.',
     technologies: ['React', 'Vite', 'Node.js', 'Chart.js / Data Viz', 'Tailwind CSS', 'API Integration'],
     features: ['National Power Capacity Analytics', 'All-Area Real-Time Status Grid', 'Historical Outage & Restoration Logs', 'Bilingual Public Interface', 'High-Concurrence Caching'],
@@ -124,12 +125,12 @@ const fallbackProjects = [
     title: 'AMA Specialty Coffee',
     titleAr: 'قهوة أما المختصة',
     slug: 'ama-specialty-coffee',
-    category: 'Brand Experience & Hospitality',
-    categoryAr: 'الهوية والتجارب الرقمية الفاخرة',
-    projectType: 'Artisanal Brand Web Experience',
-    shortDescription: 'Luxury digital brand experience for an artisanal specialty coffee roaster, presenting handcrafted menus, origin storytelling, and gallery.',
-    shortDescriptionAr: 'تجربة رقمية فاخرة لعلامة تجارية متخصصة في القهوة المختصة تستعرض القائمة المميزة وقصة المنشأ والمعرض الفني.',
-    technologies: ['React', 'Tailwind CSS', 'Framer Motion', 'Responsive UI Design'],
+    category: 'Brand & Hospitality',
+    categoryAr: 'الهوية والضيافة',
+    projectType: 'Brand website',
+    shortDescription: 'Brand website for a specialty coffee roaster, with menus, the story behind the beans, and a photo gallery.',
+    shortDescriptionAr: 'موقع علامة تجارية لقهوة مختصة يعرض القائمة وقصة حبوب القهوة ومعرض الصور.',
+    technologies: ['React', 'Tailwind CSS', 'Responsive UI Design'],
     features: ['Interactive Specialty Coffee Menu', 'High-Resolution Visual Gallery', 'Artisanal Origin Storytelling', 'Why Choose Us Value Pillars', 'Fluid Mobile Experience'],
     featuresAr: ['قائمة تفاعلية للمشروبات والقهوة المختصة', 'معرض صور عالي الدقة', 'سرد قصة حبوب القهوة والمنشأ', 'ركائز القيمة والجودة', 'تصميم متجاوب بالكامل مع الجوال'],
     coverImage: 'https://res.cloudinary.com/n5yq0whs/image/upload/v1789044922/FIAUS/projects/p5/main.png',
@@ -148,28 +149,24 @@ const fallbackProjects = [
 ];
 
 export default function ProjectsShowcase() {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [projects, setProjects] = useState(fallbackProjects);
   const [selectedProject, setSelectedProject] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalInitialIndex, setModalInitialIndex] = useState(0);
-  const { t, isRTL, language } = useLanguage();
+  const { isRTL, language } = useLanguage();
+  const ar = language === 'ar';
 
   useEffect(() => {
     let isMounted = true;
-    const loadProjects = async () => {
-      try {
-        const res = await fetchProjects();
-        if (isMounted && res.success && Array.isArray(res.data)) {
+    fetchProjects()
+      .then((res) => {
+        if (isMounted && res.success && Array.isArray(res.data) && res.data.length > 0) {
           setProjects(res.data);
         }
-      } catch (err) {
-        console.error('Failed to load projects from API', err);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-    loadProjects();
+      })
+      .catch(() => {
+        // Keep the fallback projects.
+      });
     return () => {
       isMounted = false;
     };
@@ -184,253 +181,205 @@ export default function ProjectsShowcase() {
   return (
     <section
       id="selected-work"
-      className="relative py-24 sm:py-32 bg-white dark:bg-navy-900 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors overflow-hidden"
+      className="section-y border-t border-slate-200 bg-paper dark:border-slate-800 dark:bg-navy-900"
     >
-      {/* Background ambient accents */}
-      <div className="absolute top-1/3 left-0 w-80 h-80 bg-brand-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/3 right-0 w-80 h-80 bg-brand-600/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="text-start max-w-3xl mb-16 sm:mb-24 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t('projects.badge')}</span>
+      <div className="container-site">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="eyebrow">{ar ? 'أعمال مختارة' : 'Selected work'}</p>
+            <h2 className="section-title">{ar ? 'مشاريع بنيناها وسلّمناها' : 'Projects we have built and shipped'}</h2>
+            <p className="section-lead">
+              {ar
+                ? 'أنظمة ومواقع حقيقية تعمل اليوم. افتح أي مشروع لترى لقطات منه، أو زر النسخة الحية.'
+                : 'Real systems and websites, running today. Open any project to see screenshots, or visit the live version.'}
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
-            {t('projects.title')}
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            {t('projects.subtitle')}
-          </p>
+          <Link to="/projects" className="btn-secondary">
+            {ar ? 'كل المشاريع' : 'All projects'}
+            <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
+          </Link>
         </div>
 
-        {/* Sequential Projects Showcase List */}
-        <div className="space-y-24 sm:space-y-32">
+        <div className="mt-14 space-y-16 sm:space-y-20">
           {projects.map((project, index) => {
-            // Automatic dynamic two-digit numbering: 01, 02, 03...
             const projectNumber = String(index + 1).padStart(2, '0');
             const isEven = index % 2 === 1;
-
-            const localizedTitle =
-              language === 'ar' && project.titleAr ? project.titleAr : project.title;
-            const localizedCategory =
-              language === 'ar' && project.categoryAr ? project.categoryAr : project.category;
-            const localizedProjectType =
-              language === 'ar' && project.projectTypeAr ? project.projectTypeAr : project.projectType;
-            const localizedShortDesc =
-              language === 'ar' && project.shortDescriptionAr
-                ? project.shortDescriptionAr
-                : project.shortDescription;
-            const localizedFeatures =
-              language === 'ar' && project.featuresAr && project.featuresAr.length > 0
-                ? project.featuresAr
-                : project.features || [];
-
+            const title = ar && project.titleAr ? project.titleAr : project.title;
+            const category = ar && project.categoryAr ? project.categoryAr : project.category;
+            const projectType = ar && project.projectTypeAr ? project.projectTypeAr : project.projectType;
+            const description =
+              ar && project.shortDescriptionAr ? project.shortDescriptionAr : project.shortDescription;
+            const features =
+              ar && project.featuresAr?.length > 0 ? project.featuresAr : project.features || [];
             const screenshots =
-              project.screenshots && project.screenshots.length > 0
+              project.screenshots?.length > 0
                 ? project.screenshots
-                : project.gallery && project.gallery.length > 0
-                ? project.gallery
-                : [];
+                : project.gallery?.length > 0
+                  ? project.gallery
+                  : [];
 
             return (
-              <div
+              <article
                 key={project._id || project.slug}
-                className="relative group rounded-3xl bg-slate-50/70 dark:bg-navy-850/60 border border-slate-200/90 dark:border-slate-800/80 p-6 sm:p-10 lg:p-12 shadow-luxury dark:shadow-luxury-dark transition-all duration-300 hover:border-brand-500/40"
+                className="grid grid-cols-1 items-center gap-8 border-t border-slate-200 pt-10 dark:border-slate-800 lg:grid-cols-12 lg:gap-12"
               >
-                <div
-                  className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center ${
-                    isEven ? 'lg:flex-row-reverse' : ''
-                  }`}
-                >
-                  {/* Visual Preview Side (Large Showcase) */}
-                  <div
-                    className={`lg:col-span-7 ${
-                      isEven ? 'lg:order-2' : 'lg:order-1'
-                    }`}
-                  >
-                    <div className="relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl group-hover:shadow-2xl transition-all duration-300">
-                      {/* Interactive image container */}
-                      <div
-                        onClick={() => openGallery(project, 0)}
-                        className="cursor-pointer relative aspect-[16/10] overflow-hidden group/img"
-                      >
-                        <img
-                          src={project.coverImage}
-                          alt={localizedTitle}
-                          className="w-full h-full object-cover object-top transform group-hover/img:scale-105 transition-transform duration-500"
-                          loading="lazy"
-                        />
-                        
-                        {/* Hover Overlay with View Gallery prompt */}
-                        <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover/img:opacity-100 backdrop-blur-[2px] transition-opacity duration-300 flex items-center justify-center gap-2">
-                          <button className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-brand-600/90 hover:bg-brand-600 shadow-lg flex items-center gap-1.5 transition-transform group-hover/img:translate-y-0 translate-y-2">
-                            <Images className="w-4 h-4" />
-                            <span>{t('projects.viewGallery')}</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Mini Thumbnail bar below main image */}
-                      {screenshots.length > 1 && (
-                        <div className="px-4 py-3 bg-white/95 dark:bg-navy-900/95 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-2 overflow-x-auto">
-                          <div className="flex items-center gap-2">
-                            {screenshots.slice(0, 4).map((shot, sIdx) => {
-                              const shotTitle = language === 'ar' && shot.titleAr ? shot.titleAr : (shot.title || localizedTitle);
-                              return (
-                                <button
-                                  key={sIdx}
-                                  onClick={() => openGallery(project, sIdx)}
-                                  className="w-12 h-8 rounded-md overflow-hidden border border-slate-300 dark:border-slate-700 opacity-80 hover:opacity-100 hover:border-brand-500 transition-all shrink-0"
-                                  title={shotTitle}
-                                >
-                                  <img
-                                    src={shot.url}
-                                    alt={shotTitle}
-                                    className="w-full h-full object-cover"
-                                  />
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          <button
-                            onClick={() => openGallery(project, 0)}
-                            className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1 shrink-0"
-                          >
-                            <span>{screenshots.length} {language === 'ar' ? 'لقطات' : 'Screenshots'}</span>
-                            <Images className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Content & Specs Side */}
-                  <div
-                    className={`lg:col-span-5 flex flex-col space-y-5 ${
-                      isEven ? 'lg:order-1' : 'lg:order-2'
-                    }`}
-                  >
-                    {/* Project Number & Category Pill */}
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="text-3xl sm:text-4xl font-black text-brand-600 dark:text-brand-400 tracking-tight font-mono">
-                        {t('projects.projectPrefix')} {projectNumber}
+                {/* Screenshot */}
+                <div className={`lg:col-span-7 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}>
+                  <div className="card overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => openGallery(project, 0)}
+                      className="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden bg-slate-100 dark:bg-navy-950"
+                      aria-label={`${ar ? 'عرض لقطات' : 'View screenshots of'} ${title}`}
+                    >
+                      <img
+                        src={project.coverImage}
+                        alt={title}
+                        width="1280"
+                        height="800"
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-top transition-transform duration-300 ease-standard group-hover:scale-[1.02]"
+                      />
+                      <span className="absolute bottom-4 start-4 inline-flex items-center gap-1.5 rounded-md bg-slate-950/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <Images className="h-3.5 w-3.5" aria-hidden="true" />
+                        {ar ? 'عرض اللقطات' : 'View screenshots'}
                       </span>
-                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-200/80 dark:bg-navy-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700/60">
-                        {localizedCategory}
-                      </span>
-                    </div>
+                    </button>
 
-                    {/* Project Title */}
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                      {localizedTitle}
-                    </h3>
-
-                    {/* Project Type sub-label */}
-                    {localizedProjectType && (
-                      <p className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
-                        {localizedProjectType}
-                      </p>
-                    )}
-
-                    {/* Short Description */}
-                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                      {localizedShortDesc}
-                    </p>
-
-                    {/* Key Features Bullet List */}
-                    {localizedFeatures.length > 0 && (
-                      <div className="space-y-2 pt-1">
-                        <span className="text-xs uppercase tracking-wider font-bold text-slate-700 dark:text-slate-300 block">
-                          {t('projects.keyFeatures')}
-                        </span>
-                        <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-                          {localizedFeatures.slice(0, 4).map((feature, fIdx) => (
-                            <li key={fIdx} className="flex items-center gap-2">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
-                              <span>{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
+                    {screenshots.length > 1 && (
+                      <div className="flex items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800">
+                        <div className="flex items-center gap-2 overflow-x-auto">
+                          {screenshots.slice(0, 4).map((shot, sIdx) => {
+                            const shotTitle = ar && shot.titleAr ? shot.titleAr : shot.title || title;
+                            return (
+                              <button
+                                key={sIdx}
+                                type="button"
+                                onClick={() => openGallery(project, sIdx)}
+                                className="h-9 w-14 shrink-0 overflow-hidden rounded-md border border-slate-200 opacity-75 transition hover:border-brand-500 hover:opacity-100 dark:border-slate-700"
+                                title={shotTitle}
+                                aria-label={shotTitle}
+                              >
+                                <img
+                                  src={shot.url}
+                                  alt=""
+                                  width="112"
+                                  height="72"
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="h-full w-full object-cover"
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openGallery(project, 0)}
+                          className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-800 dark:text-brand-300"
+                        >
+                          {screenshots.length} {ar ? 'لقطات' : 'screenshots'}
+                          <Images className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
                       </div>
                     )}
-
-                    {/* Tech Stack Tags */}
-                    {project.technologies && project.technologies.length > 0 && (
-                      <div className="pt-2">
-                        <span className="text-xs uppercase tracking-wider font-bold text-slate-700 dark:text-slate-300 block mb-2">
-                          {t('projects.techStack')}
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {project.technologies.map((tech, tIdx) => (
-                            <span
-                              key={tIdx}
-                              className="px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 shadow-2xs"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Action Links Bar */}
-                    <div className="pt-4 flex flex-wrap items-center gap-3">
-                      {project.liveUrl ? (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-xl shadow-sm hover:shadow-glow transition-all"
-                        >
-                          <span>{t('projects.liveDemo')}</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      ) : (
-                        <div className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 rounded-xl">
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>{t('projects.statusPrivate')}</span>
-                        </div>
-                      )}
-
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 bg-white dark:bg-navy-900 hover:bg-slate-100 dark:hover:bg-navy-800 border border-slate-200 dark:border-slate-800 rounded-xl transition-all"
-                        >
-                          <Github className="w-4 h-4" />
-                          <span>{t('projects.viewCode')}</span>
-                        </a>
-                      )}
-
-                      <Link
-                        to={`/work/${project.slug}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 transition-colors"
-                      >
-                        <span>{t('projects.caseStudy')}</span>
-                        <ArrowUpRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} />
-                      </Link>
-                    </div>
                   </div>
                 </div>
-              </div>
+
+                {/* Details */}
+                <div className={`lg:col-span-5 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
+                  <div className="flex items-center gap-4">
+                    <span className="font-mono text-sm font-bold text-brand-700 dark:text-brand-300">
+                      {projectNumber}
+                    </span>
+                    <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" aria-hidden="true" />
+                    <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                      {category}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
+                    {title}
+                  </h3>
+                  {projectType && (
+                    <p className="mt-1.5 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                      {projectType}
+                    </p>
+                  )}
+                  <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-300">{description}</p>
+
+                  {features.length > 0 && (
+                    <ul className="mt-6 grid grid-cols-1 gap-2 text-sm text-slate-700 dark:text-slate-300 sm:grid-cols-2">
+                      {features.slice(0, 4).map((feature) => (
+                        <li key={feature} className="flex items-start gap-2">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {project.technologies?.length > 0 && (
+                    <ul className="mt-6 flex flex-wrap gap-1.5" aria-label={ar ? 'التقنيات' : 'Technologies'}>
+                      {project.technologies.map((tech) => (
+                        <li key={tech} className="chip">
+                          {tech}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                    {project.liveUrl ? (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-primary btn-sm"
+                      >
+                        {ar ? 'النسخة الحية' : 'Live site'}
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                        <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                        {ar ? 'قيد التطوير' : 'In development'}
+                      </span>
+                    )}
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary btn-sm"
+                      >
+                        <Github className="h-4 w-4" aria-hidden="true" />
+                        {ar ? 'الكود' : 'Source code'}
+                      </a>
+                    )}
+                    <Link to={`/work/${project.slug}`} className="link-arrow">
+                      {ar ? 'دراسة الحالة' : 'Case study'}
+                      <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
             );
           })}
         </div>
       </div>
 
-      {/* Screenshot Gallery Modal */}
-      <ProjectModal
-        project={selectedProject}
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        initialIndex={modalInitialIndex}
-      />
+      {modalOpen && (
+        <Suspense fallback={null}>
+          <ProjectModal
+            project={selectedProject}
+            isOpen={modalOpen}
+            onClose={() => setModalOpen(false)}
+            initialIndex={modalInitialIndex}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }
-

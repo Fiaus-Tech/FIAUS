@@ -1,22 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import {
-  Compass,
-  Target,
-  FileCode,
-  Layout,
-  Code2,
-  Cpu,
-  ShieldCheck,
-  Rocket,
-  LineChart,
-  Sparkles,
-  ArrowUpRight,
-  MessageSquare,
-  CheckCircle2,
-  Layers,
-  Clock
-} from 'lucide-react';
+import { Compass, Target, FileCode, Layout, Code2, Cpu, ShieldCheck, Rocket, LineChart, ArrowUpRight, MessageSquare, CheckCircle2, Clock } from 'lucide-react';
 
 export default function ProcessPage({ onOpenStartProject }) {
   const { t, isRTL, language } = useLanguage();
@@ -58,7 +42,7 @@ export default function ProcessPage({ onOpenStartProject }) {
       duration: language === 'ar' ? 'الأسبوع 2' : 'Week 2',
       desc: language === 'ar'
         ? 'بناء المخطط المعماري لقواعد البيانات (Database Schema)، الواجهات البرمجية REST/GraphQL، وإجراءات الأمان.'
-        : 'Structuring robust database models, API endpoint specifications, role-based access controls, and rate-limiting security layers.',
+        : 'Structuring database models, API endpoint specifications, role-based access controls, and rate-limiting security layers.',
       deliverables: [
         language === 'ar' ? 'مخطط علاقات البيانات (Database Schema)' : 'Database ERD & Schema Design',
         language === 'ar' ? 'توثيق مواصفات الـ APIs' : 'API Contract Documentation',
@@ -72,7 +56,7 @@ export default function ProcessPage({ onOpenStartProject }) {
       duration: language === 'ar' ? 'الأسبوع 2 - 3' : 'Week 2–3',
       desc: language === 'ar'
         ? 'تصميم نماذج تفاعلية تجسد الفخامة والبساطة، مع دعم كامل للغتين العربية (RTL) والإنجليزية والوضع الليلي/النهاري.'
-        : 'Crafting luxury, high-conversion user interfaces with complete Light/Dark themes, responsive mobile-first layouts, and native Arabic RTL typography.',
+        : 'Designing clear, fast interfaces with light and dark themes, responsive mobile-first layouts, and native Arabic RTL typography.',
       deliverables: [
         language === 'ar' ? 'نماذج أولية تفاعلية على Figma' : 'Interactive Figma High-Fidelity Prototypes',
         language === 'ar' ? 'نظام التصميم والأيقونات الموحدة' : 'Design System & Token Library',
@@ -155,42 +139,41 @@ export default function ProcessPage({ onOpenStartProject }) {
     <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="max-w-4xl mb-20 space-y-6 text-start">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{language === 'ar' ? 'منهجية العمل والشفافية' : 'OUR ENGINEERING PROCESS'}</span>
+        <div className="max-w-4xl mb-14 space-y-6 text-start">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
+            <span>{language === 'ar' ? 'منهجية العمل والشفافية' : 'HOW WE WORK'}</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
+          <h1 className="text-4xl sm:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
             {language === 'ar'
               ? 'إطار هندسي من 9 مراحل يضمن الدقة والشفافية'
-              : 'Our 9-Phase Engineering Delivery Framework'}
+              : 'Nine phases, from first call to ongoing support'}
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
             {language === 'ar'
               ? 'منهجية واضحة وموثقة تبدأ من دراسة الفكرة وحتى الإطلاق والنمو المستمر، مع تسليم مبني على مراحل واضحة وتواصل مباشر أسبوعياً.'
-              : 'A disciplined, milestone-driven development process ensuring predictable outcomes, robust security, and seamless communication from kickoff to post-launch scaling.'}
+              : 'A clear, milestone-based process with weekly updates, so you always know what is done, what is next, and what it costs.'}
           </p>
         </div>
 
         {/* 9 Process Steps Detailed Timeline */}
-        <div className="space-y-10 mb-24">
+        <div className="space-y-10 mb-20">
           {fullProcess.map((item, idx) => {
             const Icon = item.icon;
             return (
               <div
                 key={idx}
-                className="relative rounded-3xl bg-slate-50/80 dark:bg-navy-850/80 border border-slate-200/90 dark:border-slate-800/80 p-8 sm:p-10 shadow-sm hover:shadow-luxury dark:hover:shadow-luxury-dark hover:border-brand-500/40 transition-all duration-300"
+                className="relative rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 sm:p-10 shadow-sm hover:shadow-md dark:hover:shadow-md hover:border-brand-300 dark:hover:border-brand-700 transition duration-200"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                   {/* Left Column: Number & Title */}
                   <div className="lg:col-span-5 space-y-4">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-3xl font-black text-brand-600 dark:text-brand-400">
+                      <span className="font-mono text-3xl font-bold text-brand-600 dark:text-brand-400">
                         {item.step}
                       </span>
-                      <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 flex items-center justify-center">
                         <Icon className="w-5 h-5" />
                       </div>
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-200/70 dark:bg-navy-800 text-slate-700 dark:text-slate-300">
@@ -209,9 +192,9 @@ export default function ProcessPage({ onOpenStartProject }) {
                   </div>
 
                   {/* Right Column: Key Deliverables */}
-                  <div className="lg:col-span-7 bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-6 space-y-3">
+                  <div className="lg:col-span-7 bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-3">
                     <span className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 block mb-2">
-                      {language === 'ar' ? 'مخرجات هذه المرحلة:' : 'Phase Deliverables & Verification:'}
+                      {language === 'ar' ? 'مخرجات هذه المرحلة:' : 'You receive:'}
                     </span>
                     <ul className="space-y-2.5">
                       {item.deliverables.map((del, dIdx) => (
@@ -229,30 +212,28 @@ export default function ProcessPage({ onOpenStartProject }) {
         </div>
 
         {/* High-Contrast CTA Section */}
-        <div className="relative rounded-3xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-14 text-white border border-brand-800/60 shadow-2xl overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="relative rounded-2xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-14 text-white border border-brand-800/60 shadow-sm overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-4 max-w-2xl text-start z-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-500/20 text-brand-300 border border-brand-500/30">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{language === 'ar' ? 'هندسة بدون مفاجآت' : 'Predictable Execution'}</span>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-300">
+              <span>{language === 'ar' ? 'هندسة بدون مفاجآت' : 'No surprises'}</span>
             </div>
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight">
               {language === 'ar'
                 ? 'هل أنت مستعد لبدء المرحلة الأولى من مشروعك؟'
-                : 'Ready to initiate Phase 1 of your digital product?'}
+                : 'Ready to start with phase one?'}
             </h3>
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-normal">
               {language === 'ar'
                 ? 'تواصل مع فريقنا التقني اليوم لمناقشة أهدافك وبدء مرحلة الاستكشاف والتخطيط المباشر.'
-                : 'Schedule an initial discovery consultation with our senior architects to map out your technical scope and milestones.'}
+                : 'Book a discovery call and we will map the scope, timeline, and milestones with you.'}
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full lg:w-auto z-10 shrink-0">
             <button
               onClick={onOpenStartProject}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-xl shadow-lg hover:shadow-glow transition-all duration-200 group"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900 shadow-sm hover:shadow-md transition duration-200 group"
             >
-              <Sparkles className="w-4 h-4 group-hover:scale-110 transition-transform" />
               <span>{t('hero.ctaPrimary')}</span>
               <ArrowUpRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} />
             </button>
@@ -261,10 +242,10 @@ export default function ProcessPage({ onOpenStartProject }) {
               href="https://wa.me/966511269264"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition"
             >
               <MessageSquare className="w-4 h-4 text-emerald-400" />
-              <span>{language === 'ar' ? 'محادثة واتساب سريعة' : 'Quick WhatsApp Chat'}</span>
+              <span>{language === 'ar' ? 'محادثة واتساب سريعة' : 'WhatsApp us'}</span>
             </a>
           </div>
         </div>

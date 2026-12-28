@@ -3,17 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { fetchBlogPostBySlug } from '../services/api';
 import { localBlogPosts } from '../data/blogPosts';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Clock,
-  Calendar,
-  User,
-  Share2,
-  Sparkles,
-  ArrowUpRight,
-  BookOpen
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, Calendar, User } from 'lucide-react';
 
 export default function BlogPostPage({ onOpenStartProject }) {
   const { slug } = useParams();
@@ -47,8 +37,8 @@ export default function BlogPostPage({ onOpenStartProject }) {
 
   if (loading) {
     return (
-      <div className="pt-32 pb-24 min-h-screen flex items-center justify-center bg-white dark:bg-navy-900">
-        <div className="w-8 h-8 border-3 border-brand-600 border-t-transparent rounded-full animate-spin" />
+      <div className="pt-32 pb-24 min-h-screen flex items-center justify-center bg-white dark:bg-navy-900" role="status" aria-label="Loading">
+        <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -57,7 +47,7 @@ export default function BlogPostPage({ onOpenStartProject }) {
     return (
       <div className="pt-32 pb-24 min-h-screen text-center bg-white dark:bg-navy-900">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Article Not Found</h2>
-        <Link to="/blog" className="text-brand-600 underline text-sm">
+        <Link to="/blog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900">
           Return to All Articles
         </Link>
       </div>
@@ -88,11 +78,11 @@ export default function BlogPostPage({ onOpenStartProject }) {
             {category}
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
             {title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800">
             <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
               <User className="w-3.5 h-3.5 text-brand-600" />
               <span>{post.author?.name || 'FIAUS Tech Engineering'}</span>
@@ -112,20 +102,20 @@ export default function BlogPostPage({ onOpenStartProject }) {
 
         {/* Featured Cover Image */}
         {post.coverImage && (
-          <div className="mb-12 rounded-3xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 aspect-[16/9] shadow-lg">
-            <img src={post.coverImage} alt={title} className="w-full h-full object-cover" />
+          <div className="mb-12 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 aspect-[16/9] shadow-sm">
+            <img src={post.coverImage} alt={title} className="w-full h-full object-cover" decoding="async" fetchPriority="high" />
           </div>
         )}
 
         {/* Article Body */}
-        <div className="prose prose-slate dark:prose-invert max-w-none mb-16 text-slate-700 dark:text-slate-300 leading-relaxed space-y-4 text-sm sm:text-base whitespace-pre-line">
+        <div className="max-w-none mb-16 text-slate-700 dark:text-slate-300 leading-8 space-y-4 text-base whitespace-pre-line">
           {content}
         </div>
 
         {/* Post Tags */}
         {post.tags && post.tags.length > 0 && (
           <div className="pt-6 border-t border-slate-200 dark:border-slate-800 mb-16 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-500 uppercase mr-2">Tags:</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider me-2">{language === 'ar' ? 'الوسوم:' : 'Tags:'}</span>
             {post.tags.map((tag, idx) => (
               <span
                 key={idx}
@@ -138,21 +128,20 @@ export default function BlogPostPage({ onOpenStartProject }) {
         )}
 
         {/* CTA Card */}
-        <div className="relative rounded-3xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-12 text-white border border-brand-800/60 shadow-2xl overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="relative rounded-2xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-12 text-white border border-brand-800/60 shadow-sm overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-start">
             <h3 className="text-xl font-bold">
-              {language === 'ar' ? 'هل تريد استشارة متخصصة لمشروعك؟' : 'Ready to discuss your technical architecture?'}
+              {language === 'ar' ? 'هل تريد استشارة متخصصة لمشروعك؟' : 'Planning a similar project?'}
             </h3>
             <p className="text-xs sm:text-sm text-slate-300">
-              {language === 'ar' ? 'تواصل مع مهندسينا مباشرة عبر الواتساب أو البريد.' : 'Connect directly with senior engineers at FIAUS Tech.'}
+              {language === 'ar' ? 'تواصل مع مهندسينا مباشرة عبر الواتساب أو البريد.' : 'Talk to the FIAUS Tech team about scope, timeline, and cost.'}
             </p>
           </div>
 
           <button
             onClick={onOpenStartProject}
-            className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shrink-0 shadow-md"
+            className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900 shrink-0 shadow-sm"
           >
-            <Sparkles className="w-3.5 h-3.5" />
             <span>{t('hero.ctaPrimary')}</span>
           </button>
         </div>

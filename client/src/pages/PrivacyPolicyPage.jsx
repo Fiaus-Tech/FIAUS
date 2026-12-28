@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { Shield, Sparkles } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 export default function PrivacyPolicyPage() {
   const { language } = useLanguage();
@@ -9,11 +9,11 @@ export default function PrivacyPolicyPage() {
     <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-12 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
             <Shield className="w-3.5 h-3.5" />
-            <span>{language === 'ar' ? 'الشفافية والخصوصية' : 'LEGAL & TRUST'}</span>
+            <span>{language === 'ar' ? 'الشفافية والخصوصية' : 'PRIVACY'}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white tracking-tight">
             {language === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -21,9 +21,9 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        <div className="prose dark:prose-invert max-w-none space-y-8 text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <div className="max-w-3xl space-y-10 text-slate-600 dark:text-slate-300 text-base leading-8">
+          <section className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-8 first:border-t-0 first:pt-0">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               {language === 'ar' ? '1. الالتزام بالخصوصية' : '1. Overview & Commitment'}
             </h2>
             <p>
@@ -33,8 +33,8 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <section className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-8 first:border-t-0 first:pt-0">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               {language === 'ar' ? '2. البيانات التي نجمعها' : '2. Information We Collect'}
             </h2>
             <p>
@@ -44,8 +44,8 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <section className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-8 first:border-t-0 first:pt-0">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               {language === 'ar' ? '3. استخدام وحماية البيانات' : '3. Data Security & Usage'}
             </h2>
             <p>
@@ -55,8 +55,8 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <section className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-8 first:border-t-0 first:pt-0">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               {language === 'ar' ? '4. قنوات التواصل المباشرة' : '4. Contacting Us'}
             </h2>
             <p>

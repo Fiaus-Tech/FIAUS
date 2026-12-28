@@ -9,11 +9,11 @@ export default function TermsPage() {
     <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-12 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
             <FileText className="w-3.5 h-3.5" />
             <span>{language === 'ar' ? 'الأحكام والشروط' : 'TERMS & CONDITIONS'}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white tracking-tight">
             {language === 'ar' ? 'الشروط والأحكام' : 'Terms & Conditions'}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -21,9 +21,9 @@ export default function TermsPage() {
           </p>
         </div>
 
-        <div className="prose dark:prose-invert max-w-none space-y-8 text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <div className="max-w-3xl space-y-10 text-slate-600 dark:text-slate-300 text-base leading-8">
+          <section className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-8 first:border-t-0 first:pt-0">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               {language === 'ar' ? '1. شروط تقديم الخدمات البرمجية' : '1. Service Scope & Agreements'}
             </h2>
             <p>
@@ -33,8 +33,8 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <section className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-8 first:border-t-0 first:pt-0">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               {language === 'ar' ? '2. الملكية الفكرية والأكواد' : '2. Intellectual Property'}
             </h2>
             <p>

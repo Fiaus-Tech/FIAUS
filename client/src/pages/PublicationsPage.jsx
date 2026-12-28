@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import SectorSamples from '../components/common/SectorSamples';
-import { BookOpen, Download, Eye, Feather, FileText, Sparkles, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BookOpen, ChevronRight, Download, Eye, Feather, FileText, ArrowRight } from 'lucide-react';
 
 const bnSerif = { fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" };
 const bnSans = { fontFamily: "'Hind Siliguri', 'Noto Serif Bengali', sans-serif" };
@@ -116,22 +117,20 @@ function VolumeSection({ volume, shaded }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Cover */}
           <div className="lg:col-span-4 flex flex-col items-center">
-            <div className="relative group" style={{ perspective: '1200px' }}>
-              <div className="absolute -inset-6 bg-[#c6a05c]/15 blur-3xl rounded-full pointer-events-none" />
-              <a href={volume.pdf} target="_blank" rel="noopener noreferrer" aria-label={`${volume.label} পড়ুন`}>
-                <img
-                  src={volume.cover}
-                  alt={`অজন্মা জীবনের ময়নাতদন্ত — ${volume.label} বইয়ের প্রচ্ছদ`}
-                  className="relative w-60 sm:w-72 rounded-r-md rounded-l-sm shadow-[24px_32px_60px_rgba(0,0,0,0.45)] ring-1 ring-[#c6a05c]/40 transition-transform duration-500 group-hover:-rotate-y-6"
-                  style={{ transform: 'rotateY(-8deg)' }}
-                  loading="lazy"
-                />
-              </a>
-              <div className="absolute top-0 bottom-0 left-0 w-[6px] bg-gradient-to-r from-black/50 via-white/10 to-transparent rounded-l-sm pointer-events-none" />
-            </div>
+            <a href={volume.pdf} target="_blank" rel="noopener noreferrer" aria-label={`${volume.label} পড়ুন`} className="block border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-3 shadow-[0_18px_40px_rgba(4,34,42,0.18)]">
+              <img
+                src={volume.cover}
+                alt={`অজন্মা জীবনের ময়নাতদন্ত — ${volume.label} বইয়ের প্রচ্ছদ`}
+                width="660"
+                height="1020"
+                className="w-56 sm:w-64 h-auto"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
             <span
               style={bnSans}
-              className="mt-7 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold text-[#8a6a2f] dark:text-[#e2c484] border border-[#c6a05c]/50 bg-[#c6a05c]/10"
+              className="mt-6 inline-flex items-center gap-2 px-3.5 py-1.5 text-sm font-semibold text-[#7c5c22] dark:text-[#e2c484] border border-[#c6a05c]/60"
             >
               খণ্ড {volume.order} / ২
             </span>
@@ -139,7 +138,7 @@ function VolumeSection({ volume, shaded }) {
 
           {/* Details */}
           <div className="lg:col-span-8 text-center lg:text-left">
-            <p className="text-[11px] font-semibold tracking-[0.35em] uppercase text-[#a8843f] dark:text-[#d8c49a]">
+            <p className="text-[11px] font-semibold tracking-[0.35em] uppercase text-[#8a6a2f] dark:text-[#d8c49a]">
               FIAUS Publication
             </p>
             <h2 style={bnSerif} className="mt-4 text-3xl sm:text-4xl font-bold leading-snug text-slate-900 dark:text-white">
@@ -148,7 +147,7 @@ function VolumeSection({ volume, shaded }) {
             <p style={bnSerif} className="mt-3 text-2xl text-[#a8843f] dark:text-[#e2c484]">{volume.label}</p>
             <p style={bnSerif} className="mt-1 text-lg text-slate-600 dark:text-slate-300">{volume.subtitle}</p>
 
-            <p style={bnSans} className="mt-5 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-400 max-w-2xl mx-auto lg:mx-0">
+            <p style={bnSans} className="mt-5 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0">
               {volume.description}
             </p>
             <p style={bnSerif} className="mt-5 text-lg text-slate-900 dark:text-white">ফাহাদ</p>
@@ -158,7 +157,7 @@ function VolumeSection({ volume, shaded }) {
                 href={volume.pdf}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-[#231a08] bg-gradient-to-b from-[#e6c98c] to-[#c6a05c] hover:from-[#efd49c] hover:to-[#d3ae6b] shadow-lg shadow-black/20 transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md font-semibold text-[#231a08] bg-[#c6a05c] hover:bg-[#d3ae6b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8843f] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-950 transition-colors"
               >
                 <BookOpen className="w-5 h-5" />
                 <span style={bnSans}>এখনই পড়ুন</span>
@@ -166,7 +165,7 @@ function VolumeSection({ volume, shaded }) {
               <a
                 href={volume.pdf}
                 download={volume.downloadName}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-slate-800 dark:text-[#f3e5c3] border border-[#c6a05c]/60 hover:bg-[#c6a05c]/10 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md font-semibold text-[#0a3d47] dark:text-[#f3e5c3] border border-[#a8843f]/70 hover:bg-[#c6a05c]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8843f] transition-colors"
               >
                 <Download className="w-5 h-5" />
                 <span style={bnSans}>PDF ডাউনলোড</span>
@@ -174,14 +173,14 @@ function VolumeSection({ volume, shaded }) {
             </div>
 
             <div style={bnSans} className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-sm text-slate-600 dark:text-slate-300">
-              <span className="px-3 py-1.5 rounded-full border border-[#c6a05c]/35">{volume.pages}</span>
-              <span className="px-3 py-1.5 rounded-full border border-[#c6a05c]/35">{volume.chapterCount}</span>
-              <span className="px-3 py-1.5 rounded-full border border-[#c6a05c]/35">{volume.extra}</span>
+              <span className="px-3 py-1.5 border border-slate-300 dark:border-slate-700">{volume.pages}</span>
+              <span className="px-3 py-1.5 border border-slate-300 dark:border-slate-700">{volume.chapterCount}</span>
+              <span className="px-3 py-1.5 border border-slate-300 dark:border-slate-700">{volume.extra}</span>
             </div>
 
             {/* Dedication */}
-            <div className="mt-10 rounded-2xl border border-[#c6a05c]/30 bg-[#c6a05c]/5 px-6 py-7 text-center lg:text-left">
-              <div className="flex items-center justify-center lg:justify-start gap-2 text-[#a8843f] dark:text-[#d8c49a]">
+            <div className="mt-10 border-s-2 border-[#c6a05c] ps-6 py-1 text-center lg:text-left">
+              <div className="flex items-center justify-center lg:justify-start gap-2 text-[#8a6a2f] dark:text-[#d8c49a]">
                 <Feather className="w-5 h-5" />
                 <h3 style={bnSerif} className="text-lg font-bold">উৎসর্গ</h3>
               </div>
@@ -196,7 +195,7 @@ function VolumeSection({ volume, shaded }) {
             <h3 style={bnSerif} className="mt-12 text-2xl font-bold text-slate-900 dark:text-white">
               অধ্যায়সমূহ
             </h3>
-            <p style={bnSans} className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            <p style={bnSans} className="mt-2 text-sm text-slate-600 dark:text-slate-300">
               যেকোনো অধ্যায়ে ক্লিক করলেই বইয়ের সেই পৃষ্ঠা থেকে পড়া শুরু হবে।
             </p>
             <ol className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-1 text-left">
@@ -206,9 +205,9 @@ function VolumeSection({ volume, shaded }) {
                     href={`${volume.pdf}#page=${ch.page}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-baseline gap-3 px-3 py-2.5 rounded-lg hover:bg-white dark:hover:bg-navy-850 hover:shadow-sm transition-all"
+                    className="group flex items-baseline gap-3 px-3 py-2.5 hover:bg-[#c6a05c]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8843f] transition-colors"
                   >
-                    <span style={bnSerif} className="shrink-0 w-8 text-right font-bold text-[#a8843f] dark:text-[#d8c49a]">
+                    <span style={bnSerif} className="shrink-0 w-8 text-right font-bold text-[#8a6a2f] dark:text-[#d8c49a]">
                       {ch.n}
                     </span>
                     <span style={bnSerif} className="text-base sm:text-lg text-slate-800 dark:text-slate-100 group-hover:text-[#8a6a2f] dark:group-hover:text-[#e2c484] transition-colors">
@@ -228,7 +227,7 @@ function VolumeSection({ volume, shaded }) {
                 href={volume.pdf}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white bg-[#0a3d47] hover:bg-[#0d4c59] dark:bg-[#c6a05c] dark:text-[#231a08] dark:hover:bg-[#d3ae6b] shadow-md transition-colors"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-md font-semibold text-white bg-[#0a3d47] hover:bg-[#0d4c59] dark:bg-[#c6a05c] dark:text-[#231a08] dark:hover:bg-[#d3ae6b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8843f] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-950 transition-colors"
               >
                 <Eye className="w-5 h-5" />
                 <span style={bnSans}>পুরো বইটি পড়ুন</span>
@@ -253,15 +252,15 @@ export default function PublicationsPage() {
   return (
     <main className="bg-white dark:bg-navy-950 transition-colors">
       {/* Series hero */}
-      <section
-        className="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-24"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 55% at 72% 38%, rgba(198,160,92,0.16) 0%, rgba(198,160,92,0) 60%), linear-gradient(160deg, #07303a 0%, #04222a 45%, #02141a 100%)',
-        }}
-      >
-        <div className="pointer-events-none absolute inset-3 sm:inset-5 border border-[#c6a05c]/25" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="bg-[#04222a]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-16 sm:pb-20">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-[#d9e2e0]/70">
+            <Link to="/" className="hover:text-white transition-colors">Home</Link>
+            <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
+            <span aria-current="page" className="text-[#e8dab8]">Publications</span>
+          </nav>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20 text-center">
           <p className="text-[11px] sm:text-xs font-semibold tracking-[0.35em] uppercase text-[#d8c49a]">
             FIAUS Publication
           </p>
@@ -291,17 +290,17 @@ export default function PublicationsPage() {
                   <ArrowRight className="hidden sm:block w-8 h-8 shrink-0 text-[#c6a05c]/80 rotate-90 sm:rotate-0" />
                 )}
                 <a href={`#${volume.id}`} className="group flex flex-col items-center">
-                  <div className="relative" style={{ perspective: '1200px' }}>
-                    <div className="absolute -inset-6 bg-[#c6a05c]/15 blur-3xl rounded-full pointer-events-none" />
+                  <span className="block border border-[#c6a05c]/40 bg-[#07303a] p-2.5">
                     <img
                       src={volume.cover}
                       alt={`অজন্মা জীবনের ময়নাতদন্ত — ${volume.label} বইয়ের প্রচ্ছদ`}
-                      className="relative w-52 sm:w-60 xl:w-72 rounded-r-md rounded-l-sm shadow-[24px_32px_60px_rgba(0,0,0,0.55)] ring-1 ring-[#c6a05c]/40 transition-transform duration-500 group-hover:-translate-y-2"
-                      style={{ transform: 'rotateY(-8deg)' }}
-                      loading="eager"
+                      width="660"
+                      height="1020"
+                      className="w-48 sm:w-56 xl:w-64 h-auto"
+                      loading="lazy"
+                      decoding="async"
                     />
-                    <div className="absolute top-0 bottom-0 left-0 w-[6px] bg-gradient-to-r from-black/50 via-white/10 to-transparent rounded-l-sm pointer-events-none" />
-                  </div>
+                  </span>
                   <span style={bnSerif} className="mt-6 text-xl font-bold text-[#f3e5c3] group-hover:text-[#e2c484] transition-colors">
                     {volume.label}
                   </span>
@@ -319,14 +318,14 @@ export default function PublicationsPage() {
               href={volumes[0].pdf}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-[#231a08] bg-gradient-to-b from-[#e6c98c] to-[#c6a05c] hover:from-[#efd49c] hover:to-[#d3ae6b] shadow-lg shadow-black/30 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md font-semibold text-[#231a08] bg-[#c6a05c] hover:bg-[#d3ae6b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
             >
               <BookOpen className="w-5 h-5" />
               <span style={bnSans}>প্রথম খণ্ড থেকে পড়া শুরু করুন</span>
             </a>
             <a
               href="#volume-2"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-[#f3e5c3] border border-[#c6a05c]/60 hover:bg-[#c6a05c]/10 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md font-semibold text-[#f3e5c3] border border-[#c6a05c]/70 hover:bg-[#c6a05c]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
             >
               <span style={bnSans}>দ্বিতীয় খণ্ডে যান</span>
             </a>
@@ -343,30 +342,30 @@ export default function PublicationsPage() {
       {/* About the publication */}
       <section className="py-16 sm:py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-7 shadow-sm">
-            <Sparkles className="w-6 h-6 text-[#a8843f] dark:text-[#d8c49a]" />
+          <div className="border-t-2 border-[#0a3d47] dark:border-[#c6a05c] pt-7">
+            <BookOpen className="w-6 h-6 text-[#8a6a2f] dark:text-[#d8c49a]" />
             <h3 className="mt-4 font-bold text-slate-900 dark:text-white tracking-wide">FIAUS PUBLICATION</h3>
-            <p style={bnSans} className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            <p style={bnSans} className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               FIAUS-এর সাহিত্য প্রকাশনা বিভাগ। গল্প, উপন্যাস আর মানুষের
               অদৃশ্য জীবনের কথা পাঠকের কাছে পৌঁছে দেওয়াই এর কাজ।
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-7 shadow-sm">
-            <Feather className="w-6 h-6 text-[#a8843f] dark:text-[#d8c49a]" />
+          <div className="border-t-2 border-[#0a3d47] dark:border-[#c6a05c] pt-7">
+            <Feather className="w-6 h-6 text-[#8a6a2f] dark:text-[#d8c49a]" />
             <h3 style={bnSerif} className="mt-4 font-bold text-slate-900 dark:text-white">
               লেখক: ফাহাদ
             </h3>
-            <p style={bnSans} className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            <p style={bnSans} className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               প্রযুক্তি আর সাহিত্য — দুই জগতেই কাজ করেন। এই উপন্যাসে তিনি
               লিখেছেন স্মৃতি বদলে দেওয়ার অধিকার কার, সেই প্রশ্নের গল্প।
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-7 shadow-sm">
-            <FileText className="w-6 h-6 text-[#a8843f] dark:text-[#d8c49a]" />
+          <div className="border-t-2 border-[#0a3d47] dark:border-[#c6a05c] pt-7">
+            <FileText className="w-6 h-6 text-[#8a6a2f] dark:text-[#d8c49a]" />
             <h3 style={bnSerif} className="mt-4 font-bold text-slate-900 dark:text-white">
               বইয়ের তথ্য
             </h3>
-            <ul style={bnSans} className="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-400">
+            <ul style={bnSans} className="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
               <li>প্রথম খণ্ড: অধ্যায় ১–১৮ · পৃষ্ঠা ১৬৯</li>
               <li>দ্বিতীয় খণ্ড: অধ্যায় ১–২০ · পৃষ্ঠা ১২৪</li>
               <li>ফরম্যাট: PDF</li>

@@ -1,15 +1,16 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
-import { useLanguage } from './context/LanguageContext';
 
 // Layout Components
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import AdminLayout from './components/layout/AdminLayout';
-import StartProjectModal from './components/common/StartProjectModal';
-import FloatingWhatsApp from './components/common/FloatingWhatsApp';
-import AiAssistant from './components/common/AiAssistant';
+// Non-critical chrome loads after first paint; the modal chunk loads on
+// first open. Routes below are unchanged.
+const StartProjectModal = lazy(() => import('./components/common/StartProjectModal'));
+const FloatingWhatsApp = lazy(() => import('./components/common/FloatingWhatsApp'));
+const AiAssistant = lazy(() => import('./components/common/AiAssistant'));
 
 // Public Pages
 import HomePage from './pages/HomePage';
@@ -84,7 +85,7 @@ export default function App() {
       )}
 
       {/* Routes Routing */}
-      <div className="flex-1">
+      <div className="flex-1" id="main">
         <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><div className="w-8 h-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" /></div>}>
         <Routes>
           {/* Public Routes */}
@@ -166,15 +167,23 @@ export default function App() {
       {/* Public Footer (Hidden on Admin Routes) */}
       {!isAdminRoute && <Footer />}
 
-      {/* Floating WhatsApp Contact Button (Public Routes Only) */}
-      {!isAdminRoute && <FloatingWhatsApp />}
-      {!isAdminRoute && <AiAssistant />}
+      {/* Floating contact + assistant (public routes only, lazy) */}
+      {!isAdminRoute && (
+        <Suspense fallback={null}>
+          <FloatingWhatsApp />
+          <AiAssistant />
+        </Suspense>
+      )}
 
-      {/* Global Start a Project Modal */}
-      <StartProjectModal
-        isOpen={startProjectOpen}
-        onClose={() => setStartProjectOpen(false)}
-      />
+      {/* Global Start a Project Modal (chunk loads on first open) */}
+      {startProjectOpen && (
+        <Suspense fallback={null}>
+          <StartProjectModal
+            isOpen={startProjectOpen}
+            onClose={() => setStartProjectOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

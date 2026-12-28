@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { Bot, Send, Sparkles, X } from 'lucide-react';
+import { Bot, Send, X } from 'lucide-react';
 
 const WHATSAPP = 'https://wa.me/966511269264';
 
@@ -121,33 +121,35 @@ export default function AiAssistant() {
     <>
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label={ar ? 'مساعد فياوس الذكي' : 'FIAUS AI assistant'}
-        className="fixed bottom-24 right-4 sm:right-6 z-[60] flex items-center gap-2 pl-3.5 pr-4 py-3 rounded-full text-white font-semibold text-sm shadow-xl shadow-brand-600/30 bg-gradient-to-r from-brand-600 via-violet-600 to-cyan-500 hover:scale-[1.03] active:scale-95 transition-transform"
+        aria-label={ar ? 'مساعد فياوس' : 'FIAUS assistant'}
+        aria-expanded={open}
+        className="fixed bottom-24 right-4 z-[60] flex items-center gap-2 rounded-full bg-ink-950 py-3 pe-4 ps-3.5 text-sm font-semibold text-white shadow-panel transition-colors hover:bg-brand-700 dark:border dark:border-slate-700 sm:right-6"
       >
         {open ? <X className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
-        <span className="hidden sm:inline">{ar ? 'مساعد ذكي' : 'AI Assistant'}</span>
+        <span className="hidden sm:inline">{ar ? 'المساعد' : 'Assistant'}</span>
         {!open && <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white dark:border-navy-900" />}
       </button>
 
       {open && (
-        <div className="fixed bottom-40 right-4 sm:right-6 z-[60] w-[calc(100vw-2rem)] max-w-sm rounded-3xl overflow-hidden bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-700/60 shadow-[0_30px_70px_rgba(6,8,24,0.35)] flex flex-col">
-          <div className="px-5 py-4 text-white bg-gradient-to-r from-brand-700 via-violet-600 to-cyan-500">
-            <p className="flex items-center gap-2 font-bold">
-              <Sparkles className="w-4 h-4" /> {ar ? 'مساعد فياوس الذكي' : 'FIAUS AI Assistant'}
+        <div role="dialog" aria-label={ar ? 'مساعد فياوس' : 'FIAUS assistant'}
+          className="fixed bottom-40 right-4 z-[60] flex w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-panel dark:border-slate-700 dark:bg-navy-850 sm:right-6">
+          <div className="border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-navy-900">
+            <p className="flex items-center gap-2 font-bold text-slate-950 dark:text-white">
+              <Bot className="h-4 w-4 text-brand-700 dark:text-brand-300" aria-hidden="true" /> {ar ? 'مساعد فياوس' : 'FIAUS Assistant'}
             </p>
-            <p className="text-xs text-white/85 mt-0.5">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               {ar ? 'يرد فوراً — وإنسان على واتساب عند الحاجة' : 'Instant answers — a human on WhatsApp when you need one'}
             </p>
           </div>
 
-          <div ref={scrollRef} className="h-72 overflow-y-auto px-4 py-4 space-y-3 bg-slate-50 dark:bg-navy-900/60">
+          <div ref={scrollRef} className="h-72 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4 dark:bg-navy-900">
             {messages.map((m, i) => (
               <div key={i} className={m.from === 'user' ? 'flex justify-end' : 'flex justify-start'}>
                 <div
                   className={
                     m.from === 'user'
-                      ? 'max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm text-white bg-gradient-to-r from-brand-600 to-violet-600'
-                      : 'max-w-[85%] rounded-2xl rounded-bl-md px-4 py-2.5 text-sm text-slate-800 dark:text-slate-100 bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700/60 shadow-sm'
+                      ? 'max-w-[85%] rounded-xl rounded-br-md bg-brand-600 px-4 py-2.5 text-sm text-white'
+                      : 'max-w-[85%] rounded-xl rounded-bl-md border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 shadow-card dark:border-slate-700 dark:bg-navy-800 dark:text-slate-100'
                   }
                 >
                   <p className="leading-relaxed">{m.text}</p>
@@ -171,7 +173,7 @@ export default function AiAssistant() {
               <button
                 key={q}
                 onClick={() => send(q)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950 transition-colors"
+                className="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-brand-600 hover:text-brand-700 dark:border-slate-700 dark:text-slate-200 dark:hover:border-brand-400 dark:hover:text-brand-300"
               >
                 {q}
               </button>
@@ -189,12 +191,12 @@ export default function AiAssistant() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={ar ? 'اكتب سؤالك...' : 'Ask anything...'}
-              className="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+              className="field-input min-w-0 flex-1"
             />
             <button
               type="submit"
               aria-label={ar ? 'إرسال' : 'Send'}
-              className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-white bg-gradient-to-r from-brand-600 to-violet-600 hover:opacity-90 transition-opacity"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white transition-colors hover:bg-brand-700"
             >
               <Send className="w-4 h-4" />
             </button>
