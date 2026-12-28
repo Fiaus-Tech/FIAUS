@@ -78,3 +78,38 @@
   background: rgba(100, 116, 139, 0.8);
 }
 
+
+/* FIAUS homepage 3D scene */
+@keyframes fiaus-spin3d {
+  from { transform: rotateX(-18deg) rotateY(0deg); }
+  to { transform: rotateX(-18deg) rotateY(360deg); }
+}
+@keyframes fiaus-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes fiaus-float-slow {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@keyframes fiaus-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.fiaus-scene { perspective: 1100px; }
+.fiaus-cube {
+  transform-style: preserve-3d;
+  animation: fiaus-spin3d 22s linear infinite;
+}
+.fiaus-face {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 22px;
+  backface-visibility: hidden;
+}
+.fiaus-float { animation: fiaus-float 5s ease-in-out infinite; }
+.fiaus-float-slow { animation: fiaus-float-slow 7s ease-in-out infinite; }
+.fiaus-orbit { animation: fiaus-orbit 26s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .fiaus-cube, .fiaus-float, .fiaus-float-slow, .fiaus-orbit { animation: none; }
+}

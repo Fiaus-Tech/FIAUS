@@ -9,6 +9,7 @@ import Footer from './components/layout/Footer';
 import AdminLayout from './components/layout/AdminLayout';
 import StartProjectModal from './components/common/StartProjectModal';
 import FloatingWhatsApp from './components/common/FloatingWhatsApp';
+import AiAssistant from './components/common/AiAssistant';
 
 // Public Pages
 import HomePage from './pages/HomePage';
@@ -167,6 +168,7 @@ export default function App() {
 
       {/* Floating WhatsApp Contact Button (Public Routes Only) */}
       {!isAdminRoute && <FloatingWhatsApp />}
+      {!isAdminRoute && <AiAssistant />}
 
       {/* Global Start a Project Modal */}
       <StartProjectModal
