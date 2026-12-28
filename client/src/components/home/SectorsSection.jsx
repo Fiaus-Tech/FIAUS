@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { ArrowUpRight, BookOpen, Code2, Plane, QrCode, Store } from 'lucide-react';
+import { LogoCoin, Reveal } from './Brand';
 
 // Sector gateway: four visual cards, each sector with its own image and
 // colour identity — Development indigo (core, first), POS emerald,
@@ -25,6 +26,8 @@ export default function SectorsSection() {
       bar: 'bg-brand-600',
       ctaColor: 'text-brand-700 dark:text-brand-300',
       ring: 'ring-2 ring-brand-600 dark:ring-brand-500',
+      tint: 'bg-[linear-gradient(180deg,#ffffff,#eef2ff)] dark:bg-none',
+      glow: 'shadow-[0_30px_60px_-28px_rgba(79,70,229,0.55)] hover:shadow-[0_44px_80px_-32px_rgba(79,70,229,0.65)] dark:shadow-card dark:hover:shadow-panel',
       visual: (
         <img
           src="/assets/projects/p2/home.png"
@@ -50,11 +53,13 @@ export default function SectorsSection() {
       bar: 'bg-emerald-600',
       ctaColor: 'text-emerald-700 dark:text-emerald-300',
       ring: '',
+      tint: 'bg-[linear-gradient(180deg,#ffffff,#ecfdf5)] dark:bg-none',
+      glow: 'shadow-[0_30px_60px_-28px_rgba(4,120,87,0.5)] hover:shadow-[0_44px_80px_-32px_rgba(4,120,87,0.6)] dark:shadow-card dark:hover:shadow-panel',
       // CSS billing-terminal mock — a real POS look (product grid,
       // cart, ZATCA receipt), never another project's screenshot.
       visual: (
-        <div className="flex h-full w-full bg-emerald-950 p-4 sm:p-5" aria-hidden="true">
-          <div className="flex w-full overflow-hidden rounded-xl bg-white shadow-panel">
+        <div className="flex h-full w-full bg-[linear-gradient(140deg,#022c22,#065f46_55%,#047857)] p-4 pt-14 sm:p-6 sm:pt-16" aria-hidden="true">
+          <div className="flex w-full overflow-hidden rounded-2xl bg-white shadow-[0_28px_50px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/40 transition-transform duration-500 ease-standard group-hover:-translate-y-1 group-hover:rotate-[-0.4deg]">
             {/* Terminal: search + product grid */}
             <div className="flex min-w-0 flex-1 flex-col p-3.5">
               <div className="flex items-center justify-between gap-2">
@@ -121,6 +126,8 @@ export default function SectorsSection() {
       bar: 'bg-sky-600',
       ctaColor: 'text-sky-700 dark:text-sky-300',
       ring: '',
+      tint: 'bg-[linear-gradient(180deg,#ffffff,#f0f9ff)] dark:bg-none',
+      glow: 'shadow-[0_30px_60px_-28px_rgba(3,105,161,0.5)] hover:shadow-[0_44px_80px_-32px_rgba(3,105,161,0.6)] dark:shadow-card dark:hover:shadow-panel',
       visual: (
         <img
           src="/assets/travel/poster-1.jpg"
@@ -129,7 +136,7 @@ export default function SectorsSection() {
           height="1205"
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover object-[50%_12%] transition-transform duration-300 ease-standard group-hover:scale-[1.03]"
+          className="h-full w-full object-cover object-[50%_24%] transition-transform duration-300 ease-standard group-hover:scale-[1.03]"
         />
       ),
     },
@@ -146,6 +153,8 @@ export default function SectorsSection() {
       bar: 'bg-gold-600',
       ctaColor: 'text-[#8a6a2f] dark:text-gold-300',
       ring: '',
+      tint: 'bg-[linear-gradient(180deg,#ffffff,#fdf6e3)] dark:bg-none',
+      glow: 'shadow-[0_30px_60px_-28px_rgba(168,132,63,0.55)] hover:shadow-[0_44px_80px_-32px_rgba(168,132,63,0.65)] dark:shadow-card dark:hover:shadow-panel',
       visual: (
         <div className="flex h-full w-full items-end justify-center gap-4 bg-[#07303a] px-6 pt-5">
           <img
@@ -172,8 +181,11 @@ export default function SectorsSection() {
   ];
 
   return (
-    <section id="sectors" className="section-y border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-navy-950">
-      <div className="container-site">
+    <section id="sectors" className="section-y relative overflow-hidden border-t border-brand-900/10 bg-[linear-gradient(180deg,#fbfaf7_0%,#eef2ff_52%,#e6ecff_100%)] dark:border-slate-800 dark:bg-navy-950 dark:bg-none">
+      <div aria-hidden="true" className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(79,70,229,0.22),transparent_68%)] blur-2xl dark:bg-none" />
+      <img src="/assets/logo.jpeg" alt="" aria-hidden="true" width="512" height="512" loading="lazy" className="pointer-events-none absolute -end-20 bottom-10 h-72 w-72 rounded-full object-cover opacity-[0.05] mix-blend-multiply dark:opacity-[0.04] dark:mix-blend-normal" />
+      <div className="container-site relative">
+       <Reveal>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="eyebrow">{ar ? 'قطاعات فياوس' : 'FIAUS sectors'}</p>
@@ -184,24 +196,27 @@ export default function SectorsSection() {
                 : 'We started with website and app development — still the heart of FIAUS — and grew into independent sectors, each with its own page, services and identity.'}
             </p>
           </div>
-          <p className="hidden max-w-[220px] text-sm leading-relaxed text-slate-500 dark:text-slate-400 lg:block">
+          <p className="hidden max-w-[220px] rounded-3xl border border-white/70 bg-white/60 p-5 text-sm font-medium leading-relaxed text-slate-700 shadow-[0_18px_40px_-24px_rgba(49,46,129,0.55)] backdrop-blur dark:border-0 dark:bg-transparent dark:p-0 dark:font-normal dark:text-slate-400 dark:shadow-none lg:block">
+            <LogoCoin className="mb-3 !flex h-10 w-10 shadow-md ring-2 ring-white dark:!hidden" />
             {ar
               ? 'اختر القطاع الذي تحتاجه، أو ابدأ من التطوير وسنرشدك.'
               : 'Pick the sector you need — or start with development and we will guide you.'}
           </p>
         </div>
+       </Reveal>
 
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {sectors.map(({ icon: Icon, name, tag, body, href, cta, chip, bar, ctaColor, ring, visual }) => (
+          {sectors.map(({ icon: Icon, name, tag, body, href, cta, chip, bar, ctaColor, ring, tint, glow, visual }, sectorIndex) => (
+            <Reveal key={href} delay={sectorIndex * 110} className="h-full">
             <Link
-              key={href}
               to={href}
-              className={`group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition duration-200 ease-standard hover:-translate-y-1 hover:shadow-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-navy-850 dark:focus-visible:ring-offset-navy-950 ${ring}`}
+              className={`group flex h-full flex-col overflow-hidden rounded-[26px] border border-white/80 transition duration-500 ease-standard hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:rounded-2xl dark:border-slate-800 dark:bg-navy-850 dark:focus-visible:ring-offset-navy-950 ${tint} ${glow} ${ring}`}
             >
               <div className="relative aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-navy-900">
                 {visual}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.14),transparent_32%,transparent_72%,rgba(2,6,23,0.18))]" />
                 <span
-                  className={`absolute start-4 top-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] shadow-lg ${chip}`}
+                  className={`absolute start-4 top-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] shadow-lg ring-1 ring-white/40 backdrop-blur-sm ${chip}`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   {tag}
@@ -224,6 +239,7 @@ export default function SectorsSection() {
                 </span>
               </div>
             </Link>
+            </Reveal>
           ))}
         </div>
       </div>

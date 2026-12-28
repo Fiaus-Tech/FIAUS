@@ -55,13 +55,13 @@ export default function Navbar({ onOpenStartProject }) {
       : location.pathname === path;
 
   const toggleButtonClass =
-    'inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950 dark:border-slate-700 dark:bg-navy-850 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:text-white';
+    'inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[#ddd2ba] bg-[#fffefa] px-3 text-[13px] font-semibold text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(30,27,75,0.06)] transition hover:border-brand-300 hover:text-brand-800 dark:border-slate-700 dark:bg-navy-850 dark:text-slate-200 dark:shadow-none dark:hover:border-slate-500 dark:hover:text-white';
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b bg-white/95 backdrop-blur-sm transition-shadow duration-200 dark:bg-navy-900/95 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b bg-[#fffdf8]/90 backdrop-blur-xl backdrop-saturate-150 transition-shadow duration-200 dark:bg-navy-900/95 ${
         scrolled
-          ? 'border-slate-200 shadow-header dark:border-slate-800'
+          ? 'border-[#e7dfd0] shadow-[0_1px_0_rgba(30,27,75,0.03),0_20px_44px_-30px_rgba(49,46,129,0.45)] dark:border-slate-800 dark:shadow-header'
           : 'border-transparent'
       }`}
     >
@@ -72,16 +72,30 @@ export default function Navbar({ onOpenStartProject }) {
         {ar ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
       </a>
 
+      {/* Brand hairline: indigo into gold, the two ends of FIAUS. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,#312e81_0%,#4f46e5_42%,#38bdf8_72%,#c6a05c_100%)] opacity-90"
+      />
       <div className="container-site">
-        <div className="flex h-[68px] items-center justify-between gap-4">
+        <div className="flex h-16 items-center justify-between gap-4 sm:h-[72px]">
           {/* Brand */}
-          <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="FIAUS Tech — home">
-            <Logo />
+          <Link to="/" className="group flex shrink-0 items-center gap-3 sm:gap-3.5" aria-label="FIAUS Tech — home">
+            <span className="relative shrink-0">
+              {/* Halo behind the mark, warmed on hover. */}
+              <span
+                aria-hidden="true"
+                className="absolute -inset-1.5 rounded-[20px] bg-[linear-gradient(135deg,rgba(79,70,229,0.28),rgba(56,189,248,0.18)_55%,rgba(198,160,92,0.28))] opacity-70 blur-[7px] transition-opacity duration-300 group-hover:opacity-100 dark:opacity-90"
+              />
+              <Logo className="relative h-11 w-11 rounded-[11px] ring-1 ring-indigo-950/15 transition-transform duration-300 ease-standard group-hover:-rotate-3 group-hover:scale-[1.05] dark:ring-white/20 sm:h-12 sm:w-12 sm:rounded-[12px]" />
+            </span>
             <span className="flex flex-col leading-tight">
-              <span className="text-[17px] font-extrabold tracking-tight text-slate-950 dark:text-white">
-                FIAUS TECH
+              <span className="text-[18px] font-extrabold tracking-[-0.02em] text-slate-950 dark:text-white sm:text-[20px]">
+                FIAUS{' '}
+                <span className="text-brand-700 dark:text-brand-300">TECH</span>
               </span>
-              <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400 min-[420px]:block">
+              <span className="mt-0.5 hidden items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400 min-[420px]:flex">
+                <span aria-hidden="true" className="h-px w-4 shrink-0 bg-gold-500" />
                 {ar ? 'تطوير المواقع والتطبيقات' : 'Website & App Development'}
               </span>
             </span>
@@ -96,17 +110,17 @@ export default function Navbar({ onOpenStartProject }) {
                   key={link.path}
                   to={link.path}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors ${
+                  className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm transition-colors ${
                     active
                       ? 'font-bold text-slate-950 dark:text-white'
-                      : 'font-medium text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
+                      : 'font-medium text-slate-600 hover:bg-[#f3efe5] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-navy-800 dark:hover:text-white'
                   }`}
                 >
                   {link.dot && <span className={`h-1.5 w-1.5 rounded-full ${link.dot}`} aria-hidden="true" />}
                   {link.name}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand-600 transition-opacity dark:bg-brand-400 ${
+                    className={`absolute inset-x-3 -bottom-0.5 h-[2.5px] rounded-full bg-[linear-gradient(90deg,#4f46e5,#38bdf8)] transition-opacity dark:bg-none dark:bg-brand-400 ${
                       active ? 'opacity-100' : 'opacity-0'
                     }`}
                   />
@@ -166,10 +180,10 @@ export default function Navbar({ onOpenStartProject }) {
       {mobileMenuOpen && (
         <div
           id="mobile-menu"
-          className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-navy-900 xl:hidden"
+          className="border-t border-[#e7dfd0] bg-[#fffdf8] dark:border-slate-800 dark:bg-navy-900 xl:hidden"
         >
           <nav className="container-site py-4" aria-label={ar ? 'قائمة الجوال' : 'Mobile'}>
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <ul className="divide-y divide-[#efe9db] dark:divide-slate-800/80">
               {navLinks.map((link) => {
                 const active = isActive(link.path);
                 return (

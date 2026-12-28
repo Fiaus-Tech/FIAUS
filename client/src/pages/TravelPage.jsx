@@ -1,13 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SectorSamples from '../components/common/SectorSamples';
+import AirportAutocomplete from '../components/travel/AirportAutocomplete';
+import CargoQuote from '../components/travel/CargoQuote';
+import TicketInvoice from '../components/travel/TicketInvoice';
+import { airportByCode } from '../components/travel/airports';
 import TravelLogo from '../components/common/TravelLogo';
 import { useLanguage } from '../context/LanguageContext';
 import {
   AlertTriangle, ArrowLeftRight, ArrowUpRight, BadgeCheck, BedDouble, Car,
   Check, ChevronDown, ChevronRight, Clock, ExternalLink, FileText, Globe,
-  Loader2, Mail, MapPin, MessageCircle, Moon, Package, Palmtree, Phone,
-  Plane, Search, ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Wallet, X, Zap,
+  Loader2, Mail, MapPin, MessageCircle, Moon, Package, Palmtree, Phone, RefreshCcw, Stamp, Users,
+  Luggage, Plane, Search, ShieldCheck, SlidersHorizontal, Sparkles, Store, Ticket, Wallet, X, Zap,
 } from 'lucide-react';
 
 const WA_NUMBER = '966511269264';
@@ -18,26 +22,6 @@ const wa = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)
 const wegoRoute = (from, to) =>
   `https://www.wego.com/flights/${from.toLowerCase()}/${to.toLowerCase()}`;
 
-const AIRPORTS = [
-  { code: 'DMM', city: 'Dammam', cityAr: 'الدمام', country: 'Saudi Arabia' },
-  { code: 'RUH', city: 'Riyadh', cityAr: 'الرياض', country: 'Saudi Arabia' },
-  { code: 'JED', city: 'Jeddah', cityAr: 'جدة', country: 'Saudi Arabia' },
-  { code: 'MED', city: 'Madinah', cityAr: 'المدينة المنورة', country: 'Saudi Arabia' },
-  { code: 'DAC', city: 'Dhaka', cityAr: 'دكا', country: 'Bangladesh' },
-  { code: 'CGP', city: 'Chattogram', cityAr: 'شيتاغونغ', country: 'Bangladesh' },
-  { code: 'ZYL', city: 'Sylhet', cityAr: 'سيلهيت', country: 'Bangladesh' },
-  { code: 'DEL', city: 'Delhi', cityAr: 'دلهي', country: 'India' },
-  { code: 'BOM', city: 'Mumbai', cityAr: 'مومباي', country: 'India' },
-  { code: 'KHI', city: 'Karachi', cityAr: 'كراتشي', country: 'Pakistan' },
-  { code: 'LHE', city: 'Lahore', cityAr: 'لاهور', country: 'Pakistan' },
-  { code: 'ISB', city: 'Islamabad', cityAr: 'إسلام آباد', country: 'Pakistan' },
-  { code: 'MNL', city: 'Manila', cityAr: 'مانيلا', country: 'Philippines' },
-  { code: 'DXB', city: 'Dubai', cityAr: 'دبي', country: 'UAE' },
-  { code: 'DOH', city: 'Doha', cityAr: 'الدوحة', country: 'Qatar' },
-  { code: 'KWI', city: 'Kuwait City', cityAr: 'مدينة الكويت', country: 'Kuwait' },
-  { code: 'MCT', city: 'Muscat', cityAr: 'مسقط', country: 'Oman' },
-];
-const airportByCode = (code) => AIRPORTS.find((a) => a.code === code);
 
 const CABINS = [
   { value: 'economy', en: 'Economy', ar: 'الدرجة السياحية' },
@@ -84,17 +68,176 @@ const avatarColor = (key) => AVATAR_COLORS[[...String(key || '?')].reduce((a, c)
 function AgencyLogo({ className = 'h-24 w-auto', fallbackClassName = 'h-24 w-auto text-white' }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <TravelLogo className={fallbackClassName} />;
+  // The source PNG has a ~10px black frame baked in; scale inside an
+  // overflow-hidden mask so the real logo shows clean on white.
+  return (
+    <span className={`travel-agency-logo ${className}`}>
+      <img
+        src="/assets/travel/agency-logo.png"
+        alt="FIAUS Travel Agency"
+        width="348"
+        height="188"
+        onError={() => setFailed(true)}
+      />
+    </span>
+  );
+}
+
+/* Real airline logo: Aviasales CDN -> Kiwi CDN -> initials tile.
+   Verified 200 for G9/BG/SV/EK/QR/EY/FZ/XY/UL/AI/PK/PR/6E/IX etc. */
+function AirlineLogo({ code, name, size = 'md' }) {
+  const iata = /^[A-Z0-9]{2}$/.test(String(code || '').toUpperCase())
+    ? String(code).toUpperCase() : '';
+  const [stage, setStage] = useState(0);
+  useEffect(() => { setStage(0); }, [iata]);
+  const dims = size === 'sm' ? 'h-7 w-10' : 'h-11 w-14';
+  if (!iata || stage >= 2) {
+    return (
+      <span
+        className={`flex ${dims} shrink-0 items-center justify-center rounded-xl text-xs font-extrabold text-white shadow-sm ${avatarColor(iata || name)}`}
+        aria-hidden="true"
+      >
+        {(iata || String(name || '?').slice(0, 2)).toUpperCase()}
+      </span>
+    );
+  }
+  const src = stage === 0
+    ? `https://pics.avs.io/200/200/${iata}@2x.png`
+    : `https://images.kiwi.com/airlines/64x64/${iata}.png`;
+  return (
+    <span className={`travel-airline-tile ${dims}`} title={name || iata}>
+      <img
+        src={src}
+        alt={name ? `${name} logo` : `${iata} logo`}
+        width="56"
+        height="44"
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setStage((n) => n + 1)}
+      />
+    </span>
+  );
+}
+
+// Airline-direct homepages for the carriers on our core routes. Shown as
+// an honest alternative ("price may differ") — the fare on the card is
+// the Wego fare, never claimed to be the airline-direct price.
+const AIRLINE_DIRECT = {
+  BG: 'https://www.biman-airlines.com/', SV: 'https://www.saudia.com/',
+  EK: 'https://www.emirates.com/', QR: 'https://www.qatarairways.com/',
+  EY: 'https://www.etihad.com/', G9: 'https://www.airarabia.com/',
+  FZ: 'https://www.flydubai.com/', XY: 'https://www.flynas.com/',
+  UL: 'https://www.srilankan.com/', AI: 'https://www.airindia.com/',
+  IX: 'https://www.airindiaexpress.com/', '6E': 'https://www.goindigo.in/',
+  PK: 'https://www.piac.com.pk/', PR: 'https://www.philippineairlines.com/',
+  WY: 'https://www.omanair.com/', KU: 'https://www.kuwaitairways.com/',
+  GF: 'https://www.gulfair.com/', RJ: 'https://www.rj.com/',
+  MS: 'https://www.egyptair.com/', TK: 'https://www.turkishairlines.com/',
+  BS: 'https://www.usbair.com/', VQ: 'https://www.flynovoair.com/',
+};
+
+// Poster / photo with a graceful branded fallback — a broken image must
+// never show the browser's broken-image icon on this page.
+function SafeImg({ src, alt, className, width, height }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <span className={`travel-img-fallback ${className || ''}`} role="img" aria-label={alt}>
+        <AgencyLogo className="h-16 w-auto" fallbackClassName="h-16 w-auto text-[#0b2a5b]" />
+      </span>
+    );
+  }
   return (
     <img
-      src="/assets/travel/agency-logo.png"
-      alt="FIAUS Travel Agency"
-      width="348"
-      height="188"
-      className={className}
+      src={src} alt={alt} width={width} height={height}
+      loading="lazy" decoding="async" className={className}
       onError={() => setFailed(true)}
     />
   );
 }
+
+/* MakeMyTrip-style searching animation: a plane flying the route arc
+   between the two airport codes, with progress steps. Pure SVG/CSS. */
+function SearchPlane({ from, to, step, t, compact = false }) {
+  const steps = [
+    t('Checking airlines & booking sites', 'نتحقق من شركات الطيران ومواقع الحجز'),
+    t('Comparing direct & connecting flights', 'نقارن الرحلات المباشرة ورحلات التوقف'),
+    t('Gathering cheaper fares', 'نجمع أسعاراً أرخص'),
+    t('Final prices coming in', 'الأسعار النهائية قادمة'),
+  ];
+  const active = Math.min(step, steps.length - 1);
+  return (
+    <div className={compact ? 'travel-searching travel-searching-compact' : 'travel-searching'} dir="ltr">
+      <svg viewBox="0 0 640 190" className="travel-arc-svg" role="img"
+        aria-label={t(`Searching flights from ${from} to ${to}`, `نبحث عن رحلات من ${from} إلى ${to}`)}>
+        <defs>
+          <linearGradient id="travelArcGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#0284c7" />
+            <stop offset="100%" stopColor="#f59e0b" />
+          </linearGradient>
+        </defs>
+        <g className="travel-cloud travel-cloud-a" aria-hidden="true">
+          <ellipse cx="150" cy="52" rx="34" ry="11" /><ellipse cx="172" cy="44" rx="22" ry="10" />
+        </g>
+        <g className="travel-cloud travel-cloud-b" aria-hidden="true">
+          <ellipse cx="470" cy="36" rx="28" ry="9" /><ellipse cx="490" cy="29" rx="18" ry="8" />
+        </g>
+        <path id="travelArcPath" d="M56 148 Q 320 6 584 148" fill="none"
+          stroke="url(#travelArcGrad)" strokeWidth="3" strokeLinecap="round"
+          strokeDasharray="2 11" className="travel-arc-dash" />
+        <circle cx="56" cy="148" r="7" className="travel-arc-dot" />
+        <circle cx="56" cy="148" r="14" className="travel-arc-pulse" />
+        <circle cx="584" cy="148" r="7" className="travel-arc-dot travel-arc-dot-end" />
+        <g className="travel-plane-g">
+          <path d="M6 -3 L-8 -19 L-15 -19 L-7 -3 Z" className="travel-plane-wing" />
+          <path d="M6 3 L-8 19 L-15 19 L-7 3 Z" className="travel-plane-wing" />
+          <path d="M28 0 C20 -4 2 -5 -12 -4 L-20 -9 L-17 0 L-20 9 L-12 4 C2 5 20 4 28 0 Z" className="travel-plane-body" />
+          <animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto"
+            path="M56 148 Q 320 6 584 148" />
+        </g>
+        <text x="56" y="182" textAnchor="middle" className="travel-arc-code">{from}</text>
+        <text x="584" y="182" textAnchor="middle" className="travel-arc-code">{to}</text>
+      </svg>
+      {!compact && (
+        <ol className="travel-search-steps" dir={t('ltr', 'rtl')}>
+          {steps.map((label, i) => (
+            <li key={label} className={i < active ? 'is-done' : i === active ? 'is-active' : ''}>
+              <span className="travel-step-dot" aria-hidden="true">
+                {i < active ? <Check className="h-3 w-3" /> : i + 1}
+              </span>
+              {label}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+function SkeletonCards() {
+  return (
+    <div className="mt-5 space-y-4" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="card travel-skeleton p-5 sm:p-6" style={{ animationDelay: `${i * 0.12}s` }}>
+          <div className="flex items-center gap-4">
+            <div className="travel-shimmer h-11 w-14 rounded-xl" />
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div className="travel-shimmer h-4 w-1/3 rounded" />
+              <div className="travel-shimmer h-4 w-2/3 rounded" />
+              <div className="travel-shimmer h-3.5 w-1/2 rounded" />
+            </div>
+            <div className="hidden space-y-2 sm:block">
+              <div className="travel-shimmer h-7 w-24 rounded" />
+              <div className="travel-shimmer h-9 w-24 rounded-xl" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 
 function LegRow({ leg, dateLabel, t }) {
   return (
@@ -139,7 +282,7 @@ function LegRow({ leg, dateLabel, t }) {
 
 function SectionHead({ eyebrow, title, lead }) {
   return (
-    <div>
+    <div data-reveal>
       <p className="flex items-center gap-3 text-eyebrow uppercase text-sky-700 dark:text-sky-300">
         <span className="h-px w-8 shrink-0 bg-amber-500" aria-hidden="true" />
         {eyebrow}
@@ -189,6 +332,8 @@ export default function TravelPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [cheapDates, setCheapDates] = useState([]);
   const [loadStep, setLoadStep] = useState(0);
+  const [searchingMore, setSearchingMore] = useState(false);
+  const [expandedId, setExpandedId] = useState(null);
   const abortRef = useRef(null);
   const resultsRef = useRef(null);
   const cheapStripRef = useRef(null);
@@ -203,11 +348,29 @@ export default function TravelPage() {
   }, [cheapDates, query?.depart]);
 
   useEffect(() => {
-    if (searchState !== 'loading') return undefined;
-    setLoadStep(0);
-    const id = setInterval(() => setLoadStep((n) => n + 1), 4000);
+    if (searchState !== 'loading' && !searchingMore) return undefined;
+    if (searchState === 'loading') setLoadStep(0);
+    const id = setInterval(() => setLoadStep((n) => n + 1), 2600);
     return () => clearInterval(id);
-  }, [searchState]);
+  }, [searchState, searchingMore]);
+
+  // Reveal-on-scroll for the marketing sections (progressive: content is
+  // visible by default; JS only adds the pre-state right before observing).
+  useEffect(() => {
+    const els = [...document.querySelectorAll('.travel-premium [data-reveal]')];
+    if (!els.length || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      }
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+    els.forEach((el, i) => {
+      el.classList.add('travel-reveal');
+      el.style.transitionDelay = `${(i % 4) * 70}ms`;
+      io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
 
   const resetSearch = () => { setFlightError(''); };
 
@@ -273,7 +436,9 @@ export default function TravelPage() {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    const timer = setTimeout(() => controller.abort(), 50000);
+    const timer = setTimeout(() => controller.abort(), 55000);
+    setSearchingMore(false);
+    setExpandedId(null);
 
     // Cheapest-dates calendar loads alongside; it never blocks results.
     fetch('/api/flights/cheapest-dates', {
@@ -286,30 +451,71 @@ export default function TravelPage() {
       .then((d) => { if (d?.prices?.length) setCheapDates(d.prices); })
       .catch(() => {});
 
-    try {
-      const res = await fetch('/api/flights/search', {
+    const queryBody = {
+      from: q.from, to: q.to, departDate: q.depart,
+      returnDate: q.trip === 'round-trip' ? q.returnDate : undefined,
+      adults: q.adults, children: q.children, infants: q.infants, cabin: q.cabin,
+    };
+    const postJson = async (url, body) => {
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
-        body: JSON.stringify({
-          from: q.from,
-          to: q.to,
-          departDate: q.depart,
-          returnDate: q.trip === 'round-trip' ? q.returnDate : undefined,
-          adults: q.adults,
-          children: q.children,
-          infants: q.infants,
-          cabin: q.cabin,
-        }),
+        body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.results) throw new Error(data?.error || 'search-failed');
+      return data;
+    };
+    const mergeResults = (incoming) => {
+      setResults((prev) => {
+        const byKey = new Map();
+        for (const r of [...prev, ...incoming]) {
+          const key = r.id || `${r.airline}|${r.departTime}|${r.price}`;
+          const old = byKey.get(key);
+          if (!old || r.price < old.price) byKey.set(key, r);
+        }
+        return [...byKey.values()].sort(
+          (a, b) => a.price - b.price || a.totalDurationMins - b.totalDurationMins
+        );
+      });
+    };
+
+    try {
+      let data = await postJson('/api/flights/search', queryBody);
+      // Stale-while-revalidate: show cached fares instantly, refresh behind.
+      if (data.stale) {
+        setResults(data.results);
+        setResultMeta(data);
+        setSearchState('done');
+        setSearchingMore(true);
+        data = await postJson('/api/flights/search', { ...queryBody, refresh: true });
+      }
+      // First (partial) results render immediately…
       setResults(data.results);
       setResultMeta(data);
       setSearchState('done');
+      // …then keep polling while Wego gathers the rest, updating in place.
+      const deadline = Date.now() + 30000;
+      while (!data.complete && data.searchId && Date.now() < deadline) {
+        setSearchingMore(true);
+        await new Promise((r) => setTimeout(r, data.pollAfterMs || 1500));
+        if (controller.signal.aborted) return;
+        try {
+          data = await postJson('/api/flights/search/status', {
+            ...queryBody, searchId: data.searchId,
+          });
+        } catch {
+          break; // partial results already on screen stand
+        }
+        mergeResults(data.results);
+        setResultMeta(data);
+      }
+      setSearchingMore(false);
     } catch (err) {
       if (err?.name === 'AbortError' && abortRef.current !== controller) return;
-      setSearchState('error');
+      setSearchingMore(false);
+      setSearchState((prev) => (prev === 'done' ? 'done' : 'error'));
     } finally {
       clearTimeout(timer);
     }
@@ -343,7 +549,7 @@ export default function TravelPage() {
       const name = r.legs[0]?.airline || r.airline;
       if (!name) continue;
       const prev = map.get(name);
-      if (!prev || r.price < prev.minPrice) map.set(name, { name, code: r.airlineCode, minPrice: r.price });
+      if (!prev || r.price < prev.minPrice) map.set(name, { name, code: r.legs.find((l) => l.airline === name)?.airlineCode || r.airlineCode, minPrice: r.price });
     }
     return [...map.values()].sort((a, b) => a.minPrice - b.minPrice);
   }, [results]);
@@ -408,37 +614,6 @@ export default function TravelPage() {
     return wa(lines.join('\n'));
   };
 
-  /* ---------- Cargo state ---------- */
-  const [cargo, setCargo] = useState({ from: '', to: '', weight: '', type: 'personal-effects', name: '' });
-  const [cargoError, setCargoError] = useState('');
-  const cargoTypes = [
-    { value: 'personal-effects', en: 'Personal effects', ar: 'أغراض شخصية' },
-    { value: 'documents', en: 'Documents', ar: 'مستندات' },
-    { value: 'electronics', en: 'Electronics', ar: 'إلكترونيات' },
-    { value: 'garments', en: 'Garments / clothing', ar: 'ملابس' },
-    { value: 'food', en: 'Food items', ar: 'مواد غذائية' },
-    { value: 'other', en: 'Other', ar: 'أخرى' },
-  ];
-  const setCargoField = (k, v) => { setCargo((c) => ({ ...c, [k]: v })); setCargoError(''); };
-
-  const onCargoSubmit = (e) => {
-    e.preventDefault();
-    if (!cargo.from.trim() || !cargo.to.trim() || !(Number(cargo.weight) > 0)) {
-      setCargoError(t('Please fill in from, to, and an approximate weight in kg.', 'يرجى تعبئة من وإلى والوزن التقريبي بالكيلوغرام.'));
-      return;
-    }
-    const typeLabel = cargoTypes.find((c) => c.value === cargo.type)?.en;
-    const msg = [
-      'Hello FIAUS Travel Agency, I want a cargo quote.',
-      `From: ${cargo.from.trim()}`,
-      `To: ${cargo.to.trim()}`,
-      `Weight: approx. ${cargo.weight} kg`,
-      `Cargo type: ${typeLabel}`,
-      cargo.name.trim() ? `Name: ${cargo.name.trim()}` : null,
-    ].filter(Boolean).join('\n');
-    window.open(wa(msg), '_blank', 'noopener,noreferrer');
-  };
-
   /* ---------- FAQ state ---------- */
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -452,13 +627,17 @@ export default function TravelPage() {
     { icon: Palmtree, en: 'Holiday Packages', arTitle: 'باقات العطلات', body: t('Family holidays and group trips planned day by day — you just pack and go.', 'عطلات عائلية ورحلات جماعية مخططة يوماً بيوم — عليك فقط تجهيز حقيبتك.') },
     { icon: ShieldCheck, en: 'Travel Insurance', arTitle: 'تأمين السفر', body: t('Cover for medical emergencies, trip cancellation and lost baggage, arranged before you fly.', 'تغطية للطوارئ الطبية وإلغاء الرحلة وفقدان الأمتعة، تُرتب قبل سفرك.') },
     { icon: Car, en: 'Airport Transfer', arTitle: 'نقل المطار', body: t('Pickup and drop-off between the airport, your hotel and home — booked with your ticket.', 'استقبال وتوصيل بين المطار وفندقك ومنزلك — يُحجز مع تذكرتك.') },
+    { icon: Stamp, en: 'Document Attestation', arTitle: 'تصديق المستندات', body: t('Degree, marriage and birth certificates and other documents attested and legalised for Saudi and embassy use.', 'تصديق الشهادات الجامعية وعقود الزواج وشهادات الميلاد وغيرها للاستخدام في السعودية والسفارات.') },
+    { icon: RefreshCcw, en: 'Date Change & Refunds', arTitle: 'تغيير المواعيد والاسترداد', body: t('Plans changed? We reissue tickets for new dates and chase refunds with the airline for you.', 'تغيرت خططك؟ نعيد إصدار التذاكر بمواعيد جديدة ونتابع الاسترداد مع شركة الطيران نيابة عنك.') },
+    { icon: Users, en: 'Group & Corporate Travel', arTitle: 'سفر المجموعات والشركات', body: t('Worker groups, company trips and family blocks — group fares, one invoice, one point of contact.', 'مجموعات العمال ورحلات الشركات والعائلات — أسعار جماعية وفاتورة واحدة وجهة تواصل واحدة.') },
+    { icon: Luggage, en: 'Extra Baggage & Cargo', arTitle: 'أمتعة إضافية وشحن', body: t('Pre-book extra kilos on your ticket, or ship the overflow as cargo from the same desk.', 'احجز كيلوغرامات إضافية مسبقاً على تذكرتك، أو اشحن الفائض كبضائع من نفس المكتب.') },
   ];
 
   const destinations = [
-    { code: 'BD', name: t('Bangladesh', 'بنغلاديش'), cities: 'Dhaka · Chattogram · Sylhet', note: t('Home trips, family visits and cargo to Bangladesh — our busiest route, including Biman Bangladesh flights.', 'رحلات الوطن وزيارات العائلة والشحن إلى بنغلاديش — أكثر خطوطنا نشاطاً، بما فيها رحلات بيمان بنغلاديش.') },
-    { code: 'IN', name: t('India', 'الهند'), cities: 'Delhi · Mumbai · Hyderabad · Kochi', note: t('Tickets and cargo for family, work and medical travel across India.', 'تذاكر وشحن للعائلة والعمل والسفر الطبي في أنحاء الهند.') },
-    { code: 'PK', name: t('Pakistan', 'باكستان'), cities: 'Karachi · Lahore · Islamabad', note: t('Direct and connecting options from Saudi cities to Pakistan, with baggage planning included.', 'خيارات مباشرة وبربط من مدن السعودية إلى باكستان، مع تخطيط الأمتعة.') },
-    { code: 'PH', name: t('Philippines', 'الفلبين'), cities: 'Manila · Cebu · Davao', note: t('Flights home and cargo for Filipino families and workers in the Kingdom.', 'رحلات إلى الوطن وشحن للعائلات والعمال الفلبينيين في المملكة.') },
+    { code: 'BD', grad: 'from-emerald-800 via-emerald-700 to-teal-600', name: t('Bangladesh', 'بنغلاديش'), cities: 'Dhaka · Chattogram · Sylhet', note: t('Home trips, family visits and cargo to Bangladesh — our busiest route, including Biman Bangladesh flights.', 'رحلات الوطن وزيارات العائلة والشحن إلى بنغلاديش — أكثر خطوطنا نشاطاً، بما فيها رحلات بيمان بنغلاديش.') },
+    { code: 'IN', grad: 'from-orange-700 via-amber-600 to-yellow-500', name: t('India', 'الهند'), cities: 'Delhi · Mumbai · Hyderabad · Kochi', note: t('Tickets and cargo for family, work and medical travel across India.', 'تذاكر وشحن للعائلة والعمل والسفر الطبي في أنحاء الهند.') },
+    { code: 'PK', grad: 'from-green-900 via-emerald-800 to-green-600', name: t('Pakistan', 'باكستان'), cities: 'Karachi · Lahore · Islamabad', note: t('Direct and connecting options from Saudi cities to Pakistan, with baggage planning included.', 'خيارات مباشرة وبربط من مدن السعودية إلى باكستان، مع تخطيط الأمتعة.') },
+    { code: 'PH', grad: 'from-sky-800 via-blue-700 to-cyan-500', name: t('Philippines', 'الفلبين'), cities: 'Manila · Cebu · Davao', note: t('Flights home and cargo for Filipino families and workers in the Kingdom.', 'رحلات إلى الوطن وشحن للعائلات والعمال الفلبينيين في المملكة.') },
   ];
 
   const popularRoutes = [
@@ -469,7 +648,7 @@ export default function TravelPage() {
   const faqs = [
     {
       q: t('How do I book a ticket with FIAUS?', 'كيف أحجز تذكرة مع فياوس؟'),
-      a: t('Use the flight search above, then tap “Book through FIAUS on WhatsApp” — your route, dates and passengers are filled in for you. We confirm availability and the total price personally before anything is issued. You can also visit us at Fresh Basket Supermarket or call +966511269264.', 'استخدم بحث الطيران أعلاه ثم اضغط «احجز عبر فياوس على واتساب» — ستُملأ وجهتك ومواعيدك وعدد المسافرين تلقائياً. نؤكد التوفر والسعر الإجمالي شخصياً قبل إصدار أي شيء. يمكنك أيضاً زيارتنا في سوبرماركت فريش باسكت أو الاتصال على ‎+966511269264.'),
+      a: t('Use the flight search above, then tap “Book through FIAUS on WhatsApp” — your route, dates and passengers are filled in for you. We confirm availability and the total price personally before anything is issued. You can also visit us at Jharna Super Market · ঝর্ণা সুপার মার্কেট or call +966511269264.', 'استخدم بحث الطيران أعلاه ثم اضغط «احجز عبر فياوس على واتساب» — ستُملأ وجهتك ومواعيدك وعدد المسافرين تلقائياً. نؤكد التوفر والسعر الإجمالي شخصياً قبل إصدار أي شيء. يمكنك أيضاً زيارتنا في سوبرماركت جارنا أو الاتصال على ‎+966511269264.'),
     },
     {
       q: t('Are the prices on this page live?', 'هل الأسعار في هذه الصفحة مباشرة؟'),
@@ -477,7 +656,7 @@ export default function TravelPage() {
     },
     {
       q: t('How does cargo shipping work?', 'كيف يعمل شحن البضائع؟'),
-      a: t('Send the cargo enquiry form above and we reply with a quote. Then drop your parcel at Fresh Basket Supermarket, we issue the airway bill, and you can track it until delivery. Cargo is aligned with Biman Bangladesh cargo services.', 'أرسل نموذج استفسار الشحن أعلاه وسنرد عليك بعرض سعر. ثم سلّم طردك في سوبرماركت فريش باسكت، ونصدر بوليصة الشحن، ويمكنك تتبعه حتى التسليم. الشحن بالتنسيق مع خدمات شحن بيمان بنغلاديش.'),
+      a: t('Send the cargo enquiry form above and we reply with a quote. Then drop your parcel at Jharna Super Market · ঝর্ণা সুপার মার্কেট, we issue the airway bill, and you can track it until delivery. Cargo is aligned with Biman Bangladesh cargo services.', 'أرسل نموذج استفسار الشحن أعلاه وسنرد عليك بعرض سعر. ثم سلّم طردك في سوبرماركت جارنا، ونصدر بوليصة الشحن، ويمكنك تتبعه حتى التسليم. الشحن بالتنسيق مع خدمات شحن بيمان بنغلاديش.'),
     },
     {
       q: t('What can I ship, and what is not allowed?', 'ماذا يمكنني شحنه وما الممنوع؟'),
@@ -489,22 +668,17 @@ export default function TravelPage() {
     },
     {
       q: t('Where are you located, and how do I reach you?', 'أين موقعكم وكيف أتواصل معكم؟'),
-      a: t('We are at Fresh Basket Supermarket. Call or WhatsApp +966511269264, or email fiaustech@hotmail.com — one message is enough to start a ticket or cargo enquiry.', 'نحن في سوبرماركت فريش باسكت. اتصل أو راسل واتساب على ‎+966511269264 أو البريد fiaustech@hotmail.com — رسالة واحدة تكفي لبدء استفسار تذكرة أو شحن.'),
+      a: t('We are at Jharna Super Market · ঝর্ণা সুপার মার্কেট. Call or WhatsApp +966511269264, or email fiaustech@hotmail.com — one message is enough to start a ticket or cargo enquiry.', 'نحن في سوبرماركت جارنا. اتصل أو راسل واتساب على ‎+966511269264 أو البريد fiaustech@hotmail.com — رسالة واحدة تكفي لبدء استفسار تذكرة أو شحن.'),
     },
   ];
 
   const contactItems = [
-    { icon: MapPin, label: t('Location', 'الموقع'), value: t('Fresh Basket Supermarket', 'سوبرماركت فريش باسكت'), href: null },
+    { icon: MapPin, label: t('Location', 'الموقع'), value: t('Jharna Super Market · ঝর্ণা সুপার মার্কেট', 'سوبرماركت جارنا'), href: null },
     { icon: Phone, label: t('Phone / WhatsApp', 'الهاتف / واتساب'), value: PHONE_DISPLAY, href: 'tel:+966511269264' },
     { icon: Mail, label: t('Email', 'البريد الإلكتروني'), value: EMAIL, href: `mailto:${EMAIL}` },
     { icon: MessageCircle, label: 'WhatsApp', value: t('Chat with FIAUS Travel', 'تحدث مع فياوس للسفر'), href: wa('Hello FIAUS Travel Agency, I have a question.') },
   ];
 
-  const airportOptions = AIRPORTS.map((a) => (
-    <option key={a.code} value={a.code}>
-      {ar ? a.cityAr : a.city} ({a.code}) — {a.country}
-    </option>
-  ));
 
   return (
     <main className="travel-premium overflow-x-clip bg-[#f4f8fb] transition-colors dark:bg-navy-900">
@@ -528,7 +702,7 @@ export default function TravelPage() {
 
           <div className="mt-8 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-7">
-              <div className="inline-block rounded-2xl bg-white px-5 py-3 shadow-panel">
+              <div className="travel-hero-logo inline-block rounded-[22px] bg-white px-5 py-3 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.55)] ring-1 ring-white/60">
                 <AgencyLogo className="h-20 w-auto sm:h-24" fallbackClassName="h-20 w-auto text-[#0b2a5b] sm:h-24" />
               </div>
               <p className="mt-6 flex items-center gap-3 text-eyebrow uppercase text-amber-300">
@@ -584,7 +758,7 @@ export default function TravelPage() {
                 {[
                   { icon: BadgeCheck, text: t('Personally confirmed before issuing', 'تأكيد شخصي قبل الإصدار') },
                   { icon: Ticket, text: t('Ticket + cargo, one desk', 'التذكرة والشحن من مكتب واحد') },
-                  { icon: MapPin, text: t('Inside Fresh Basket Supermarket', 'داخل سوبرماركت فريش باسكت') },
+                  { icon: MapPin, text: t('Inside Jharna Super Market · ঝর্ণা সুপার মার্কেট', 'داخل سوبرماركت جارنا') },
                 ].map(({ icon: Icon, text }) => (
                   <li key={text} className="flex items-center gap-2">
                     <Icon className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />{text}
@@ -691,12 +865,11 @@ export default function TravelPage() {
             </fieldset>
 
             <div className="mt-6 grid grid-cols-1 gap-4 [&>*]:min-w-0 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
-              <div>
-                <label htmlFor="flight-from" className={labelCls}>{t('From', 'من')}</label>
-                <select id="flight-from" className={inputCls} value={from} onChange={(e) => { setFrom(e.target.value); resetSearch(); }}>
-                  {airportOptions}
-                </select>
-              </div>
+              <AirportAutocomplete
+                id="flight-from" label={t('From', 'من')} value={from}
+                onChange={(code) => { setFrom(code); resetSearch(); }}
+                t={t} ar={ar} inputCls={inputCls} labelCls={labelCls}
+              />
               <div className="flex items-end justify-center pb-0.5">
                 <button
                   type="button"
@@ -707,12 +880,11 @@ export default function TravelPage() {
                   <ArrowLeftRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
                 </button>
               </div>
-              <div>
-                <label htmlFor="flight-to" className={labelCls}>{t('To', 'إلى')}</label>
-                <select id="flight-to" className={inputCls} value={to} onChange={(e) => { setTo(e.target.value); resetSearch(); }}>
-                  {airportOptions}
-                </select>
-              </div>
+              <AirportAutocomplete
+                id="flight-to" label={t('To', 'إلى')} value={to}
+                onChange={(code) => { setTo(code); resetSearch(); }}
+                t={t} ar={ar} inputCls={inputCls} labelCls={labelCls}
+              />
               <div>
                 <label htmlFor="flight-depart" className={labelCls}>{t('Departure date', 'تاريخ المغادرة')}</label>
                 <input id="flight-depart" type="date" className={inputCls} min={today} value={depart} onChange={(e) => { setDepart(e.target.value); resetSearch(); }} />
@@ -769,45 +941,23 @@ export default function TravelPage() {
           {/* ---------- Live results ---------- */}
           <div ref={resultsRef} className="min-w-0 scroll-mt-24" aria-live="polite">
             {searchState === 'loading' && query && (
-              <div className="mt-8">
-                <div className="card flex flex-col items-center px-6 py-10 text-center">
-                  <Loader2 className="h-9 w-9 animate-spin text-sky-700 dark:text-sky-300" aria-hidden="true" />
-                  <p className="mt-4 text-lg font-bold text-slate-950 dark:text-white">
+              <div className="mt-8" role="status">
+                <div className="card travel-searching-card overflow-hidden px-4 py-7 text-center sm:px-8">
+                  <p className="text-lg font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-xl">
                     {t('Searching hundreds of travel sites…', 'نبحث في مئات مواقع السفر…')}
                   </p>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300" dir="ltr">
-                    {query.from} → {query.to} · {niceDate(query.depart, ar)}
+                  <p className="mt-1 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <span dir="ltr">{airportByCode(query.from)?.city || query.from} ({query.from}) → {airportByCode(query.to)?.city || query.to} ({query.to})</span>
+                    {' · '}{niceDate(query.depart, ar)}
                     {query.trip === 'round-trip' ? ` → ${niceDate(query.returnDate, ar)}` : ''}
                   </p>
-                  <p className="mt-3 text-sm font-medium text-sky-800 dark:text-sky-300">
-                    {[
-                      t('Checking airlines and booking sites for live fares', 'نتحقق من شركات الطيران ومواقع الحجز عن الأسعار المباشرة'),
-                      t('Comparing direct and connecting options', 'نقارن بين الرحلات المباشرة ورحلات التوقف'),
-                      t('Still gathering cheaper fares from slower providers', 'ما زلنا نجمع أسعاراً أرخص من مزودين أبطأ'),
-                      t('Almost there — final prices coming in', 'أوشكنا على الانتهاء — الأسعار النهائية قادمة'),
-                    ][Math.min(loadStep, 3)]}
+                  <SearchPlane from={query.from} to={query.to} step={loadStep} t={t} />
+                  <p className="mx-auto mt-1 flex max-w-md items-center justify-center gap-2 text-[13px] text-slate-500 dark:text-slate-400">
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-sky-600" aria-hidden="true" />
+                    {t('First fares usually appear in a few seconds — the rest keep loading below.', 'تظهر أول الأسعار عادة خلال ثوانٍ — والباقي يكمل التحميل بالأسفل.')}
                   </p>
-                  <div className="mt-6 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                    <div
-                      className="h-full rounded-full bg-sky-600 transition-all duration-1000"
-                      style={{ width: `${Math.min(92, 18 + loadStep * 22)}%` }}
-                    />
-                  </div>
                 </div>
-                <div className="mt-5 space-y-4" aria-hidden="true">
-                  {[0, 1, 2].map((i) => (
-                    <div key={i} className="card animate-pulse p-5 sm:p-6">
-                      <div className="flex items-center gap-4">
-                        <div className="h-11 w-11 rounded-lg bg-slate-200 dark:bg-slate-800" />
-                        <div className="flex-1 space-y-2">
-                          <div className="h-4 w-1/3 rounded bg-slate-200 dark:bg-slate-800" />
-                          <div className="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
-                        </div>
-                        <div className="h-8 w-24 rounded bg-slate-200 dark:bg-slate-800" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <SkeletonCards />
               </div>
             )}
 
@@ -830,12 +980,25 @@ export default function TravelPage() {
                         `${filtered.length} of ${resultMeta?.totalCandidates?.toLocaleString('en-US') || results.length} flights`,
                         `${filtered.length} من ${resultMeta?.totalCandidates?.toLocaleString('en-US') || results.length} رحلة`
                       )}
-                      {resultMeta && !resultMeta.complete && (
-                        <span className="text-amber-700 dark:text-amber-400"> · {t('more fares may still be loading — search again for the full list', 'قد تكون هناك أسعار أخرى قيد التحميل — ابحث مجدداً للقائمة الكاملة')}</span>
+                      {resultMeta?.cached && !searchingMore && (
+                        <span className="text-sky-700 dark:text-sky-300"> · {t('cached fares, checked minutes ago', 'أسعار محفوظة تم التحقق منها قبل دقائق')}</span>
                       )}
                     </p>
                   )}
                 </div>
+
+                {searchingMore && (
+                  <div className="travel-partial-banner mt-4" role="status">
+                    <SearchPlane from={query.from} to={query.to} step={loadStep} t={t} compact />
+                    <p className="min-w-0 text-sm font-semibold text-sky-950 dark:text-sky-100">
+                      {results.length > 0
+                        ? t(`Showing the first ${results.length} fares — still searching more sites for cheaper ones…`,
+                            `نعرض أول ${results.length} سعراً — ما زلنا نبحث في مواقع أخرى عن أسعار أرخص…`)
+                        : t('Refreshing fares…', 'نحدّث الأسعار…')}
+                    </p>
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-sky-700 dark:text-sky-300" aria-hidden="true" />
+                  </div>
+                )}
 
                 {/* Cheapest dates strip */}
                 {cheapDates.length > 0 && (
@@ -1015,6 +1178,7 @@ export default function TravelPage() {
                                     checked={airlineFilter.includes(a.name)}
                                     onChange={(e) => setAirlineFilter((f) => (e.target.checked ? [...f, a.name] : f.filter((x) => x !== a.name)))}
                                   />
+                                  <AirlineLogo code={a.code} name={a.name} size="sm" />
                                   <span className="min-w-0 flex-1 truncate">{a.name}</span>
                                   <span className="shrink-0 text-xs tabular-nums text-slate-400" dir="ltr">{fmtSAR(a.minPrice)}+</span>
                                 </label>
@@ -1078,9 +1242,7 @@ export default function TravelPage() {
                                 <div className="grid min-w-0 grid-cols-1 sm:grid-cols-[minmax(0,1fr)_190px]">
                                   <div className="min-w-0 p-4 min-[400px]:p-5 sm:p-6">
                                     <div className="flex flex-wrap items-center gap-2">
-                                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-white ${avatarColor(r.airlineCode || r.airline)}`} aria-hidden="true">
-                                        {(r.airlineCode || r.airline.slice(0, 2)).toUpperCase()}
-                                      </span>
+                                      <AirlineLogo code={r.airlineCode} name={r.airline} />
                                       <span className="min-w-0 break-words text-[15px] font-bold leading-snug text-slate-950 dark:text-white sm:text-base">{r.airline}</span>
                                       {r.labels.includes('cheapest') && (
                                         <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{t('Cheapest', 'الأرخص')}</span>
@@ -1102,6 +1264,75 @@ export default function TravelPage() {
                                         />
                                       ))}
                                     </div>
+                                    {/* Booking source — always visible, no click needed */}
+                                    <div className="travel-source-strip">
+                                      <Store className="h-4 w-4 shrink-0 text-sky-700 dark:text-sky-300" aria-hidden="true" />
+                                      <p className="min-w-0 text-[13px] leading-snug text-slate-700 dark:text-slate-200">
+                                        <strong className="font-bold text-slate-950 dark:text-white">
+                                          {r.sellerName
+                                            ? t(`Book via Wego · seller: ${r.sellerName}`, `احجز عبر Wego · البائع: ${r.sellerName}`)
+                                            : t('Book via Wego', 'احجز عبر Wego')}
+                                        </strong>
+                                        {r.sourceHost && <span dir="ltr" className="text-slate-500 dark:text-slate-400"> ({r.sourceHost})</span>}
+                                        {!r.sellerName && (
+                                          <span className="text-slate-500 dark:text-slate-400">
+                                            {' — '}{t('Wego shows the final seller at checkout', 'يُظهر Wego البائع النهائي عند الدفع')}
+                                          </span>
+                                        )}
+                                        {AIRLINE_DIRECT[r.airlineCode] && (
+                                          <>
+                                            {' · '}
+                                            <a href={AIRLINE_DIRECT[r.airlineCode]} target="_blank" rel="noopener noreferrer"
+                                              className="font-semibold text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900 dark:text-sky-300">
+                                              {t(`or ${r.legs[0]?.airline || r.airline} direct`, `أو مباشرة من ${r.legs[0]?.airline || r.airline}`)}
+                                            </a>
+                                            <span className="text-slate-500 dark:text-slate-400"> ({t('price may differ', 'قد يختلف السعر')})</span>
+                                          </>
+                                        )}
+                                      </p>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      aria-expanded={expandedId === (r.id || idx)}
+                                      onClick={() => setExpandedId(expandedId === (r.id || idx) ? null : (r.id || idx))}
+                                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-sky-700 transition-colors hover:text-sky-900 dark:text-sky-300"
+                                    >
+                                      {t('Flight details', 'تفاصيل الرحلة')}
+                                      <ChevronDown className={`h-4 w-4 transition-transform ${expandedId === (r.id || idx) ? 'rotate-180' : ''}`} aria-hidden="true" />
+                                    </button>
+                                    {expandedId === (r.id || idx) && (
+                                      <div className="travel-details">
+                                        {r.legs.map((leg, li) => (
+                                          <div key={li} className="min-w-0">
+                                            <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">
+                                              <AirlineLogo code={leg.airlineCode} name={leg.airline} size="sm" />
+                                              <span className="min-w-0 break-words normal-case tracking-normal text-sm font-bold text-slate-900 dark:text-white">
+                                                {r.legs.length > 1 ? `${li === 0 ? t('Outbound', 'الذهاب') : t('Return', 'العودة')} · ` : ''}{leg.airline}{leg.flightNumber ? ` ${leg.flightNumber}` : ''}
+                                              </span>
+                                            </p>
+                                            <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] sm:grid-cols-3">
+                                              <div><dt>{t('Route', 'الخط')}</dt><dd dir="ltr">{leg.from} {leg.departTime} → {leg.to} {leg.arriveTime}{leg.arrivePlusDays ? ` +${leg.arrivePlusDays}` : ''}</dd></div>
+                                              <div><dt>{t('Date', 'التاريخ')}</dt><dd>{niceDate(li === 0 ? query.depart : query.returnDate, ar)}</dd></div>
+                                              <div><dt>{t('Duration', 'المدة')}</dt><dd dir="ltr">{leg.durationText}</dd></div>
+                                              <div><dt>{t('Stops', 'التوقفات')}</dt><dd>{leg.stops === 0 ? t('Direct', 'مباشرة') : `${leg.stops} · ${leg.stopCities.join(', ')}${leg.layoverText ? ` (${leg.layoverText})` : ''}`}</dd></div>
+                                              <div><dt>{t('Cabin', 'الدرجة')}</dt><dd>{ar ? CABINS.find((c) => c.value === query.cabin)?.ar : CABINS.find((c) => c.value === query.cabin)?.en}</dd></div>
+                                              {leg.aircraft && <div><dt>{t('Aircraft', 'الطائرة')}</dt><dd>{leg.aircraft}</dd></div>}
+                                              {(leg.baggage || r.baggage) && (
+                                                <div><dt className="flex items-center gap-1"><Luggage className="h-3.5 w-3.5" aria-hidden="true" />{t('Baggage', 'الأمتعة')}</dt><dd>{leg.baggage || r.baggage}</dd></div>
+                                              )}
+                                            </dl>
+                                          </div>
+                                        ))}
+                                        <p className="text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+                                          {!(r.baggage || r.legs.some((l) => l.baggage)) && (
+                                            <>{t('Baggage allowance is not included in this fare data — confirm it at Wego checkout, or ask FIAUS on WhatsApp and we will check before you pay.',
+                                              'بدل الأمتعة غير مشمول في بيانات هذا السعر — أكّده عند الدفع في Wego أو اسأل فياوس عبر واتساب وسنتحقق قبل الدفع.')}{' '}</>
+                                          )}
+                                          {t(`Fare: ${fmtSAR(r.price)} per person via Wego${r.sellerName ? ` (seller: ${r.sellerName})` : ''}. Final price is confirmed at booking.`,
+                                            `السعر: ${fmtSAR(r.price)} للشخص عبر Wego. يُؤكد السعر النهائي عند الحجز.`)}
+                                        </p>
+                                      </div>
+                                    )}
                                   </div>
                                   <div className="flex min-w-0 flex-col justify-center gap-2 border-t border-slate-200 bg-gradient-to-b from-sky-50/80 to-slate-50 p-4 min-[400px]:p-5 dark:from-navy-950/40 dark:border-slate-800 dark:bg-navy-950/60 sm:border-s sm:border-t-0">
                                     <p className="break-words text-[22px] font-extrabold leading-none tabular-nums tracking-tight text-[#082f49] dark:text-white sm:text-2xl" dir="ltr">{fmtSAR(r.price)}</p>
@@ -1109,9 +1340,15 @@ export default function TravelPage() {
                                       {t('per person', 'للشخص')}
                                       {paxTotal > 1 && <> · <span dir="ltr">{fmtSAR(r.price * paxTotal)}</span> {t(`total for ${paxTotal}`, `الإجمالي لـ ${paxTotal}`)}</>}
                                     </p>
+                                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                      {r.sellerName
+                                        ? t(`via Wego · ${r.sellerName}`, `عبر Wego · ${r.sellerName}`)
+                                        : t('via Wego', 'عبر Wego')}
+                                    </p>
                                     {r.bookUrl && (
-                                      <a href={r.bookUrl} target="_blank" rel="noopener noreferrer" className={`${skyBtn} w-full px-4 py-2.5`}>
-                                        {t('Select', 'اختر')}
+                                      <a href={r.bookUrl} target="_blank" rel="noopener noreferrer" className={`${skyBtn} w-full px-4 py-2.5`}
+                                        aria-label={t(`Select this ${r.airline} flight on Wego for ${fmtSAR(r.price)}`, `اختر رحلة ${r.airline} على Wego بسعر ${fmtSAR(r.price)}`)}>
+                                        {t('Select on Wego', 'اختر على Wego')}
                                         <ExternalLink className="h-4 w-4" aria-hidden="true" />
                                       </a>
                                     )}
@@ -1197,9 +1434,9 @@ export default function TravelPage() {
             lead={t('Tap any service to start a WhatsApp enquiry — tell us your dates and we reply with real options and prices.', 'اضغط أي خدمة لبدء استفسار واتساب — أخبرنا بمواعيدك وسنرد بخيارات وأسعار حقيقية.')}
           />
           <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map(({ icon: Icon, en, arTitle, body }) => (
-              <article key={en} className="card card-hover flex min-w-0 flex-col p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-sky-100 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300">
+            {services.map(({ icon: Icon, en, arTitle, body }, i) => (
+              <article key={en} data-reveal className="card travel-lift travel-service flex min-w-0 flex-col p-6">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-[0_14px_28px_-12px_rgba(8,47,73,0.55)] ${['from-sky-600 to-[#082f49]', 'from-amber-500 to-amber-700', 'from-teal-600 to-emerald-800', 'from-indigo-600 to-violet-800'][i % 4]}`}>
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <h3 className="mt-5 text-lg font-bold text-slate-950 dark:text-white">{ar ? arTitle : en}</h3>
@@ -1225,58 +1462,21 @@ export default function TravelPage() {
             eyebrow={t('Cargo service', 'خدمة الشحن')}
             title={t('Ship it home, safely', 'اشحن إلى بلدك بأمان')}
             lead={t(
-              'Personal effects and parcels sent with Biman Bangladesh cargo alignment — drop off at Fresh Basket Supermarket, get an airway bill, and track it to delivery.',
-              'أغراض شخصية وطرود تُشحن بالتنسيق مع شحن بيمان بنغلاديش — سلّمها في سوبرماركت فريش باسكت واحصل على بوليصة شحن وتتبعها حتى التسليم.'
+              'Personal effects and parcels sent with Biman Bangladesh cargo alignment — drop off at Jharna Super Market · ঝর্ণা সুপার মার্কেট, get an airway bill, and track it to delivery.',
+              'أغراض شخصية وطرود تُشحن بالتنسيق مع شحن بيمان بنغلاديش — سلّمها في سوبرماركت جارنا واحصل على بوليصة شحن وتتبعها حتى التسليم.'
             )}
           />
 
           <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <form onSubmit={onCargoSubmit} className="card min-w-0 p-5 sm:p-8 lg:col-span-6" noValidate>
-              <h3 className="text-lg font-bold text-slate-950 dark:text-white">{t('Get a cargo quote', 'احصل على عرض سعر للشحن')}</h3>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                {t('Fill this in and it opens WhatsApp with your details ready to send.', 'املأ النموذج وسيفتح واتساب بتفاصيلك جاهزة للإرسال.')}
-              </p>
-              <div className="mt-6 grid grid-cols-1 gap-4 [&>*]:min-w-0 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="cargo-from" className={labelCls}>{t('From (city)', 'من (المدينة)')}</label>
-                  <input id="cargo-from" type="text" className={inputCls} placeholder={t('e.g. Dammam', 'مثال: الدمام')} value={cargo.from} onChange={(e) => setCargoField('from', e.target.value)} autoComplete="address-level2" />
-                </div>
-                <div>
-                  <label htmlFor="cargo-to" className={labelCls}>{t('To (city / country)', 'إلى (المدينة / الدولة)')}</label>
-                  <input id="cargo-to" type="text" className={inputCls} placeholder={t('e.g. Dhaka, Bangladesh', 'مثال: دكا، بنغلاديش')} value={cargo.to} onChange={(e) => setCargoField('to', e.target.value)} autoComplete="address-level2" />
-                </div>
-                <div>
-                  <label htmlFor="cargo-weight" className={labelCls}>{t('Approx. weight (kg)', 'الوزن التقريبي (كغ)')}</label>
-                  <input id="cargo-weight" type="number" inputMode="decimal" min="0.1" step="0.1" className={inputCls} placeholder="10" value={cargo.weight} onChange={(e) => setCargoField('weight', e.target.value)} />
-                </div>
-                <div>
-                  <label htmlFor="cargo-type" className={labelCls}>{t('Cargo type', 'نوع الشحنة')}</label>
-                  <select id="cargo-type" className={inputCls} value={cargo.type} onChange={(e) => setCargoField('type', e.target.value)}>
-                    {cargoTypes.map((c) => <option key={c.value} value={c.value}>{ar ? c.ar : c.en}</option>)}
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="cargo-name" className={labelCls}>{t('Your name (optional)', 'اسمك (اختياري)')}</label>
-                  <input id="cargo-name" type="text" className={inputCls} value={cargo.name} onChange={(e) => setCargoField('name', e.target.value)} autoComplete="name" />
-                </div>
-              </div>
-              {cargoError && (
-                <p role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  {cargoError}
-                </p>
-              )}
-              <button type="submit" className={`${skyBtn} mt-6 w-full sm:w-auto`}>
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                {t('Send cargo enquiry on WhatsApp', 'أرسل استفسار الشحن عبر واتساب')}
-              </button>
+            <div className="min-w-0 lg:col-span-6">
+              <CargoQuote t={t} ar={ar} wa={wa} inputCls={inputCls} labelCls={labelCls} skyBtn={skyBtn} />
               <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
                 {t('Shipping with Biman Bangladesh? See official cargo information at', 'تشحن مع بيمان بنغلاديش؟ اطّلع على معلومات الشحن الرسمية في')}{' '}
                 <a href={BIMAN_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900 dark:text-sky-300">
                   biman-airlines.com
                 </a>.
               </p>
-            </form>
+            </div>
 
             <div className="lg:col-span-6">
               <h3 className="text-lg font-bold text-slate-950 dark:text-white">{t('How cargo works', 'كيف يعمل الشحن')}</h3>
@@ -1284,7 +1484,7 @@ export default function TravelPage() {
                 {[
                   { title: t('Enquiry', 'الاستفسار'), body: t('Send the form above or message us with route, weight and contents.', 'أرسل النموذج أعلاه أو راسلنا بالخط والوزن والمحتويات.') },
                   { title: t('Quote', 'عرض السعر'), body: t('We reply with the price and the next available flight — no surprises later.', 'نرد بالسعر وأقرب رحلة متاحة — دون مفاجآت لاحقاً.') },
-                  { title: t('Drop-off', 'التسليم'), body: t('Bring your parcel to Fresh Basket Supermarket; we check, weigh and pack it with you.', 'أحضر طردك إلى سوبرماركت فريش باسكت؛ نفحصه ونزنه ونغلفه معك.') },
+                  { title: t('Drop-off', 'التسليم'), body: t('Bring your parcel to Jharna Super Market · ঝর্ণা সুপার মার্কেট; we check, weigh and pack it with you.', 'أحضر طردك إلى سوبرماركت جارنا؛ نفحصه ونزنه ونغلفه معك.') },
                   { title: t('Airway bill', 'بوليصة الشحن'), body: t('You receive the airway bill number to track your shipment.', 'تستلم رقم بوليصة الشحن لتتبع شحنتك.') },
                   { title: t('Delivery', 'التسليم النهائي'), body: t('Your cargo arrives at destination for collection or onward delivery as arranged.', 'تصل شحنتك إلى الوجهة للاستلام أو التوصيل كما تم الاتفاق.') },
                 ].map((step, i) => (
@@ -1337,20 +1537,28 @@ export default function TravelPage() {
           />
           <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {destinations.map((d) => (
-              <article key={d.code} className="card card-hover flex min-w-0 flex-col p-6">
-                <span className="inline-flex w-fit rounded-md bg-[#082f49] px-2.5 py-1 font-mono text-sm font-bold tracking-widest text-white">{d.code}</span>
-                <h3 className="mt-4 text-lg font-bold text-slate-950 dark:text-white">{d.name}</h3>
-                <p className="mt-1 text-sm font-medium text-sky-700 dark:text-sky-300" dir="ltr">{d.cities}</p>
-                <p className="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{d.note}</p>
-                <a href={wa(`Hello FIAUS Travel Agency, I want to travel to ${d.name}.`)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200">
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  {t('Ask about this route', 'اسأل عن هذا الخط')}
-                </a>
+              <article key={d.code} data-reveal className="card travel-lift flex min-w-0 flex-col overflow-hidden">
+                <div className={`travel-dest-head bg-gradient-to-br ${d.grad}`}>
+                  <svg viewBox="0 0 320 90" preserveAspectRatio="none" aria-hidden="true" className="travel-dest-arc">
+                    <path d="M8 78 Q 160 -18 312 62" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
+                  </svg>
+                  <Plane className="absolute end-5 top-5 h-6 w-6 rotate-45 text-white/85" aria-hidden="true" />
+                  <span className="relative font-mono text-4xl font-black tracking-[0.18em] text-white drop-shadow">{d.code}</span>
+                  <p className="relative mt-1 text-[13px] font-bold text-white/90" dir="ltr">{d.cities}</p>
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="text-lg font-bold text-slate-950 dark:text-white">{d.name}</h3>
+                  <p className="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{d.note}</p>
+                  <a href={wa(`Hello FIAUS Travel Agency, I want to travel to ${d.name}.`)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200">
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    {t('Ask about this route', 'اسأل عن هذا الخط')}
+                  </a>
+                </div>
               </article>
             ))}
           </div>
 
-          <div className="card mt-8 min-w-0 overflow-hidden p-6 sm:p-8">
+          <div data-reveal className="card mt-8 min-w-0 overflow-hidden p-6 sm:p-8">
             <h3 className="font-bold text-slate-950 dark:text-white">{t('Popular routes — live fares', 'خطوط شائعة — أسعار مباشرة')}</h3>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {t('Tap a route to load it into the flight search above, then pick your dates.', 'اضغط خطاً لتحميله في بحث الطيران أعلاه، ثم اختر مواعيدك.')}
@@ -1389,7 +1597,7 @@ export default function TravelPage() {
           <SectionHead
             eyebrow={t('FIAUS Travel Agency', 'وكالة فياوس للسفر')}
             title={t('Ticket or cargo — one desk', 'تذكرة أو شحن — مكتب واحد')}
-            lead={t('Your ticket and cargo, all solutions under one roof at Fresh Basket Supermarket.', 'تذكرتك وشحنك، كل الحلول تحت سقف واحد في سوبرماركت فريش باسكت.')}
+            lead={t('Your ticket and cargo, all solutions under one roof at Jharna Super Market · ঝর্ণা সুপার মার্কেট.', 'تذكرتك وشحنك، كل الحلول تحت سقف واحد في سوبرماركت جارنا.')}
           />
           <div className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
             {[
@@ -1410,9 +1618,9 @@ export default function TravelPage() {
                 caption: t('Where do you want to travel?', 'إلى أين تريد السفر؟'),
               },
             ].map((p) => (
-              <figure key={p.src} className="card card-hover min-w-0 overflow-hidden">
+              <figure key={p.src} data-reveal className="card travel-lift travel-poster min-w-0 overflow-hidden">
                 <a href={p.src} target="_blank" rel="noopener noreferrer" aria-label={t('Open full poster', 'افتح الملصق كاملاً')} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-                  <img src={p.src} alt={p.alt} width="900" height="1205" loading="lazy" decoding="async" className="aspect-[900/1205] h-auto w-full object-cover" />
+                  <SafeImg src={p.src} alt={p.alt} width="900" height="1205" className="aspect-[900/1205] h-auto w-full object-cover" />
                 </a>
                 <figcaption className="flex items-center justify-between gap-3 border-t border-slate-200 px-5 py-3.5 text-sm font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200">
                   <span className="min-w-0">{p.caption}</span>
@@ -1421,6 +1629,24 @@ export default function TravelPage() {
               </figure>
             ))}
           </div>
+        </div>
+      </section>
+
+
+      {/* ---------- 5b. Ticket & invoice templates ---------- */}
+      <section id="ticket-invoice" className="travel-doc-section section-y scroll-mt-24 bg-gradient-to-b from-sky-50/80 to-transparent dark:from-navy-950/70">
+        <div className="container-site">
+          <div className="travel-no-print">
+            <SectionHead
+              eyebrow={t('Ticket & bill templates', 'قوالب التذكرة والفاتورة')}
+              title={t('Your ticket and invoice, ready to print', 'تذكرتك وفاتورتك جاهزتان للطباعة')}
+              lead={t(
+                'Booked with FIAUS? Fill in the booking details to preview your professional e-ticket and bill — with our logo, Jharna Super Market · ঝর্ণা সুপার মার্কেট address and contacts — then print or download as PDF.',
+                'حجزت مع فياوس؟ املأ تفاصيل الحجز لمعاينة تذكرتك الإلكترونية وفاتورتك الاحترافية — بشعارنا وعنوان سوبرماركت جارنا وجهات التواصل — ثم اطبع أو نزّل كـ PDF.'
+              )}
+            />
+          </div>
+          <TicketInvoice t={t} ar={ar} inputCls={inputCls} labelCls={labelCls} skyBtn={skyBtn} />
         </div>
       </section>
 
@@ -1436,12 +1662,12 @@ export default function TravelPage() {
           </h2>
           <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { icon: MapPin, title: t('Walk in, talk to us', 'زرنا وتحدث معنا'), body: t('Find us inside Fresh Basket Supermarket — book your ticket or drop your cargo while you shop.', 'جدنا داخل سوبرماركت فريش باسكت — احجز تذكرتك أو سلّم شحنتك أثناء تسوقك.') },
+              { icon: MapPin, title: t('Walk in, talk to us', 'زرنا وتحدث معنا'), body: t('Find us inside Jharna Super Market · ঝর্ণা সুপার মার্কেট — book your ticket or drop your cargo while you shop.', 'جدنا داخل سوبرماركت جارنا — احجز تذكرتك أو سلّم شحنتك أثناء تسوقك.') },
               { icon: BadgeCheck, title: t('Personally confirmed', 'تأكيد شخصي'), body: t('Every booking is checked and confirmed by a person before it is issued — names, dates, baggage.', 'كل حجز يُفحص ويُؤكد من شخص قبل إصداره — الأسماء والمواعيد والأمتعة.') },
               { icon: Ticket, title: t('Ticket + cargo together', 'التذكرة والشحن معاً'), body: t('Fly home and ship your extra luggage as cargo from the same desk, in one visit.', 'سافر إلى بلدك واشحن أمتعتك الزائدة من نفس المكتب في زيارة واحدة.') },
               { icon: MessageCircle, title: t('One message away', 'رسالة واحدة تفصلك'), body: t('WhatsApp us your route or parcel details and get a clear answer — no call centres, no queues.', 'راسلنا على واتساب بخطك أو تفاصيل طردك واحصل على إجابة واضحة — دون مراكز اتصال أو انتظار.') },
             ].map(({ icon: Icon, title, body }) => (
-              <div key={title} className="border-t border-sky-200/25 pt-6">
+              <div key={title} data-reveal className="travel-why border-t border-sky-200/25 pt-6">
                 <Icon className="h-6 w-6 text-amber-300" aria-hidden="true" />
                 <h3 className="mt-4 font-bold">{title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-sky-50/80">{body}</p>
@@ -1460,7 +1686,7 @@ export default function TravelPage() {
             eyebrow={t('Questions', 'الأسئلة')}
             title={t('Frequently asked questions', 'الأسئلة الشائعة')}
           />
-          <div className="mx-auto mt-10 max-w-3xl divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-navy-850">
+          <div data-reveal className="mx-auto mt-10 max-w-3xl divide-y divide-slate-200 overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_24px_50px_-30px_rgba(8,47,73,0.45)] dark:divide-slate-800 dark:border-slate-800 dark:bg-navy-850">
             {faqs.map((f, i) => {
               const open = openFaq === i;
               return (
@@ -1525,7 +1751,7 @@ export default function TravelPage() {
                     </span>
                   </>
                 );
-                const cls = 'card flex items-center gap-4 p-5';
+                const cls = 'card travel-lift flex items-center gap-4 p-5';
                 return (
                   <li key={label}>
                     {href ? (

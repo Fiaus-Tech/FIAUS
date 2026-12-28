@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   Check,
 } from 'lucide-react';
+import { Reveal } from './Brand';
 
 const iconMap = { Code, Layers, Cpu, Zap, MessageSquare, ShoppingBag, Target, Palette, Cloud };
 
@@ -167,8 +168,11 @@ export default function ServicesSection({ onOpenStartProject }) {
     activeCategory === 'All' ? services : services.filter((s) => s.category === activeCategory);
 
   return (
-    <section id="services" className="section-y border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-navy-900">
-      <div className="container-site">
+    <section id="services" className="section-y relative overflow-hidden border-t border-brand-900/10 bg-[linear-gradient(180deg,#e6ecff_0%,#eef2ff_40%,#f7f5ef_100%)] dark:border-slate-800 dark:bg-navy-900 dark:bg-none">
+      <div aria-hidden="true" className="pointer-events-none absolute start-[-8rem] top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.3),transparent_68%)] blur-2xl dark:bg-none" />
+      <div aria-hidden="true" className="pointer-events-none absolute end-[-6rem] bottom-10 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(167,139,250,0.32),transparent_68%)] blur-2xl dark:bg-none" />
+      <div className="container-site relative">
+       <Reveal>
         <p className="eyebrow">{ar ? 'خدماتنا' : 'Services'}</p>
         <h2 className="section-title">{ar ? 'ما يمكننا بناؤه لك' : 'What we can build for you'}</h2>
         <p className="section-lead">
@@ -177,9 +181,10 @@ export default function ServicesSection({ onOpenStartProject }) {
             : 'From a straightforward company website to a system that runs your daily operations. Browse a service to see what it includes, or tell us what you need and we will suggest the right fit.'}
         </p>
 
-        {/* Category filter — underline tabs, not pills. */}
+       </Reveal>
+        {/* Category filter — glass pill rail in light, underline tabs in dark. */}
         <div
-          className="mt-10 flex flex-wrap gap-x-7 gap-y-2 border-b border-slate-200 dark:border-slate-800"
+          className="mt-10 flex flex-wrap gap-1.5 rounded-[22px] border border-white/70 bg-white/60 p-1.5 shadow-[0_18px_40px_-24px_rgba(49,46,129,0.55),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md dark:gap-x-7 dark:gap-y-2 dark:rounded-none dark:border-0 dark:border-b dark:border-slate-800 dark:bg-transparent dark:p-0 dark:shadow-none dark:backdrop-blur-none sm:rounded-full"
           role="tablist"
           aria-label={ar ? 'تصفية الخدمات' : 'Filter services'}
         >
@@ -192,10 +197,10 @@ export default function ServicesSection({ onOpenStartProject }) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`-mb-px border-b-2 pb-3 text-sm transition-colors ${
+                className={`rounded-full px-4 py-2.5 text-sm transition duration-300 dark:-mb-px dark:rounded-none dark:border-b-2 dark:px-0 dark:pb-3 dark:pt-0 ${
                   isActive
-                    ? 'border-brand-600 font-bold text-slate-950 dark:border-brand-400 dark:text-white'
-                    : 'border-transparent font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-[linear-gradient(135deg,#4f46e5,#2563eb)] font-bold text-white shadow-[0_12px_26px_-12px_rgba(79,70,229,0.85)] dark:border-brand-400 dark:bg-none dark:text-white dark:shadow-none'
+                    : 'font-semibold text-slate-600 hover:bg-white hover:text-slate-950 dark:border-transparent dark:font-medium dark:text-slate-400 dark:hover:bg-transparent dark:hover:text-white'
                 }`}
               >
                 {ar ? cat.labelAr : cat.labelEn}
@@ -213,13 +218,23 @@ export default function ServicesSection({ onOpenStartProject }) {
               ar && service.deliverablesAr?.length > 0 ? service.deliverablesAr : service.deliverables || [];
             const technologies = service.technologies || [];
 
+            const tile = [
+              'from-brand-600 to-blue-600 shadow-[0_14px_28px_-12px_rgba(79,70,229,0.85)]',
+              'from-violet-600 to-fuchsia-500 shadow-[0_14px_28px_-12px_rgba(147,51,234,0.8)]',
+              'from-cyan-500 to-sky-600 shadow-[0_14px_28px_-12px_rgba(2,132,199,0.8)]',
+              'from-amber-500 to-orange-500 shadow-[0_14px_28px_-12px_rgba(217,119,6,0.8)]',
+              'from-emerald-500 to-teal-600 shadow-[0_14px_28px_-12px_rgba(5,150,105,0.8)]',
+              'from-rose-500 to-pink-600 shadow-[0_14px_28px_-12px_rgba(225,29,72,0.75)]',
+            ][serviceIndex % 6];
             return (
-              <article key={service._id || service.slug} className="card card-hover flex flex-col p-7">
+              <Reveal key={service._id || service.slug} delay={(serviceIndex % 3) * 100} className="h-full">
+              <article className="card card-hover group relative flex h-full flex-col overflow-hidden rounded-[24px] border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.95),rgba(238,242,255,0.9))] p-7 shadow-[0_26px_52px_-30px_rgba(49,46,129,0.55),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur hover:border-brand-200 dark:rounded-2xl dark:border-slate-800 dark:bg-navy-850 dark:bg-none dark:shadow-card">
+                <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${tile.split(' ')[0]} ${tile.split(' ')[1]} opacity-80`} />
                 <div className="flex items-start justify-between gap-4">
-                  <span className="icon-tile">
+                  <span className={`icon-tile h-12 w-12 rounded-2xl border-0 bg-gradient-to-br text-white transition-transform duration-500 ease-standard group-hover:-rotate-6 group-hover:scale-110 ${tile}`}>
                     <IconComponent className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="font-mono text-sm font-bold text-slate-300 dark:text-slate-600" aria-hidden="true">
+                  <span className="font-mono text-lg font-extrabold text-brand-200 dark:text-sm dark:font-bold dark:text-slate-600" aria-hidden="true">
                     {String(serviceIndex + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -243,7 +258,7 @@ export default function ServicesSection({ onOpenStartProject }) {
                 {technologies.length > 0 && (
                   <ul className="mt-5 flex flex-wrap gap-1.5" aria-label={ar ? 'التقنيات' : 'Technologies'}>
                     {technologies.map((tech) => (
-                      <li key={tech} className="chip">
+                      <li key={tech} className="chip border-brand-100 bg-brand-50/80 font-bold text-brand-800 dark:border-slate-800 dark:bg-navy-900 dark:font-semibold dark:text-slate-300">
                         {tech}
                       </li>
                     ))}
@@ -257,6 +272,7 @@ export default function ServicesSection({ onOpenStartProject }) {
                   </button>
                 </div>
               </article>
+              </Reveal>
             );
           })}
         </div>

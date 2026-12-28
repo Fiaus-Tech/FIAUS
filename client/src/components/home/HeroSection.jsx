@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { LogoCoin, Reveal } from './Brand';
 import {
   ArrowUpRight,
   Bot,
@@ -61,23 +62,27 @@ export default function HeroSection({ onOpenStartProject }) {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-paper dark:bg-navy-900">
-      {/* Indigo identity backdrop — solid panels + grid, no gradients. */}
-      <div aria-hidden="true" className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-70" />
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 end-[-6rem] h-80 w-80 rounded-full bg-brand-100 dark:bg-brand-950" />
-      <div aria-hidden="true" className="pointer-events-none absolute bottom-10 start-[-5rem] h-56 w-56 rounded-full bg-brand-50 dark:bg-navy-850" />
+    <section className="relative overflow-hidden bg-[linear-gradient(180deg,#e6ecff_0%,#f2f5ff_42%,#fbfaf7_100%)] dark:bg-navy-900 dark:bg-none">
+      {/* Light: aurora wash in the logo's blues. Dark: original quiet panels. */}
+      <div aria-hidden="true" className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-60 dark:opacity-70" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-32 end-[-4rem] h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgba(79,70,229,0.34),rgba(56,189,248,0.16)_55%,transparent_72%)] blur-2xl dark:bg-brand-950 dark:bg-none dark:blur-none" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 start-[-6rem] h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.26),rgba(245,158,11,0.12)_58%,transparent_72%)] blur-2xl dark:bg-navy-850 dark:bg-none dark:blur-none" />
+      <div aria-hidden="true" className="pointer-events-none absolute start-[38%] top-24 hidden h-56 w-56 rounded-full bg-cyan-300/25 blur-3xl dark:bg-transparent lg:block" />
+      {/* Giant logo watermark drifting behind the copy (light only tint) */}
+      <img src="/assets/logo.jpeg" alt="" aria-hidden="true" width="512" height="512" className="pointer-events-none absolute -start-56 top-24 h-80 w-80 rounded-full object-cover opacity-[0.06] mix-blend-multiply dark:opacity-[0.05] dark:mix-blend-normal" />
 
       <div className="container-site relative pb-14 pt-32 sm:pb-16 sm:pt-40">
         <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10">
           {/* Copy */}
           <div className="lg:col-span-5">
-            <p className="inline-flex max-w-full items-center gap-x-2.5 rounded-full border border-brand-200 bg-white py-1.5 pe-4 ps-1.5 shadow-card dark:border-brand-900 dark:bg-navy-850 sm:gap-x-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-700 text-sm font-extrabold text-white" aria-hidden="true">F</span>
+           <Reveal immediate>
+            <p className="inline-flex max-w-full items-center gap-x-2.5 rounded-full border border-white/70 bg-white/75 py-1.5 pe-4 ps-1.5 shadow-[0_12px_32px_-14px_rgba(49,46,129,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md dark:border-brand-900 dark:bg-navy-850 dark:shadow-card sm:gap-x-3">
+              <LogoCoin className="h-9 w-9 shadow-[0_6px_16px_-6px_rgba(30,27,75,0.55)] ring-2 ring-white dark:ring-brand-900" />
               <span className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.16em] text-slate-900 dark:text-white">
                 FIAUS Tech
               </span>
-              <span className="h-4 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
-              <span className="truncate text-[11px] font-semibold text-brand-700 dark:text-brand-300 sm:text-xs">
+              <span className="h-4 w-px bg-slate-200 max-[430px]:hidden dark:bg-slate-700" aria-hidden="true" />
+              <span className="truncate text-[11px] font-semibold text-brand-700 max-[430px]:hidden dark:text-brand-300 sm:text-xs">
                 {ar ? 'شركة تطوير مواقع وتطبيقات' : 'Website & App Development Company'}
               </span>
             </p>
@@ -85,18 +90,18 @@ export default function HeroSection({ onOpenStartProject }) {
               {ar ? (
                 <>
                   موقع شركتك وتطبيقك،{' '}
-                  <span className="text-brand-700 dark:text-brand-300">نصممه ونبنيه</span>{' '}
+                  <span className="bg-gradient-to-l from-brand-700 via-blue-600 to-cyan-600 bg-clip-text text-transparent dark:bg-none dark:text-brand-300">نصممه ونبنيه</span>{' '}
                   من الصفر
                 </>
               ) : (
                 <>
                   Your company website and app,{' '}
-                  <span className="text-brand-700 dark:text-brand-300">designed and built</span>{' '}
+                  <span className="bg-gradient-to-r from-brand-700 via-blue-600 to-cyan-600 bg-clip-text text-transparent dark:bg-none dark:text-brand-300">designed and built</span>{' '}
                   from scratch
                 </>
               )}
             </h1>
-            <p className="mt-6 max-w-xl text-lead text-slate-600 dark:text-slate-300">
+            <p className="mt-6 max-w-xl text-lead font-medium text-slate-700 dark:font-normal dark:text-slate-300">
               {ar
                 ? 'فياوس تك شركة تطوير: مواقع شركات ومتاجر إلكترونية وتطبيقات ويب وجوال، بالعربية والإنجليزية. نعمل من السعودية مع عملاء عن بُعد، من أول مكالمة حتى الإطلاق والدعم.'
                 : 'FIAUS Tech is a development company: company websites, online stores, web apps and mobile apps, in English and Arabic. We work from Saudi Arabia with clients remotely — from the first call through launch and support.'}
@@ -112,24 +117,30 @@ export default function HeroSection({ onOpenStartProject }) {
               </Link>
             </div>
 
-            <ul className="mt-10 space-y-2.5 border-t border-slate-200 pt-6 text-sm text-slate-700 dark:border-slate-800 dark:text-slate-300">
+            <ul className="mt-10 space-y-3 rounded-3xl border border-white/70 bg-white/65 p-5 text-sm font-medium text-slate-800 shadow-[0_20px_44px_-24px_rgba(49,46,129,0.5),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md dark:space-y-2.5 dark:rounded-none dark:border-0 dark:border-t dark:border-slate-800 dark:bg-transparent dark:p-0 dark:pt-6 dark:font-normal dark:text-slate-300 dark:shadow-none dark:backdrop-blur-none">
               {proof.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+                <li key={item} className="flex items-start gap-3 dark:gap-2.5">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-blue-600 text-white shadow-[0_6px_14px_-6px_rgba(79,70,229,0.8)] dark:h-auto dark:w-auto dark:bg-none dark:text-brand-300 dark:shadow-none">
+                    <Check className="h-3 w-3 dark:h-4 dark:w-4" strokeWidth={3} aria-hidden="true" />
+                  </span>
                   {item}
                 </li>
               ))}
             </ul>
+           </Reveal>
           </div>
 
           {/* Visual: premium interactive 3D scene — orbiting service
               panels around a layered core. No photos, no stats. */}
           <div className="lg:col-span-7">
+           <Reveal immediate delay={160}>
+            <div className="relative">
+              <div aria-hidden="true" className="absolute -inset-3 rounded-[36px] bg-[linear-gradient(135deg,rgba(79,70,229,0.4),rgba(56,189,248,0.25)_45%,rgba(245,158,11,0.28))] opacity-70 blur-xl dark:opacity-0" />
             <div
               ref={stageRef}
               onMouseMove={onStageMove}
               onMouseLeave={onStageLeave}
-              className="hero3d-stage relative aspect-[4/3] overflow-hidden rounded-[28px] border border-brand-900/40 bg-[#0b1026] shadow-panel sm:aspect-[16/10]"
+              className="hero3d-stage relative aspect-[4/3] overflow-hidden rounded-[28px] border border-white/50 bg-[#0b1026] shadow-[0_44px_90px_-32px_rgba(30,27,75,0.75)] ring-1 ring-brand-900/30 dark:border-brand-900/40 dark:shadow-panel sm:aspect-[16/10]"
               role="img"
               aria-label={ar ? 'مشهد ثلاثي الأبعاد يعرض خدماتنا: مواقع وتطبيقات وذكاء اصطناعي وأنظمة' : 'Interactive 3D scene showing our services: websites, mobile apps, AI and systems'}
             >
@@ -147,8 +158,10 @@ export default function HeroSection({ onOpenStartProject }) {
                   <div className="hero3d-layer hero3d-layer-3" />
                   <div className="hero3d-layer hero3d-layer-2" />
                   <div className="hero3d-layer hero3d-layer-1">
-                    <span className="text-4xl font-black tracking-tight text-white sm:text-5xl">F</span>
-                    <span className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.32em] text-brand-200">FIAUS</span>
+                    {/* The real FIAUS medallion as the scene's centrepiece,
+                        ringed by a slow dashed orbit. */}
+                    <span className="absolute inset-[7%] rounded-full border border-dashed border-cyan-300/50 animate-[spin_26s_linear_infinite]" />
+                    <LogoCoin className="h-[82%] w-[82%] shadow-[0_26px_54px_-16px_rgba(2,6,23,0.85)] ring-4 ring-white/85" />
                   </div>
                 </div>
                 {/* Floating service panels */}
@@ -177,17 +190,20 @@ export default function HeroSection({ onOpenStartProject }) {
                 {ar ? 'عربي / إنجليزي · إطلاق + دعم' : 'EN / AR · Launch + Support'}
               </p>
             </div>
+            </div>
+           </Reveal>
           </div>
         </div>
 
         {/* Shipped-work strip — homepage social proof, development first. */}
-        <div className="mt-14 flex flex-col gap-3 border-t border-slate-200 pt-6 dark:border-slate-800 sm:flex-row sm:items-center">
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+        <div className="mt-14 flex flex-col gap-3 border-t border-brand-900/10 pt-6 dark:border-slate-800 sm:flex-row sm:items-center">
+          <p className="flex items-center gap-2.5 text-sm font-semibold text-slate-600 dark:font-medium dark:text-slate-400">
+            <LogoCoin className="h-7 w-7 shadow-md ring-2 ring-white dark:ring-navy-800" />
             {ar ? 'مشاريع سلّمناها وتعمل اليوم:' : 'Shipped and running today:'}
           </p>
           <ul className="flex flex-wrap items-center gap-x-7 gap-y-2">
             {shipped.map((name) => (
-              <li key={name} className="text-sm font-extrabold tracking-wide text-slate-700 dark:text-slate-200">
+              <li key={name} className="rounded-full border border-white/70 bg-white/70 px-3.5 py-1.5 text-sm font-extrabold tracking-wide text-slate-800 shadow-[0_8px_20px_-12px_rgba(49,46,129,0.55)] backdrop-blur dark:border-0 dark:bg-transparent dark:px-0 dark:py-0 dark:text-slate-200 dark:shadow-none">
                 {name}
               </li>
             ))}

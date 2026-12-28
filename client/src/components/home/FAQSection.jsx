@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { fetchFAQs } from '../../services/api';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { LogoCoin, Reveal } from './Brand';
 
 // Real answers, shown until the API responds (and if it is unreachable).
 const fallbackFaqs = [
@@ -71,10 +72,13 @@ export default function FAQSection() {
   }, []);
 
   return (
-    <section className="section-y border-t border-slate-200 bg-paper dark:border-slate-800 dark:bg-navy-900">
-      <div className="container-site">
+    <section className="section-y relative overflow-hidden border-t border-brand-900/10 bg-[linear-gradient(180deg,#e6ecff_0%,#f2f5ff_55%,#fbfaf7_100%)] dark:border-slate-800 dark:bg-navy-900 dark:bg-none">
+      <div aria-hidden="true" className="pointer-events-none absolute end-[-8rem] top-10 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.28),transparent_68%)] blur-2xl dark:bg-none" />
+      <div className="container-site relative">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
+           <Reveal>
+            <LogoCoin className="mb-6 !flex h-16 w-16 shadow-[0_20px_42px_-18px_rgba(30,27,75,0.7)] ring-4 ring-white dark:ring-navy-800" />
             <p className="eyebrow">{ar ? 'الأسئلة الشائعة' : 'FAQ'}</p>
             <h2 className="section-title">{ar ? 'أسئلة نسمعها كثيراً' : 'Questions we hear often'}</h2>
             <p className="section-lead">
@@ -86,17 +90,26 @@ export default function FAQSection() {
               {ar ? 'كل الأسئلة الشائعة' : 'All frequently asked questions'}
               <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
             </Link>
+           </Reveal>
           </div>
 
           <div className="lg:col-span-8">
-            <div className="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+           <Reveal delay={120}>
+            <div className="space-y-3 dark:space-y-0 dark:divide-y dark:divide-slate-800 dark:border-y dark:border-slate-800">
               {faqs.map((faq, idx) => {
                 const isOpen = openIndex === idx;
                 const question = ar && faq.questionAr ? faq.questionAr : faq.question;
                 const answer = ar && faq.answerAr ? faq.answerAr : faq.answer;
                 const panelId = `faq-panel-${idx}`;
                 return (
-                  <div key={question}>
+                  <div
+                    key={question}
+                    className={`rounded-[20px] border px-5 shadow-[0_18px_40px_-28px_rgba(49,46,129,0.55),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur transition duration-500 dark:rounded-none dark:border-0 dark:bg-transparent dark:bg-none dark:px-0 dark:shadow-none dark:backdrop-blur-none ${
+                      isOpen
+                        ? 'border-brand-200 bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(224,231,255,0.9))]'
+                        : 'border-white/80 bg-white/70 hover:border-brand-200 hover:bg-white/90'
+                    }`}
+                  >
                     <h3>
                       <button
                         type="button"
@@ -126,6 +139,7 @@ export default function FAQSection() {
                 );
               })}
             </div>
+           </Reveal>
           </div>
         </div>
       </div>

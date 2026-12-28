@@ -12,8 +12,11 @@ const router = express.Router();
 const MCP_URL = 'https://mcp.wego.com/public-app/v1/mcp';
 const CURRENCY = 'SAR';
 const SITE = 'SA';
-const SEARCH_BUDGET_MS = 34000; // Vercel-safe; partial results after this
-const POLL_MS = 3000;
+const SEARCH_BUDGET_MS = 34000; // Vercel-safe full-wait budget (wait:true)
+const PARTIAL_BUDGET_MS = 9000; // first-results budget: return as soon as trips exist
+const POLL_MS = 1500;
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_STALE_MS = 30 * 60 * 1000; // stale-while-revalidate window
 const CALL_TIMEOUT_MS = 12000;
 
 const CABINS = {
@@ -28,15 +31,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------------- tiny in-memory cache (per serverless instance) ---------------- */
 const cache = new Map();
+// Returns { value, stale } — stale entries (past TTL, inside the SWR
+// window) are served instantly with stale:true and the client refreshes.
 function cacheGet(key) {
   const hit = cache.get(key);
   if (!hit) return null;
-  if (Date.now() > hit.expires) { cache.delete(key); return null; }
-  return hit.value;
+  const now = Date.now();
+  if (now > hit.staleUntil) { cache.delete(key); return null; }
+  return { value: hit.value, stale: now > hit.expires };
 }
-function cacheSet(key, value, ttlMs) {
+function cacheSet(key, value, ttlMs = CACHE_TTL_MS) {
   if (cache.size > 200) cache.clear();
-  cache.set(key, { value, expires: Date.now() + ttlMs });
+  const now = Date.now();
+  cache.set(key, { value, expires: now + ttlMs, staleUntil: now + ttlMs + CACHE_STALE_MS });
 }
 
 /* ---------------- Wego MCP client ---------------- */
@@ -123,7 +130,37 @@ function normalizeLeg(leg) {
     stopCity: Array.isArray(leg.stopoverAirports) ? leg.stopoverAirports.join(', ') : '',
     durationMins: Number(leg.durationMinutes) || 0,
     durationText: durationText(Number(leg.durationMinutes) || 0),
+    // Only present if Wego ever sends them — never invented client-side.
+    flightNumber: leg.flightNumber || leg.flightNo || '',
+    aircraft: leg.aircraft || leg.aircraftType || leg.equipment || '',
+    baggage: leg.baggage || leg.baggageAllowance || leg.checkedBaggage || '',
+    layoverText: leg.layoverDuration || leg.layoverText || '',
   };
+}
+
+// Wego's structured trip (verified live 2026-12-29) carries NO
+// seller/provider/merchant field — only handoffUrl on a Wego host with
+// placement_type=integrated_booking. Extract generically so a seller
+// appears automatically if Wego starts sending one; until then the UI
+// honestly says "Book via Wego · seller shown at checkout".
+const SELLER_KEYS = [
+  'providerName', 'sellerName', 'merchantName', 'agencyName', 'vendorName',
+  'bookingSite', 'bookingProvider', 'provider', 'seller', 'merchant',
+  'agency', 'vendor', 'partnerName', 'partner', 'siteName', 'sourceName',
+];
+function sellerFromTrip(trip) {
+  for (const src of [trip, trip?.booking, trip?.offer, trip?.price]) {
+    if (!src || typeof src !== 'object') continue;
+    for (const k of SELLER_KEYS) {
+      const v = src[k];
+      const name = typeof v === 'string' ? v : v?.name || v?.displayName || '';
+      if (name && !/^wego$/i.test(String(name).trim())) return String(name).trim();
+    }
+  }
+  return '';
+}
+function hostOf(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
 }
 
 function safeBookUrl(url) {
@@ -158,6 +195,10 @@ function normalizeTrip(trip) {
     price: Math.round(Number(trip.pricePerPerson)),
     currency: trip.currencySymbol || CURRENCY,
     bookUrl: safeBookUrl(trip.handoffUrl),
+    bookingSource: 'Wego',
+    sellerName: sellerFromTrip(trip),
+    sourceHost: hostOf(trip.handoffUrl),
+    baggage: trip.baggage || trip.baggageAllowance || trip.checkedBaggage || '',
     labels: Array.isArray(trip.labels) ? trip.labels : [],
   };
 }
@@ -212,6 +253,10 @@ function parseTripText(text) {
       price: Number(priceM[2].replace(/,/g, '')),
       currency: priceM[1],
       bookUrl: bookM ? safeBookUrl(bookM[1]) : '',
+      bookingSource: 'Wego',
+      sellerName: '',
+      sourceHost: bookM ? hostOf(bookM[1]) : '',
+      baggage: '',
       labels: [],
     });
   }
@@ -223,16 +268,15 @@ function dedupeAndSort(trips) {
   for (const t of trips) {
     const key = t.legs
       .map((l) => `${l.airline}|${l.from}${l.departTime}-${l.to}${l.arriveTime}|${l.stops}`)
-      .join('=');
+      .join('=') + `|${t.sellerName || t.sourceHost || ''}`;
     const prev = byKey.get(key);
     if (!prev || t.price < prev.price) byKey.set(key, t);
   }
   return [...byKey.values()].sort((a, b) => a.price - b.price || a.totalDurationMins - b.totalDurationMins);
 }
 
-/* ---------------- POST /api/flights/search ---------------- */
-router.post('/search', async (req, res) => {
-  const body = req.body || {};
+/* ---------------- search plumbing ---------------- */
+function parseSearchBody(body) {
   const from = String(body.from || '').toUpperCase();
   const to = String(body.to || '').toUpperCase();
   const departDate = body.departDate || body.fromDate || '';
@@ -241,39 +285,85 @@ router.post('/search', async (req, res) => {
   const children = intIn(body.children, 0, 8, 0);
   const infants = intIn(body.infants, 0, 8, 0);
   const cabin = CABINS[String(body.cabin || 'economy').toLowerCase()];
+  if (!IATA.test(from) || !IATA.test(to) || from === to) return { error: 'invalid-route' };
+  if (!validDate(departDate)) return { error: 'invalid-date' };
+  if (returnDate && (!validDate(returnDate) || returnDate < departDate)) return { error: 'invalid-return-date' };
+  if (!cabin) return { error: 'invalid-cabin' };
+  if (infants > adults) return { error: 'invalid-passengers' };
+  return { from, to, departDate, returnDate, adults, children, infants, cabin, cabinInput: body.cabin || 'economy' };
+}
+const cacheKeyFor = (q) =>
+  `s:${q.from}-${q.to}-${q.departDate}-${q.returnDate}-${q.adults}-${q.children}-${q.infants}-${q.cabin}`;
 
-  if (!IATA.test(from) || !IATA.test(to) || from === to) {
-    return res.status(400).json({ error: 'invalid-route' });
-  }
-  if (!validDate(departDate)) return res.status(400).json({ error: 'invalid-date' });
-  if (returnDate && (!validDate(returnDate) || returnDate < departDate)) {
-    return res.status(400).json({ error: 'invalid-return-date' });
-  }
-  if (!cabin) return res.status(400).json({ error: 'invalid-cabin' });
-  if (infants > adults) return res.status(400).json({ error: 'invalid-passengers' });
+async function pollSearch(searchId, sorting = 'price_asc', pageSize = 50) {
+  const latest = await mcpCall('flights_search', {
+    searchId, currencyCode: CURRENCY, siteCode: SITE, locale: 'en', sorting, page: 1, pageSize,
+  });
+  const complete =
+    latest.structured?.status === 'complete' ||
+    (latest.structured ? false : !/INCOMPLETE/i.test(latest.text));
+  let trips = (latest.structured?.trips || []).map(normalizeTrip).filter(Boolean);
+  if (!trips.length) trips = parseTripText(latest.text);
+  return { latest, complete, trips };
+}
 
-  const cacheKey = `s:${from}-${to}-${departDate}-${returnDate}-${adults}-${children}-${infants}-${cabin}`;
-  const cached = cacheGet(cacheKey);
-  if (cached) return res.json({ ...cached, cached: true });
+function buildPayload(q, searchId, latest, complete, trips, started) {
+  return {
+    ok: true,
+    complete,
+    partial: !complete,
+    searchId,
+    pollAfterMs: complete ? 0 : POLL_MS,
+    currency: CURRENCY,
+    totalCandidates: latest.structured?.metadata?.totalCandidates ?? trips.length,
+    wegoUrl: safeBookUrl(latest.structured?.search?.resultUrl || ''),
+    search: {
+      from: q.from, to: q.to, departDate: q.departDate, returnDate: q.returnDate || null,
+      adults: q.adults, children: q.children, infants: q.infants, cabin: q.cabinInput,
+    },
+    results: dedupeAndSort(trips),
+    fetchedAt: new Date().toISOString(),
+    elapsedMs: Date.now() - started,
+  };
+}
+
+// Once complete, one duration-sorted read so "Fastest" is honest even
+// when the cheapest 50 are all long layovers. Best-effort.
+async function withFastest(searchId, trips) {
+  try {
+    const extra = await pollSearch(searchId, 'duration_asc', 20);
+    return trips.concat(extra.trips);
+  } catch { return trips; }
+}
+
+/* ---------------- POST /api/flights/search ---------------- */
+// Two-phase: returns as soon as the first trips exist (first poll is
+// immediate — Wego usually has fares in <2s) with complete:false and a
+// searchId; the client then polls /search/status every pollAfterMs and
+// renders updates in place. Pass wait:true for the old block-until-
+// complete behaviour. Fresh cache (10 min) and stale-while-revalidate
+// entries return instantly with cached/stale flags.
+router.post('/search', async (req, res) => {
+  const body = req.body || {};
+  const q = parseSearchBody(body);
+  if (q.error) return res.status(400).json({ error: q.error });
+  const cacheKey = cacheKeyFor(q);
+  if (!body.refresh) {
+    const hit = cacheGet(cacheKey);
+    if (hit) return res.json({ ...hit.value, cached: true, stale: hit.stale });
+  }
 
   const started = Date.now();
+  const budget = body.wait ? SEARCH_BUDGET_MS : PARTIAL_BUDGET_MS;
   try {
     const newSearch = {
-      from,
-      to,
-      fromDate: departDate,
-      adultsCount: adults,
-      childrenCount: children,
-      infantsCount: infants,
-      cabinClass: cabin,
+      from: q.from, to: q.to, fromDate: q.departDate,
+      adultsCount: q.adults, childrenCount: q.children, infantsCount: q.infants,
+      cabinClass: q.cabin,
     };
-    if (returnDate) newSearch.toDate = returnDate;
-
+    if (q.returnDate) newSearch.toDate = q.returnDate;
     const created = await mcpCall('flights_search', {
-      currencyCode: CURRENCY,
-      siteCode: SITE,
-      locale: 'en',
-      newSearch,
+      currencyCode: CURRENCY, siteCode: SITE, locale: 'en', newSearch,
     });
     const searchId =
       created.structured?.search?.id ||
@@ -281,65 +371,43 @@ router.post('/search', async (req, res) => {
       created.text.match(/searchId["\s:]+([A-Za-z0-9_-]+)/)?.[1];
     if (!searchId) throw new Error('wego-no-search-id');
 
-    let latest = null;
-    let complete = false;
-    // Poll until Wego says complete or the budget runs out; whatever we
-    // have by then is returned with complete:false.
-    while (Date.now() - started < SEARCH_BUDGET_MS) {
+    // First poll immediately (no sleep): partial results render fast.
+    let { latest, complete, trips } = await pollSearch(searchId);
+    while (!complete && (body.wait || !trips.length) && Date.now() - started < budget) {
       await sleep(POLL_MS);
-      latest = await mcpCall('flights_search', {
-        searchId,
-        currencyCode: CURRENCY,
-        siteCode: SITE,
-        locale: 'en',
-        sorting: 'price_asc',
-        page: 1,
-        pageSize: 50,
-      });
-      complete =
-        latest.structured?.status === 'complete' ||
-        (latest.structured ? false : !/INCOMPLETE/i.test(latest.text));
-      if (complete) break;
-      if (Date.now() - started > SEARCH_BUDGET_MS - 6000) break;
+      ({ latest, complete, trips } = await pollSearch(searchId));
     }
-    if (!latest) throw new Error('wego-no-results');
+    if (complete && Date.now() - started < 30000) trips = await withFastest(searchId, trips);
 
-    let trips = (latest.structured?.trips || []).map(normalizeTrip).filter(Boolean);
-    if (!trips.length) trips = parseTripText(latest.text);
-
-    // One extra read sorted by duration so the "Fastest" tab is honest
-    // even when the cheapest 50 are all long layovers.
-    if (complete && Date.now() - started < 30000) {
-      try {
-        const fastest = await mcpCall('flights_search', {
-          searchId,
-          currencyCode: CURRENCY,
-          siteCode: SITE,
-          locale: 'en',
-          sorting: 'duration_asc',
-          page: 1,
-          pageSize: 20,
-        });
-        const extra = (fastest.structured?.trips || []).map(normalizeTrip).filter(Boolean);
-        trips = trips.concat(extra);
-      } catch { /* cheapest results still stand */ }
-    }
-
-    const results = dedupeAndSort(trips);
-    const payload = {
-      ok: true,
-      complete,
-      currency: CURRENCY,
-      totalCandidates: latest.structured?.metadata?.totalCandidates ?? results.length,
-      wegoUrl: safeBookUrl(latest.structured?.search?.resultUrl || ''),
-      search: { from, to, departDate, returnDate: returnDate || null, adults, children, infants, cabin: body.cabin || 'economy' },
-      results,
-      fetchedAt: new Date().toISOString(),
-    };
-    if (results.length) cacheSet(cacheKey, payload, complete ? 5 * 60 * 1000 : 60 * 1000);
+    const payload = buildPayload(q, searchId, latest, complete, trips, started);
+    if (complete && payload.results.length) cacheSet(cacheKey, payload);
     return res.json(payload);
   } catch (err) {
     console.error('[flights/search]', err?.message || err);
+    return res.status(502).json({ error: 'live-search-unavailable' });
+  }
+});
+
+/* ---------------- POST /api/flights/search/status ---------------- */
+// One immediate poll of an in-flight search. Body: { searchId, ...same
+// query fields as /search } so the completed payload can be cached.
+router.post('/search/status', async (req, res) => {
+  const body = req.body || {};
+  const searchId = String(body.searchId || '');
+  if (!/^[A-Za-z0-9_-]{6,80}$/.test(searchId)) {
+    return res.status(400).json({ error: 'invalid-search-id' });
+  }
+  const q = parseSearchBody(body);
+  if (q.error) return res.status(400).json({ error: q.error });
+  const started = Date.now();
+  try {
+    let { latest, complete, trips } = await pollSearch(searchId);
+    if (complete) trips = await withFastest(searchId, trips);
+    const payload = buildPayload(q, searchId, latest, complete, trips, started);
+    if (complete && payload.results.length) cacheSet(cacheKeyFor(q), payload);
+    return res.json(payload);
+  } catch (err) {
+    console.error('[flights/search/status]', err?.message || err);
     return res.status(502).json({ error: 'live-search-unavailable' });
   }
 });
@@ -362,8 +430,8 @@ router.post('/cheapest-dates', async (req, res) => {
   const endDate = addDays(startDate, 20);
 
   const cacheKey = `c:${from}-${to}-${startDate}-${endDate}`;
-  const cached = cacheGet(cacheKey);
-  if (cached) return res.json({ ...cached, cached: true });
+  const hit = cacheGet(cacheKey);
+  if (hit && !hit.stale) return res.json({ ...hit.value, cached: true });
 
   try {
     const { structured } = await mcpCall('flights_one_way_price', {

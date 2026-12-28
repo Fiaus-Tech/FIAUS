@@ -10,6 +10,7 @@ import {
   Check,
   Lock,
 } from 'lucide-react';
+import { Reveal } from './Brand';
 
 // The gallery modal only loads when a visitor opens it.
 const ProjectModal = lazy(() => import('../common/ProjectModal'));
@@ -218,9 +219,12 @@ export default function ProjectsShowcase() {
   return (
     <section
       id="selected-work"
-      className="section-y border-t border-slate-200 bg-paper dark:border-slate-800 dark:bg-navy-900"
+      className="section-y relative overflow-hidden border-t border-brand-900/10 bg-[linear-gradient(180deg,#f7f5ef_0%,#fdfcfa_45%,#eef2ff_100%)] dark:border-slate-800 dark:bg-navy-900 dark:bg-none"
     >
-      <div className="container-site">
+      <div aria-hidden="true" className="pointer-events-none absolute end-[-10rem] top-40 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.18),transparent_68%)] blur-2xl dark:bg-none" />
+      <div aria-hidden="true" className="pointer-events-none absolute start-[-10rem] bottom-40 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(79,70,229,0.2),transparent_68%)] blur-2xl dark:bg-none" />
+      <div className="container-site relative">
+       <Reveal>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="eyebrow">{ar ? 'أعمال مختارة' : 'Selected work'}</p>
@@ -236,6 +240,7 @@ export default function ProjectsShowcase() {
             <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
           </Link>
         </div>
+       </Reveal>
 
         <div className="mt-14 space-y-16 sm:space-y-20">
           {projects.map((project, index) => {
@@ -256,20 +261,20 @@ export default function ProjectsShowcase() {
                   : [];
 
             return (
+              <Reveal key={project._id || project.slug}>
               <article
-                key={project._id || project.slug}
-                className="grid grid-cols-1 items-center gap-8 border-t border-slate-200 pt-10 dark:border-slate-800 lg:grid-cols-12 lg:gap-12"
+                className="grid grid-cols-1 items-center gap-8 border-t border-brand-900/10 pt-10 dark:border-slate-800 lg:grid-cols-12 lg:gap-12"
               >
                 {/* Screenshot */}
                 <div className={`lg:col-span-7 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}>
-                  <div className="card overflow-hidden shadow-panel">
-                    <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-navy-900" aria-hidden="true">
+                  <div className="card overflow-hidden rounded-[24px] border-white/80 shadow-[0_40px_80px_-36px_rgba(30,27,75,0.65),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-slate-900/5 transition duration-500 ease-standard hover:-translate-y-1 hover:shadow-[0_52px_96px_-38px_rgba(30,27,75,0.7)] dark:rounded-2xl dark:border-slate-800 dark:shadow-panel dark:ring-0">
+                    <div className="flex items-center gap-3 border-b border-slate-200/80 bg-[linear-gradient(180deg,#ffffff,#eef2ff)] px-4 py-2.5 dark:border-slate-800 dark:bg-navy-900 dark:bg-none" aria-hidden="true">
                       <span className="flex gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-rose-400 shadow-inner dark:bg-slate-600" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-inner dark:bg-slate-600" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-inner dark:bg-slate-600" />
                       </span>
-                      <span className="truncate font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <span className="truncate rounded-full border border-slate-200/80 bg-white/80 px-3 py-1 font-mono text-[11px] font-medium text-slate-600 shadow-inner dark:border-0 dark:bg-transparent dark:px-0 dark:py-0 dark:text-slate-400 dark:shadow-none">
                         {project.liveUrl ? project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : title}
                       </span>
                       <span className="ms-auto hidden shrink-0 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700 dark:text-brand-300 sm:block">
@@ -289,7 +294,7 @@ export default function ProjectsShowcase() {
                         height="800"
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-cover object-top transition-transform duration-300 ease-standard group-hover:scale-[1.02]"
+                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-standard group-hover:scale-[1.035]"
                       />
                       <span className="absolute bottom-4 start-4 inline-flex items-center gap-1.5 rounded-md bg-slate-950/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                         <Images className="h-3.5 w-3.5" aria-hidden="true" />
@@ -339,8 +344,9 @@ export default function ProjectsShowcase() {
 
                 {/* Details */}
                 <div className={`lg:col-span-5 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
+                 <div className="rounded-[26px] border border-white/80 bg-white/70 p-6 shadow-[0_30px_60px_-34px_rgba(49,46,129,0.6),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-md dark:rounded-none dark:border-0 dark:bg-transparent dark:p-0 dark:shadow-none dark:backdrop-blur-none sm:p-8">
                   <div className="flex items-center gap-4">
-                    <span className="font-mono text-sm font-bold text-brand-700 dark:text-brand-300">
+                    <span className="bg-gradient-to-br from-brand-600 to-cyan-600 bg-clip-text font-mono text-xl font-extrabold text-transparent dark:bg-none dark:text-sm dark:font-bold dark:text-brand-300">
                       {projectNumber}
                     </span>
                     <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" aria-hidden="true" />
@@ -373,7 +379,7 @@ export default function ProjectsShowcase() {
                   {project.technologies?.length > 0 && (
                     <ul className="mt-6 flex flex-wrap gap-1.5" aria-label={ar ? 'التقنيات' : 'Technologies'}>
                       {project.technologies.map((tech) => (
-                        <li key={tech} className="chip">
+                        <li key={tech} className="chip border-brand-100 bg-brand-50/80 font-bold text-brand-800 dark:border-slate-800 dark:bg-navy-900 dark:font-semibold dark:text-slate-300">
                           {tech}
                         </li>
                       ))}
@@ -413,8 +419,10 @@ export default function ProjectsShowcase() {
                       <ArrowUpRight className={`h-4 w-4 ${isRTL ? '-scale-x-100' : ''}`} aria-hidden="true" />
                     </Link>
                   </div>
+                 </div>
                 </div>
               </article>
+              </Reveal>
             );
           })}
         </div>

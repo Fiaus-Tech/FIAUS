@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
+import { LogoCoin, Reveal } from './Brand';
 
 // Flat ink panel — one clear ask, two ways to reach a human.
 export default function CTASection({ onOpenStartProject }) {
@@ -8,13 +9,18 @@ export default function CTASection({ onOpenStartProject }) {
   const ar = language === 'ar';
 
   return (
-    <section className="border-t border-slate-200 bg-white py-16 dark:border-slate-800 dark:bg-navy-950 sm:py-20">
-      <div className="container-site">
-        <div className="rounded-xl bg-ink-950 px-6 py-12 text-white dark:border dark:border-slate-800 sm:px-12 sm:py-16">
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
+    <section className="relative overflow-hidden border-t border-brand-900/10 bg-[linear-gradient(180deg,#fbfaf7,#e6ecff)] py-16 dark:border-slate-800 dark:bg-navy-950 dark:bg-none sm:py-20">
+      <div className="container-site relative">
+       <Reveal>
+        <div className="relative overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,#0a0f2e_0%,#1e1b4b_46%,#1d4ed8_135%)] px-6 py-12 text-white shadow-[0_52px_100px_-42px_rgba(30,27,75,0.9)] ring-1 ring-brand-400/30 dark:rounded-xl dark:border dark:border-slate-800 dark:bg-ink-950 dark:bg-none dark:shadow-none dark:ring-0 sm:px-12 sm:py-16">
+          {/* Aurora + the medallion as a watermark seal */}
+          <div aria-hidden="true" className="pointer-events-none absolute -top-28 start-1/4 h-72 w-72 rounded-full bg-brand-500/35 blur-3xl dark:bg-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 end-10 h-72 w-72 rounded-full bg-cyan-400/25 blur-3xl dark:bg-transparent" />
+          <img src="/assets/logo.jpeg" alt="" aria-hidden="true" width="512" height="512" loading="lazy" className="pointer-events-none absolute -end-14 -top-14 h-64 w-64 rounded-full object-cover opacity-[0.16] ring-1 ring-white/30 dark:opacity-[0.1] sm:h-80 sm:w-80" />
+          <div className="relative flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <p className="flex items-center gap-3 text-eyebrow uppercase text-brand-300">
-                <span className="h-px w-8 bg-brand-400" aria-hidden="true" />
+                <LogoCoin className="h-9 w-9 shadow-lg ring-2 ring-white/70" />
                 {ar ? 'ابدأ مع فياوس تك' : 'Start with FIAUS Tech'}
               </p>
               <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-h2">
@@ -51,6 +57,7 @@ export default function CTASection({ onOpenStartProject }) {
             </div>
           </div>
         </div>
+       </Reveal>
       </div>
     </section>
   );
