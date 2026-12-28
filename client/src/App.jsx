@@ -21,6 +21,7 @@ import ProcessPage from './pages/ProcessPage';
 import FAQPage from './pages/FAQPage';
 import StartProjectPage from './pages/StartProjectPage';
 import ContactPage from './pages/ContactPage';
+import PublicationsPage from './pages/PublicationsPage';
 import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
@@ -115,6 +116,7 @@ export default function App() {
             path="/faq"
             element={<FAQPage onOpenStartProject={() => setStartProjectOpen(true)} />}
           />
+          <Route path="/publications" element={<PublicationsPage />} />
           <Route path="/start-a-project" element={<StartProjectPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route
