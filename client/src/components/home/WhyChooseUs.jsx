@@ -52,7 +52,7 @@ export default function WhyChooseUs() {
                 <span className="icon-tile">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className="font-mono text-sm font-bold text-slate-300 dark:text-slate-600">
+                <span className="font-mono text-sm font-bold text-slate-300 dark:text-slate-600" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
               </div>

@@ -109,22 +109,20 @@ export default function AISolutionsPage({ onOpenStartProject }) {
   ];
 
   return (
-    <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-28 pb-24 sm:pt-32 bg-white dark:bg-navy-900 transition-colors">
+      <div className="container-site">
         {/* Dedicated Hero Section */}
-        <div className="max-w-4xl mb-14 space-y-6 text-start">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
-            <Cpu className="w-3.5 h-3.5" />
-            <span>{language === 'ar' ? 'حلول الذكاء الاصطناعي والأتمتة' : 'AI & AUTOMATION'}</span>
-          </div>
+        <div className="max-w-3xl mb-14 text-start">
+          <p className="eyebrow">
+            <span>{language === 'ar' ? 'حلول الذكاء الاصطناعي والأتمتة' : 'AI & AUTOMATION'}</span></p>
 
-          <h1 className="text-4xl sm:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
+          <h1 className="mt-4 text-display-sm sm:text-display text-slate-950 dark:text-white">
             {language === 'ar'
               ? 'تحويل العمليات اليدوية إلى منظومات ذاتية التشغيل والنمو'
               : 'AI agents and workflow automation, built around your systems'}
           </h1>
 
-          <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+          <p className="section-lead">
             {language === 'ar'
               ? 'نساعد الشركات الرائدة في المملكة العربية السعودية ودولياً على خفض التكاليف التشغيلية ومضاعفة الإنتاجية عبر وكلاء ذكاء اصطناعي مخصصين، أتمتة مسارات العمل، والتكامل السحابي الشامل.'
               : 'We build AI assistants, document search (RAG), and automation pipelines that connect to the tools your team already uses — so routine work takes less time and fewer manual steps.'}
@@ -155,10 +153,10 @@ export default function AISolutionsPage({ onOpenStartProject }) {
         {/* Section 1: Core AI & Automation Solutions */}
         <div className="mb-20">
           <div className="max-w-3xl mb-12 space-y-3">
-            <span className="text-xs uppercase tracking-wider font-bold text-brand-600 dark:text-brand-400">
+            <span className="text-[11px] uppercase tracking-[0.18em] font-bold text-brand-700 dark:text-brand-300">
               {language === 'ar' ? 'قدراتنا في الذكاء الاصطناعي' : 'What we build'}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white tracking-tight">
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-h2">
               {language === 'ar' ? 'حلول مصممة خصيصاً لاحتياجات أعمالك' : 'Built to fit your existing systems'}
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
@@ -168,19 +166,19 @@ export default function AISolutionsPage({ onOpenStartProject }) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {offerings.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <div
                   key={idx}
-                  className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 shadow-sm hover:shadow-md dark:hover:shadow-md hover:border-brand-300 dark:hover:border-brand-700 transition duration-200 flex flex-col justify-between"
+                  className="card p-7 sm:p-8 hover:shadow-md dark:hover:shadow-md hover:border-brand-300 dark:hover:border-brand-700 transition duration-200 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="w-11 h-11 rounded-lg bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-6">
+                    <div className="icon-tile mb-6">
                       <Icon className="w-6 h-6" />
                     </div>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+                    <h3 className="text-h3 text-slate-950 dark:text-white mb-2.5">
                       {item.title}
                     </h3>
                     <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
@@ -194,12 +192,12 @@ export default function AISolutionsPage({ onOpenStartProject }) {
         </div>
 
         {/* Section 2: Real Automation Use Cases */}
-        <div className="mb-20 rounded-2xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 sm:p-14">
+        <div className="mb-20 rounded-xl bg-paper dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-7 sm:p-12">
           <div className="max-w-3xl mb-12 space-y-3">
-            <span className="text-xs uppercase tracking-wider font-bold text-brand-600 dark:text-brand-400">
+            <span className="text-[11px] uppercase tracking-[0.18em] font-bold text-brand-700 dark:text-brand-300">
               {language === 'ar' ? 'حالات الاستخدام الواقعية' : 'Practical Automation Use Cases'}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white tracking-tight">
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-h2">
               {language === 'ar' ? 'كيف ترفع الأتمتة كفاءة قطاعات الأعمال؟' : 'Where automation pays off first'}
             </h2>
           </div>
@@ -208,13 +206,13 @@ export default function AISolutionsPage({ onOpenStartProject }) {
             {useCases.map((uc, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-3 shadow-sm"
+                className="card p-6 sm:p-7 space-y-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 flex items-center justify-center font-bold text-xs">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 font-mono text-xs font-bold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
                     0{idx + 1}
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-[17px] font-bold text-slate-950 dark:text-white">
                     {uc.sector}
                   </h3>
                 </div>
@@ -229,10 +227,10 @@ export default function AISolutionsPage({ onOpenStartProject }) {
         {/* Section 3: Engineering Approach / Framework */}
         <div className="mb-20">
           <div className="max-w-3xl mb-12 space-y-3">
-            <span className="text-xs uppercase tracking-wider font-bold text-brand-600 dark:text-brand-400">
+            <span className="text-[11px] uppercase tracking-[0.18em] font-bold text-brand-700 dark:text-brand-300">
               {language === 'ar' ? 'منهجية تنفيذ مشاريع الذكاء الاصطناعي' : 'How we deliver'}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white tracking-tight">
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-h2">
               {language === 'ar' ? 'من التحليل وحتى الإطلاق والمراقبة المستمرة' : 'From audit to launch'}
             </h2>
           </div>
@@ -241,12 +239,12 @@ export default function AISolutionsPage({ onOpenStartProject }) {
             {frameworkSteps.map((fs, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm"
+                className="border-t-2 border-slate-950 pt-6 space-y-3 dark:border-white"
               >
-                <span className="text-3xl font-bold font-mono text-brand-600 dark:text-brand-400">
+                <span className="font-mono text-sm font-bold text-brand-700 dark:text-brand-300">
                   {fs.step}
                 </span>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h3 className="text-[17px] font-bold text-slate-950 dark:text-white">
                   {fs.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
@@ -258,7 +256,7 @@ export default function AISolutionsPage({ onOpenStartProject }) {
         </div>
 
         {/* Section 4: High-Contrast CTA */}
-        <div className="relative rounded-2xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-14 text-white border border-brand-800/60 shadow-sm overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="relative rounded-xl bg-ink-950 dark:bg-navy-950 p-8 sm:p-14 text-white border border-slate-800 shadow-sm overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-4 max-w-2xl text-start z-10">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-300">
               <span>{language === 'ar' ? 'ابدأ التحول الذكي' : 'Next step'}</span>

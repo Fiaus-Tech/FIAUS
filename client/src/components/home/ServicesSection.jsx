@@ -205,7 +205,7 @@ export default function ServicesSection({ onOpenStartProject }) {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredServices.map((service) => {
+          {filteredServices.map((service, serviceIndex) => {
             const IconComponent = iconMap[service.icon] || Code;
             const title = ar && service.titleAr ? service.titleAr : service.title;
             const desc = ar && service.shortDescriptionAr ? service.shortDescriptionAr : service.shortDescription;
@@ -215,10 +215,15 @@ export default function ServicesSection({ onOpenStartProject }) {
 
             return (
               <article key={service._id || service.slug} className="card card-hover flex flex-col p-7">
-                <span className="icon-tile">
-                  <IconComponent className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+                <div className="flex items-start justify-between gap-4">
+                  <span className="icon-tile">
+                    <IconComponent className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-sm font-bold text-slate-300 dark:text-slate-600" aria-hidden="true">
+                    {String(serviceIndex + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                   {ar && service.categoryAr ? service.categoryAr : service.category}
                 </p>
                 <h3 className="mt-1.5 text-h3 text-slate-950 dark:text-white">{title}</h3>

@@ -22,10 +22,15 @@ export default function CTASection({ onOpenStartProject }) {
                   ? 'عندك مشروع موقع أو تطبيق في بالك؟'
                   : 'Have a website or app project in mind?'}
               </h2>
-              <p className="mt-4 leading-relaxed text-slate-300">
+              <p className="mt-4 max-w-xl leading-relaxed text-slate-300">
                 {ar
                   ? 'أخبرنا بما تحتاجه، وسنرد عليك بخطة واضحة وعرض سعر — قبل أي التزام منك.'
                   : 'Tell us what you need, and we will reply with a clear plan and a quote — before any commitment from you.'}
+              </p>
+              <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                <span>{ar ? 'عربي / إنجليزي — RTL' : 'EN / AR — full RTL'}</span>
+                <span>{ar ? 'السعودية وعن بُعد' : 'Saudi Arabia & remote'}</span>
+                <span>{ar ? 'عرض سعر قبل الالتزام' : 'Quote before commitment'}</span>
               </p>
             </div>
 

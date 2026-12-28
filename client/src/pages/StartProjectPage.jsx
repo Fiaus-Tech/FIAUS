@@ -42,23 +42,60 @@ export default function StartProjectPage() {
   };
 
   return (
-    <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-28 pb-24 sm:pt-32 bg-white dark:bg-navy-900 transition-colors">
+      <div className="container-site">
         {/* Header */}
-        <div className="max-w-2xl mb-12 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
-            <span>{t('leadForm.badge')}</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
+        <div className="max-w-3xl mb-12">
+          <p className="eyebrow">
+            <span>{t('leadForm.badge')}</span></p>
+          <h1 className="mt-4 text-display-sm sm:text-display text-slate-950 dark:text-white">
             {t('leadForm.title')}
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+          <p className="section-lead">
             {t('leadForm.subtitle')}
           </p>
         </div>
 
-        {/* Card Form */}
-        <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 sm:p-12 shadow-sm dark:shadow-sm">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* What happens next — set expectations before the form */}
+          <aside className="lg:col-span-4">
+            <div className="lg:sticky lg:top-28">
+              <p className="eyebrow">{language === 'ar' ? 'ماذا بعد الإرسال؟' : 'What happens next'}</p>
+              <ol className="mt-8 space-y-0 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                {(language === 'ar'
+                  ? [
+                      ['نرد عليك', 'نراجع طلبك ونرد خلال يوم عمل واحد عادةً.'],
+                      ['مكالمة قصيرة', 'نتحدث عن الهدف والنطاق والجدول الزمني.'],
+                      ['عرض سعر واضح', 'خطة وعرض مفصّل قبل أي التزام منك.'],
+                    ]
+                  : [
+                      ['We reply', 'We review your brief and usually respond within one working day.'],
+                      ['A short call', 'We talk through the goal, scope and timeline together.'],
+                      ['A clear quote', 'An itemised plan and price — before any commitment.'],
+                    ]
+                ).map(([title, body], i) => (
+                  <li key={title} className="flex gap-5 py-5">
+                    <span className="font-mono text-sm font-bold text-brand-700 dark:text-brand-300">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span>
+                      <span className="block font-bold text-slate-950 dark:text-white">{title}</span>
+                      <span className="mt-1 block text-sm leading-relaxed text-slate-600 dark:text-slate-300">{body}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {language === 'ar' ? 'تفضّل الحديث مباشرة؟ ' : 'Prefer to talk first? '}
+                <a href="https://wa.me/966511269264" target="_blank" rel="noopener noreferrer" className="link-arrow">
+                  {language === 'ar' ? 'محادثة واتساب' : 'Chat on WhatsApp'}
+                </a>
+              </p>
+            </div>
+          </aside>
+
+          {/* Card Form */}
+          <div className="card p-7 shadow-panel sm:p-10 lg:col-span-8">
           {success ? (
             <div className="text-center py-12 space-y-4">
               <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
@@ -83,7 +120,7 @@ export default function StartProjectPage() {
               {/* Row 1 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="start-project-name" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                  <label htmlFor="start-project-name" className="field-label">
                     {t('leadForm.fullName')} *
                   </label>
                   <input
@@ -93,12 +130,12 @@ export default function StartProjectPage() {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder={t('leadForm.fullNamePlaceholder')}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                    className="field-input px-4 py-3 text-base sm:text-sm"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="start-project-email" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                  <label htmlFor="start-project-email" className="field-label">
                     {t('leadForm.email')} *
                   </label>
                   <input
@@ -108,7 +145,7 @@ export default function StartProjectPage() {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder={t('leadForm.emailPlaceholder')}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                    className="field-input px-4 py-3 text-base sm:text-sm"
                   />
                 </div>
               </div>
@@ -116,7 +153,7 @@ export default function StartProjectPage() {
               {/* Row 2 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="start-project-whatsapp" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                  <label htmlFor="start-project-whatsapp" className="field-label">
                     {t('leadForm.whatsapp')}
                   </label>
                   <input
@@ -125,19 +162,19 @@ export default function StartProjectPage() {
                     value={formData.whatsapp}
                     onChange={handleChange}
                     placeholder={t('leadForm.whatsappPlaceholder')}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                    className="field-input px-4 py-3 text-base sm:text-sm"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="start-project-country" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                  <label htmlFor="start-project-country" className="field-label">
                     {t('leadForm.country')}
                   </label>
                   <select
                     name="country" id="start-project-country"
                     value={formData.country}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                    className="field-input px-4 py-3 text-base sm:text-sm"
                   >
                     <option value="Saudi Arabia">Saudi Arabia (المملكة العربية السعودية)</option>
                     <option value="United Arab Emirates">United Arab Emirates (الإمارات)</option>
@@ -155,14 +192,14 @@ export default function StartProjectPage() {
               {/* Row 3 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="start-project-serviceNeeded" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                  <label htmlFor="start-project-serviceNeeded" className="field-label">
                     {t('leadForm.service')}
                   </label>
                   <select
                     name="serviceNeeded" id="start-project-serviceNeeded"
                     value={formData.serviceNeeded}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                    className="field-input px-4 py-3 text-base sm:text-sm"
                   >
                     <option value="Web Development">Website development</option>
                     <option value="Full-Stack Development">Full-stack platform</option>
@@ -176,14 +213,14 @@ export default function StartProjectPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="start-project-budget" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                  <label htmlFor="start-project-budget" className="field-label">
                     {t('leadForm.budget')}
                   </label>
                   <select
                     name="budget" id="start-project-budget"
                     value={formData.budget}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                    className="field-input px-4 py-3 text-base sm:text-sm"
                   >
                     <option value="$1,500 - $3,000">$1,500 - $3,000 (MVP)</option>
                     <option value="$3,000 - $5,000">$3,000 - $5,000 (Standard project)</option>
@@ -196,7 +233,7 @@ export default function StartProjectPage() {
 
               {/* Project Details */}
               <div>
-                <label htmlFor="start-project-projectDetails" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                <label htmlFor="start-project-projectDetails" className="field-label">
                   {t('leadForm.details')} *
                 </label>
                 <textarea
@@ -206,13 +243,13 @@ export default function StartProjectPage() {
                   value={formData.projectDetails}
                   onChange={handleChange}
                   placeholder={t('leadForm.detailsPlaceholder')}
-                  className="w-full px-4 py-3.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 resize-none"
+                  className="field-input px-4 py-3 text-base sm:text-sm resize-none"
                 />
               </div>
 
               {/* Preferred Contact Method */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                <label className="field-label">
                   {t('leadForm.preferredContact')}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -246,6 +283,7 @@ export default function StartProjectPage() {
               </div>
             </form>
           )}
+          </div>
         </div>
       </div>
     </div>

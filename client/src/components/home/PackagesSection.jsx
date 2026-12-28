@@ -51,13 +51,13 @@ export default function PackagesSection({ onOpenStartProject }) {
             : 'Final pricing depends on the size of the project — tell us what you need and we reply with a clear quote before any commitment.'}
         </p>
 
-        <div className="mt-12 grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+        <div className="mt-14 grid grid-cols-1 items-stretch gap-6 md:grid-cols-3 lg:mt-16">
           {packages.map(({ icon: Icon, name, who, items, time, featured }) => (
             <article
               key={name}
               className={
                 featured
-                  ? 'relative flex flex-col rounded-xl border border-ink-950 bg-ink-950 p-7 text-white shadow-panel dark:border-slate-700'
+                  ? 'relative flex flex-col rounded-xl border border-ink-950 bg-ink-950 p-7 text-white shadow-panel dark:border-slate-600 lg:-my-3 lg:py-10'
                   : 'card flex flex-col p-7'
               }
             >

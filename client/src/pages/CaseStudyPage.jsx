@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchProjectBySlug } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import ProjectModal from '../components/common/ProjectModal';
+import { fallbackProjects, localAsset } from '../components/home/ProjectsShowcase';
 import { ArrowLeft, ArrowRight, ExternalLink, Github, CheckCircle2, Lock, Images } from 'lucide-react';
 
 export default function CaseStudyPage({ onOpenStartProject }) {
@@ -20,9 +21,13 @@ export default function CaseStudyPage({ onOpenStartProject }) {
         const res = await fetchProjectBySlug(slug);
         if (res.success && res.data) {
           setProject(res.data);
+        } else {
+          // Same real projects the showcase links from — a case study
+          // must never dead-end just because the API is unreachable.
+          setProject(fallbackProjects.find((pr) => pr.slug === slug) || null);
         }
       } catch (err) {
-        console.error('Case study fetch error', err);
+        setProject(fallbackProjects.find((pr) => pr.slug === slug) || null);
       } finally {
         setLoading(false);
       }
@@ -90,8 +95,8 @@ export default function CaseStudyPage({ onOpenStartProject }) {
   };
 
   return (
-    <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-28 pb-24 sm:pt-32 bg-white dark:bg-navy-900 transition-colors">
+      <div className="container-site">
         {/* Back navigation */}
         <div className="mb-8">
           <Link
@@ -121,11 +126,11 @@ export default function CaseStudyPage({ onOpenStartProject }) {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
+          <h1 className="text-display-sm sm:text-display text-slate-950 dark:text-white">
             {localizedTitle}
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+          <p className="text-lead text-slate-600 dark:text-slate-300">
             {localizedFullDesc}
           </p>
         </div>
@@ -171,15 +176,15 @@ export default function CaseStudyPage({ onOpenStartProject }) {
         </div>
 
         {/* Featured Cover Showcase */}
-        <div className="my-12 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="my-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-navy-950 shadow-panel border border-slate-200 dark:border-slate-800 shadow-sm">
           <button
             type="button"
             onClick={() => openGallery(0)}
             aria-label={language === 'ar' ? 'استعراض المعرض' : 'View gallery'}
-            className="block w-full cursor-pointer relative aspect-[16/9] overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-inset"
+            className="block w-full cursor-pointer relative aspect-[16/10] overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-inset"
           >
             <img
-              src={project.coverImage}
+              src={localAsset(project.coverImage)}
               alt={localizedTitle}
               className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-500"
               decoding="async"
@@ -199,7 +204,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
           {/* Left Column: Challenge & Solution */}
           <div className="lg:col-span-8 space-y-8">
             {localizedChallenge && (
-              <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
+              <div className="card p-7 sm:p-8">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
                   {language === 'ar' ? 'التحدي الهندسي ومتطلبات المشروع' : 'The challenge'}
                 </h3>
@@ -210,7 +215,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
             )}
 
             {localizedSolution && (
-              <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
+              <div className="card p-7 sm:p-8">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
                   {language === 'ar' ? 'الحل البرمجي والتنفيذ' : 'What we built'}
                 </h3>
@@ -234,18 +239,18 @@ export default function CaseStudyPage({ onOpenStartProject }) {
                         type="button"
                         key={idx}
                         onClick={() => openGallery(idx)}
-                        className="cursor-pointer group rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm hover:shadow-md transition text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900"
+                        className="cursor-pointer group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm hover:shadow-md transition text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900"
                       >
                         <span className="block aspect-[16/10] overflow-hidden">
                           <img
-                            src={shot.url}
+                            src={localAsset(shot.url)}
                             alt={shotTitle}
                             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                             loading="lazy"
                             decoding="async"
                           />
                         </span>
-                        <span className="block p-3 bg-white dark:bg-navy-850 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
+                        <span className="block p-3 bg-white dark:bg-navy-850 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold leading-snug text-slate-700 dark:text-slate-300">
                           {shotTitle}
                         </span>
                       </button>
@@ -257,9 +262,9 @@ export default function CaseStudyPage({ onOpenStartProject }) {
           </div>
 
           {/* Right Column: Stack & Features Sidebar */}
-          <div className="lg:col-span-4 space-y-6">
+          <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-28 lg:self-start">
             {/* Tech Stack */}
-            <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <div className="card p-6">
               <h4 className="text-sm uppercase tracking-wider font-bold text-slate-900 dark:text-white mb-4">
                 {t('projects.techStack')}
               </h4>
@@ -277,7 +282,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
 
             {/* Core Features */}
             {localizedFeatures.length > 0 && (
-              <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+              <div className="card p-6">
                 <h4 className="text-sm uppercase tracking-wider font-bold text-slate-900 dark:text-white mb-4">
                   {t('projects.keyFeatures')}
                 </h4>
@@ -293,7 +298,7 @@ export default function CaseStudyPage({ onOpenStartProject }) {
             )}
 
             {/* CTA Box */}
-            <div className="rounded-2xl bg-slate-900 dark:bg-navy-950 border border-slate-800 p-6 text-white shadow-sm space-y-4">
+            <div className="rounded-xl bg-ink-950 dark:bg-navy-950 border border-slate-800 p-6 text-white shadow-sm space-y-4">
               <h4 className="text-lg font-bold">
                 {language === 'ar' ? 'هل تريد بناء منصة مماثلة؟' : 'Planning something similar?'}
               </h4>

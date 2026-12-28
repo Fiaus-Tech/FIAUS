@@ -50,17 +50,16 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-28 pb-24 sm:pt-32 bg-white dark:bg-navy-900 transition-colors">
+      <div className="container-site">
         {/* Header */}
-        <div className="max-w-3xl mb-12 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
-            <span>{t('contact.badge')}</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
+        <div className="max-w-3xl mb-12">
+          <p className="eyebrow">
+            <span>{t('contact.badge')}</span></p>
+          <h1 className="mt-4 text-display-sm sm:text-display text-slate-950 dark:text-white">
             {t('contact.title')}
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+          <p className="section-lead">
             {t('contact.subtitle')}
           </p>
         </div>
@@ -69,13 +68,13 @@ export default function ContactPage() {
           {/* Left Column: Direct Info Cards & Socials */}
           <div className="lg:col-span-5 space-y-6">
             {/* WhatsApp Direct Chat Card */}
-            <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-6 sm:p-8 space-y-4">
+            <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 p-6 sm:p-8 space-y-4">
               <div className="w-11 h-11 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-sm">
                 <MessageCircle className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                 {t('contact.chatWhatsApp')}
-              </h3>
+              </h2>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {language === 'ar'
                   ? 'تواصل مباشرة مع فريق فياوس تك عبر الواتساب للرد السريع على استفساراتك.'
@@ -93,11 +92,11 @@ export default function ContactPage() {
             </div>
 
             {/* Email Card */}
-            <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-3">
-              <div className="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+            <div className="card p-6 sm:p-8 space-y-3">
+              <div className="icon-tile">
                 <Mail className="w-5 h-5" />
               </div>
-              <h4 className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+              <h4 className="text-[11px] uppercase tracking-[0.16em] font-bold text-slate-500 dark:text-slate-400">
                 {t('contact.emailLabel')}
               </h4>
               <a
@@ -109,11 +108,11 @@ export default function ContactPage() {
             </div>
 
             {/* Regional Hubs */}
-            <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-3">
-              <div className="w-10 h-10 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+            <div className="card p-6 sm:p-8 space-y-3">
+              <div className="icon-tile">
                 <Globe className="w-5 h-5" />
               </div>
-              <h4 className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+              <h4 className="text-[11px] uppercase tracking-[0.16em] font-bold text-slate-500 dark:text-slate-400">
                 {t('contact.regionsLabel')}
               </h4>
               <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -122,7 +121,7 @@ export default function ContactPage() {
             </div>
 
             {/* Social Grid */}
-            <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-4">
+            <div className="card p-6 sm:p-8 space-y-4">
               <h4 className="text-xs uppercase tracking-wider font-bold text-slate-900 dark:text-white">
                 {t('contact.socialTitle')}
               </h4>
@@ -144,10 +143,10 @@ export default function ContactPage() {
 
           {/* Right Column: Direct Message Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 sm:p-12 shadow-sm dark:shadow-sm">
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">
+            <div className="card p-7 sm:p-10 shadow-panel">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white mb-6">
                 {t('contact.sendMessage')}
-              </h3>
+              </h2>
 
               {success ? (
                 <div className="text-center py-10 space-y-4">
@@ -174,7 +173,7 @@ export default function ContactPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="contact-name" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                      <label htmlFor="contact-name" className="field-label">
                         {t('contact.formName')} *
                       </label>
                       <input
@@ -183,12 +182,12 @@ export default function ContactPage() {
                         required
                         value={formData.name}
                         onChange={handleChange}
-                        className="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                        className="field-input px-4 py-3 text-base sm:text-sm"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="contact-email" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                      <label htmlFor="contact-email" className="field-label">
                         {t('contact.formEmail')} *
                       </label>
                       <input
@@ -197,13 +196,13 @@ export default function ContactPage() {
                         required
                         value={formData.email}
                         onChange={handleChange}
-                        className="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                        className="field-input px-4 py-3 text-base sm:text-sm"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="contact-subject" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                    <label htmlFor="contact-subject" className="field-label">
                       {t('contact.formSubject')}
                     </label>
                     <input
@@ -211,12 +210,12 @@ export default function ContactPage() {
                       name="subject" id="contact-subject"
                       value={formData.subject}
                       onChange={handleChange}
-                      className="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                      className="field-input px-4 py-3 text-base sm:text-sm"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="contact-message" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                    <label htmlFor="contact-message" className="field-label">
                       {t('contact.formMessage')} *
                     </label>
                     <textarea
@@ -225,7 +224,7 @@ export default function ContactPage() {
                       rows={5}
                       value={formData.message}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 resize-none"
+                      className="field-input px-4 py-3 text-base sm:text-sm resize-none"
                     />
                   </div>
 

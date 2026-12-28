@@ -105,6 +105,7 @@ export default function AiAssistant() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [messages, setMessages] = useState(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]');
@@ -141,13 +142,18 @@ export default function AiAssistant() {
     setMessages(history);
     setInput('');
     setTyping(true);
+    setSlow(false);
+    const slowTimer = setTimeout(() => setSlow(true), 8000);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 65000);
     try {
       const res = await fetch('/api/ai-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           page: location.pathname,
-          messages: history.slice(-12).map((m) => ({ role: m.from === 'user' ? 'user' : 'model', text: m.text })),
+          messages: history.slice(-8).map((m) => ({ role: m.from === 'user' ? 'user' : 'model', text: m.text })),
         }),
       });
       const data = await res.json().catch(() => null);
@@ -160,7 +166,10 @@ export default function AiAssistant() {
       // No AI key yet, or AI unreachable: built-in knowledge answers instead.
       setMessages((m) => [...m, { from: 'bot', ...answerFor(value, ar) }]);
     } finally {
+      clearTimeout(slowTimer);
+      clearTimeout(timeout);
       setTyping(false);
+      setSlow(false);
     }
   };
 
@@ -234,10 +243,17 @@ export default function AiAssistant() {
 
           {typing && (
             <div className="flex justify-start bg-slate-50 px-4 pb-3 dark:bg-navy-900" aria-live="polite">
-              <div className="flex items-center gap-1.5 rounded-xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-navy-800">
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:0ms]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:150ms]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:300ms]" />
+              <div className="flex items-center gap-2.5 rounded-xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-navy-800">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:0ms]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:150ms]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:300ms]" />
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {slow
+                    ? (ar ? 'ما زلت أفكر… لحظات' : 'Still thinking… one moment')
+                    : (ar ? 'يكتب…' : 'Typing…')}
+                </span>
               </div>
             </div>
           )}

@@ -39,6 +39,7 @@ export default function Navbar({ onOpenStartProject }) {
 
   // Development first; the specialist sectors follow, then company links.
   const navLinks = [
+    { name: ar ? 'الرئيسية' : 'Home', path: '/' },
     { name: ar ? 'التطوير' : 'Development', path: '/services' },
     { name: ar ? 'نظام POS' : 'POS', path: '/pos', dot: 'bg-sector-pos' },
     { name: ar ? 'السفر' : 'Travel', path: '/travel', dot: 'bg-sector-travel' },
@@ -80,7 +81,7 @@ export default function Navbar({ onOpenStartProject }) {
               <span className="text-[17px] font-extrabold tracking-tight text-slate-950 dark:text-white">
                 FIAUS TECH
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400 min-[420px]:block">
                 {ar ? 'تطوير المواقع والتطبيقات' : 'Website & App Development'}
               </span>
             </span>
@@ -124,7 +125,7 @@ export default function Navbar({ onOpenStartProject }) {
               aria-label={ar ? 'Switch to English' : 'التبديل إلى العربية'}
             >
               <Globe className="h-4 w-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
-              <span>{ar ? 'EN' : 'العربية'}</span>
+              <span className="hidden min-[420px]:inline">{ar ? 'EN' : 'العربية'}</span>
             </button>
             <button
               type="button"

@@ -136,21 +136,20 @@ export default function ProcessPage({ onOpenStartProject }) {
   ];
 
   return (
-    <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-28 pb-24 sm:pt-32 bg-white dark:bg-navy-900 transition-colors">
+      <div className="container-site">
         {/* Header */}
-        <div className="max-w-4xl mb-14 space-y-6 text-start">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
-            <span>{language === 'ar' ? 'منهجية العمل والشفافية' : 'HOW WE WORK'}</span>
-          </div>
+        <div className="max-w-3xl mb-14 text-start">
+          <p className="eyebrow">
+            <span>{language === 'ar' ? 'منهجية العمل والشفافية' : 'HOW WE WORK'}</span></p>
 
-          <h1 className="text-4xl sm:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
+          <h1 className="mt-4 text-display-sm sm:text-display text-slate-950 dark:text-white">
             {language === 'ar'
               ? 'إطار هندسي من 9 مراحل يضمن الدقة والشفافية'
               : 'Nine phases, from first call to ongoing support'}
           </h1>
 
-          <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+          <p className="section-lead">
             {language === 'ar'
               ? 'منهجية واضحة وموثقة تبدأ من دراسة الفكرة وحتى الإطلاق والنمو المستمر، مع تسليم مبني على مراحل واضحة وتواصل مباشر أسبوعياً.'
               : 'A clear, milestone-based process with weekly updates, so you always know what is done, what is next, and what it costs.'}
@@ -158,33 +157,33 @@ export default function ProcessPage({ onOpenStartProject }) {
         </div>
 
         {/* 9 Process Steps Detailed Timeline */}
-        <div className="space-y-10 mb-20">
+        <ol className="mb-20 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
           {fullProcess.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
+              <li
                 key={idx}
-                className="relative rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 p-8 sm:p-10 shadow-sm hover:shadow-md dark:hover:shadow-md hover:border-brand-300 dark:hover:border-brand-700 transition duration-200"
+                className="relative py-10 sm:py-12"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                   {/* Left Column: Number & Title */}
                   <div className="lg:col-span-5 space-y-4">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-3xl font-bold text-brand-600 dark:text-brand-400">
+                      <span className="font-mono text-sm font-bold text-brand-700 dark:text-brand-300">
                         {item.step}
                       </span>
-                      <div className="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                      <div className="icon-tile">
                         <Icon className="w-5 h-5" />
                       </div>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-200/70 dark:bg-navy-800 text-slate-700 dark:text-slate-300">
+                      <span className="chip gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
                         <span>{item.duration}</span>
                       </span>
                     </div>
 
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-                      {item.title}
-                    </h3>
+                    <h2 className="text-2xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+                      {item.title.replace(/^\d+\.\s*/, '')}
+                    </h2>
 
                     <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                       {item.desc}
@@ -192,8 +191,8 @@ export default function ProcessPage({ onOpenStartProject }) {
                   </div>
 
                   {/* Right Column: Key Deliverables */}
-                  <div className="lg:col-span-7 bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-3">
-                    <span className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 block mb-2">
+                  <div className="lg:col-span-7 card bg-slate-50 dark:bg-navy-850 p-6 sm:p-7 space-y-3">
+                    <span className="text-[11px] uppercase tracking-[0.16em] font-bold text-slate-500 dark:text-slate-400 block mb-3">
                       {language === 'ar' ? 'مخرجات هذه المرحلة:' : 'You receive:'}
                     </span>
                     <ul className="space-y-2.5">
@@ -206,13 +205,13 @@ export default function ProcessPage({ onOpenStartProject }) {
                     </ul>
                   </div>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
         {/* High-Contrast CTA Section */}
-        <div className="relative rounded-2xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-14 text-white border border-brand-800/60 shadow-sm overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="relative rounded-xl bg-ink-950 dark:bg-navy-950 p-8 sm:p-14 text-white border border-slate-800 shadow-sm overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-4 max-w-2xl text-start z-10">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-300">
               <span>{language === 'ar' ? 'هندسة بدون مفاجآت' : 'No surprises'}</span>

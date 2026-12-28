@@ -33,7 +33,7 @@ export default function SectorsSection() {
           height="775"
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover object-top transition-transform duration-300 ease-standard group-hover:scale-[1.03]"
+          className="h-full w-full object-cover object-[18%_0%] transition-transform duration-300 ease-standard group-hover:scale-[1.03]"
         />
       ),
     },
@@ -50,51 +50,62 @@ export default function SectorsSection() {
       bar: 'bg-emerald-600',
       ctaColor: 'text-emerald-700 dark:text-emerald-300',
       ring: '',
-      // No standalone POS screenshot ships locally yet, so the gateway
-      // pairs an existing catalogue-dashboard screenshot with a receipt
-      // card — the two halves of the POS story (stock + ZATCA bill).
+      // CSS billing-terminal mock — a real POS look (product grid,
+      // cart, ZATCA receipt), never another project's screenshot.
       visual: (
-        <>
-          <img
-            src="/assets/projects/p2/backend.png"
-            alt={ar ? 'لوحة إدارة منتجات ومخزون' : 'Product catalogue and inventory dashboard'}
-            width="1600"
-            height="891"
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover object-[72%_0%] transition-transform duration-300 ease-standard group-hover:scale-[1.03]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute bottom-3 end-3 w-32 rotate-2 rounded-lg bg-white p-3 shadow-panel"
-          >
-            <p className="text-center text-[10px] font-extrabold uppercase tracking-[0.14em] text-emerald-800">
-              FIAUS POS
-            </p>
-            <div className="mt-2 space-y-1">
-              <div className="h-1 rounded bg-slate-200" />
-              <div className="h-1 w-3/4 rounded bg-slate-200" />
-              <div className="h-1 w-5/6 rounded bg-slate-200" />
-            </div>
-            <div className="mt-2.5 flex items-end justify-between gap-2">
-              <span className="flex h-6 items-stretch gap-[2px]" dir="ltr">
-                {[3, 1, 2, 1, 4, 1, 2, 3, 1, 2].map((w, i) => (
-                  <span key={i} className="bg-slate-900" style={{ width: `${w}px` }} />
+        <div className="flex h-full w-full bg-emerald-950 p-4 sm:p-5" aria-hidden="true">
+          <div className="flex w-full overflow-hidden rounded-xl bg-white shadow-panel">
+            {/* Terminal: search + product grid */}
+            <div className="flex min-w-0 flex-1 flex-col p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-emerald-800">FIAUS POS</span>
+                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-800">
+                  {ar ? 'يعمل الآن' : 'LIVE'}
+                </span>
+              </div>
+              <div className="mt-2.5 flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[10px] text-slate-400">
+                <span className="h-3 w-3 rounded-sm border-2 border-slate-300" />
+                {ar ? 'امسح الباركود أو ابحث…' : 'Scan barcode or search…'}
+              </div>
+              <div className="mt-2.5 grid flex-1 grid-cols-3 gap-2">
+                {[
+                  ['Rice 5kg', '24.00'], ['Milk 1L', '6.50'], ['Eggs 12', '11.00'],
+                  ['Tea 250g', '9.75'], ['Oil 1.5L', '18.25'], ['Sugar 1kg', '4.50'],
+                ].map(([name, price]) => (
+                  <div key={name} className="flex flex-col justify-between rounded-lg bg-slate-50 p-2 ring-1 ring-slate-100">
+                    <span className="text-[10px] font-semibold leading-tight text-slate-700">{name}</span>
+                    <span className="mt-1 text-[10px] font-extrabold text-emerald-700">{price}</span>
+                  </div>
                 ))}
+              </div>
+            </div>
+            {/* Cart / receipt */}
+            <div className="hidden w-[38%] shrink-0 flex-col border-s border-dashed border-slate-200 bg-slate-50 p-3.5 min-[420px]:flex">
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
+                {ar ? 'الفاتورة' : 'Bill'}
               </span>
-              <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-700">
-                <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                ZATCA
-              </span>
+              <div className="mt-2 space-y-1.5 text-[10px] text-slate-600">
+                <p className="flex justify-between"><span>Rice 5kg</span><span>24.00</span></p>
+                <p className="flex justify-between"><span>Milk 1L ×2</span><span>13.00</span></p>
+                <p className="flex justify-between"><span>Eggs 12</span><span>11.00</span></p>
+              </div>
+              <p className="mt-2 flex justify-between border-t border-slate-200 pt-2 text-[11px] font-extrabold text-slate-900">
+                <span>{ar ? 'المجموع' : 'Total'}</span><span>48.00 SAR</span>
+              </p>
+              <div className="mt-auto flex items-end justify-between pt-3">
+                <span className="flex h-6 items-stretch gap-[2px]" dir="ltr">
+                  {[3, 1, 2, 1, 4, 1, 2, 3, 1, 2].map((w, i) => (
+                    <span key={i} className="bg-slate-900" style={{ width: `${w}px` }} />
+                  ))}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-700">
+                  <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                  ZATCA
+                </span>
+              </div>
             </div>
           </div>
-          <span
-            aria-hidden="true"
-            className="absolute bottom-3 start-3 rounded-full bg-emerald-700 px-3 py-1 text-[11px] font-bold text-white shadow-lg"
-          >
-            {ar ? 'يعمل في سوبرماركتنا' : 'Live in our supermarket'}
-          </span>
-        </>
+        </div>
       ),
     },
     {

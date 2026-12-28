@@ -18,6 +18,17 @@
     --surface: #ffffff;
     --line: #e4e7ec;
     --brand: #4f46e5;
+    --brand-strong: #4338ca;
+    /* Sector accents — POS emerald, Publications gold on deep teal. */
+    --pos: #047857;
+    --pos-bright: #6ee7b7;
+    --pub-teal: #07303a;
+    --gold: #c6a05c;
+    --gold-strong: #a8843f;
+    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px -16px rgba(16, 24, 40, 0.18);
+    --shadow-card-hover: 0 2px 4px rgba(16, 24, 40, 0.05), 0 20px 40px -20px rgba(16, 24, 40, 0.28);
+    --radius-card: 1rem;
+    --radius-control: 0.625rem;
   }
 
   .dark {
@@ -28,17 +39,26 @@
     --surface: #101527;
     --line: #232a45;
     --brand: #a5b4fc;
+    --brand-strong: #c7d2fe;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -18px rgba(0, 0, 0, 0.7);
+    --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 44px -22px rgba(0, 0, 0, 0.8);
   }
 
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    /* Rotated receipts / book covers must never widen the page.
+       `clip` (unlike `hidden`) keeps position: sticky working. */
+    overflow-x: clip;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    letter-spacing: -0.003em;
   }
 
   html[dir='rtl'] body {
@@ -57,12 +77,16 @@
     background: #4f46e5;
     color: #fff;
   }
+  .dark ::selection {
+    background: #6366f1;
+    color: #fff;
+  }
 
   /* One consistent, visible focus state everywhere. */
   :focus-visible {
     outline: 2px solid #4f46e5;
-    outline-offset: 2px;
-    border-radius: 2px;
+    outline-offset: 3px;
+    border-radius: 4px;
   }
   .dark :focus-visible {
     outline-color: #a5b4fc;
@@ -94,48 +118,96 @@
   /* Section heading block: eyebrow rule + title + lead. Left-aligned,
      no pill badges. */
   .eyebrow {
-    @apply flex items-center gap-3 text-eyebrow uppercase text-brand-700 dark:text-brand-300;
+    @apply flex items-center gap-3 text-eyebrow font-bold uppercase text-brand-700 dark:text-brand-300;
   }
   .eyebrow::before {
     content: '';
-    @apply h-px w-8 shrink-0 bg-brand-600 dark:bg-brand-400;
+    @apply h-px w-8 shrink-0 bg-gradient-to-r from-brand-600 to-brand-300 dark:from-brand-400 dark:to-brand-700;
   }
   .section-title {
-    @apply mt-4 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-h2;
+    @apply mt-4 text-3xl font-extrabold leading-[1.12] tracking-[-0.028em] text-slate-950 dark:text-white sm:text-h2;
   }
   .section-lead {
-    @apply mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lead;
+    @apply mt-4 max-w-2xl text-base leading-[1.7] text-slate-600 dark:text-slate-300 sm:text-lead;
   }
 
-  /* Buttons — solid, flat, one radius. */
+  /* Buttons — solid, one radius, 44px touch target, quiet lift.
+     Inner top highlight + soft coloured shadow is the premium cue;
+     no gradients, no glow. */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold
-      transition-colors duration-150 ease-standard
-      disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] px-5 py-3
+      text-center text-sm font-semibold leading-snug tracking-[-0.01em]
+      transition duration-200 ease-standard
+      active:translate-y-px
+      disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  }
+  .btn > svg {
+    @apply shrink-0;
   }
   .btn-sm {
-    @apply px-4 py-2.5 text-[13px];
+    @apply min-h-[40px] px-4 py-2.5 text-[13px];
   }
   .btn-lg {
-    @apply px-7 py-3.5 text-[15px];
+    @apply min-h-[52px] px-7 py-3.5 text-[15px];
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-card hover:bg-brand-700 active:bg-brand-800
+    @apply btn bg-brand-600 text-white hover:-translate-y-px hover:bg-brand-700 active:bg-brand-800
       dark:bg-brand-600 dark:hover:bg-brand-500;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px -12px rgba(79, 70, 229, 0.65);
+  }
+  .btn-primary:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 30px -14px rgba(79, 70, 229, 0.7);
   }
   .btn-secondary {
-    @apply btn border border-slate-300 bg-white text-slate-900 hover:border-slate-400 hover:bg-slate-50
+    @apply btn border border-slate-300 bg-white text-slate-900 hover:-translate-y-px hover:border-slate-400 hover:bg-slate-50
       dark:border-slate-700 dark:bg-navy-850 dark:text-white dark:hover:border-slate-500 dark:hover:bg-navy-800;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
   }
   .btn-ghost {
     @apply btn text-slate-700 hover:bg-slate-100 hover:text-slate-950
       dark:text-slate-200 dark:hover:bg-navy-800 dark:hover:text-white;
   }
   .btn-on-dark {
-    @apply btn border border-white/30 bg-transparent text-white hover:border-white/60 hover:bg-white/10;
+    @apply btn border border-white/30 bg-white/[0.04] text-white backdrop-blur-sm hover:border-white/60 hover:bg-white/10;
   }
   .btn-white {
-    @apply btn bg-white text-slate-950 hover:bg-slate-100;
+    @apply btn bg-white text-slate-950 hover:-translate-y-px hover:bg-slate-100;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 12px 26px -14px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Sector buttons — same geometry, sector colour. POS = emerald retail,
+     Publications = gold on deep teal. Used by PosPage/PublicationsPage
+     so their CTAs match the global system instead of ad-hoc classes. */
+  .btn-pos {
+    @apply btn bg-emerald-300 text-emerald-950 hover:-translate-y-px hover:bg-emerald-200
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#04342a];
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 30px -14px rgba(52, 211, 153, 0.65);
+  }
+  .btn-pos-outline {
+    @apply btn border border-emerald-200/40 bg-white/[0.04] text-white backdrop-blur-sm
+      hover:border-emerald-200/70 hover:bg-white/10
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white;
+  }
+  .btn-gold {
+    @apply btn bg-[#c6a05c] text-[#231a08] hover:-translate-y-px hover:bg-[#d3ae6b]
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8843f] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-950;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 14px 30px -16px rgba(168, 132, 63, 0.8);
+  }
+  .btn-gold-outline {
+    @apply btn border border-[#a8843f]/70 text-[#0a3d47] hover:border-[#a8843f] hover:bg-[#c6a05c]/10
+      dark:text-[#f3e5c3]
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8843f];
+  }
+  .btn-gold-on-dark {
+    @apply btn border border-[#c6a05c]/70 bg-white/[0.03] text-[#f3e5c3] backdrop-blur-sm
+      hover:border-[#c6a05c] hover:bg-[#c6a05c]/10
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white;
+  }
+  @media (hover: none) {
+    .btn-primary:hover, .btn-secondary:hover, .btn-white:hover,
+    .btn-pos:hover, .btn-gold:hover {
+      transform: none;
+    }
   }
 
   /* Text link with arrow (arrow is an inline SVG icon in markup). */
@@ -143,25 +215,44 @@
     @apply inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700
       transition-colors hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200;
   }
+  .link-arrow > svg {
+    @apply shrink-0 transition-transform duration-200 ease-standard;
+  }
+  .link-arrow:hover > svg {
+    transform: translate(2px, -2px);
+  }
 
-  /* Cards — white/ink surface, hairline border, quiet shadow. */
+  /* Cards — layered quiet shadow, hairline border, 16px radius. */
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-card
+    @apply rounded-2xl border border-slate-200/90 bg-white
       dark:border-slate-800 dark:bg-navy-850;
+    box-shadow: var(--shadow-card);
   }
   .card-hover {
-    @apply transition duration-200 ease-standard hover:-translate-y-0.5
-      hover:border-slate-300 hover:shadow-card-hover
-      dark:hover:border-slate-700;
+    @apply transition duration-300 ease-standard hover:-translate-y-[3px]
+      hover:border-brand-200
+      dark:hover:border-brand-900;
+  }
+  .card-hover:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+  @media (hover: none) {
+    .card-hover:hover {
+      transform: none;
+    }
   }
   .icon-tile {
-    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-lg
-      border border-brand-100 bg-brand-50 text-brand-700
-      dark:border-brand-900 dark:bg-brand-950 dark:text-brand-300;
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl
+      border border-brand-100 bg-gradient-to-b from-brand-50 to-brand-100/60 text-brand-700
+      dark:border-brand-900 dark:from-brand-950 dark:to-brand-950/60 dark:text-brand-300;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .dark .icon-tile {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
   .chip {
-    @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50
-      px-2.5 py-1 text-xs font-semibold text-slate-700
+    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50
+      px-3 py-1 text-xs font-semibold text-slate-700
       dark:border-slate-800 dark:bg-navy-900 dark:text-slate-300;
   }
 
@@ -170,20 +261,32 @@
     @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300;
   }
   .field-input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm
-      text-slate-900 placeholder:text-slate-400
-      focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25
+    @apply min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3.5 py-2.5 text-sm
+      text-slate-900 shadow-[inset_0_1px_2px_rgba(16,24,40,0.05)] placeholder:text-slate-400
+      transition duration-150 ease-standard
+      focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15
       dark:border-slate-700 dark:bg-navy-900 dark:text-white dark:placeholder:text-slate-500
-      dark:focus:border-brand-400 dark:focus:ring-brand-400/25;
+      dark:focus:border-brand-400 dark:focus:ring-brand-400/15;
   }
 
-  /* Footer links */
+  /* Footer links — comfortable hit area, underline grows on hover. */
   .footer-link {
-    @apply text-sm text-slate-600 transition-colors hover:text-brand-700
-      dark:text-slate-400 dark:hover:text-brand-300;
+    @apply inline-block py-0.5 text-sm leading-relaxed text-slate-600 transition-colors
+      hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+  .footer-link:hover {
+    text-decoration-color: currentColor;
   }
   .footer-heading {
-    @apply mb-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-950 dark:text-white;
+    @apply mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-950 dark:text-white;
+  }
+  .footer-heading::after {
+    content: '';
+    @apply mt-3 block h-px w-7 bg-gradient-to-r from-brand-500 to-brand-200 dark:from-brand-400 dark:to-brand-800;
   }
 }
 
@@ -212,6 +315,39 @@
   }
   .bg-radial-gradient {
     background-image: none;
+  }
+
+  /* POS receipt paper: torn/perforated bottom edge. Shadow must be a
+     drop-shadow filter (box-shadow would be clipped away). */
+  .receipt-paper {
+    clip-path: polygon(
+      0 0, 100% 0, 100% calc(100% - 9px),
+      96% 100%, 92% calc(100% - 9px), 88% 100%, 84% calc(100% - 9px),
+      80% 100%, 76% calc(100% - 9px), 72% 100%, 68% calc(100% - 9px),
+      64% 100%, 60% calc(100% - 9px), 56% 100%, 52% calc(100% - 9px),
+      48% 100%, 44% calc(100% - 9px), 40% 100%, 36% calc(100% - 9px),
+      32% 100%, 28% calc(100% - 9px), 24% 100%, 20% calc(100% - 9px),
+      16% 100%, 12% calc(100% - 9px), 8% 100%, 4% calc(100% - 9px),
+      0 100%
+    );
+    filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.38));
+  }
+
+  /* Book cover: spine shading + soft sheen so a flat JPG reads as a
+     physical book. Overlay only — never recolours the artwork. */
+  .book-cover {
+    position: relative;
+    isolation: isolate;
+  }
+  .book-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(to right, rgba(0, 0, 0, 0.28) 0, rgba(0, 0, 0, 0.05) 3.5%, rgba(255, 255, 255, 0.10) 5.5%, transparent 9%),
+      linear-gradient(115deg, transparent 62%, rgba(255, 255, 255, 0.07) 82%, transparent 96%);
   }
 }
 

@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { fetchBlogPostBySlug } from '../services/api';
 import { localBlogPosts } from '../data/blogPosts';
+import BlogCover from '../components/common/BlogCover';
 import { ArrowLeft, ArrowRight, Clock, Calendar, User } from 'lucide-react';
 
 export default function BlogPostPage({ onOpenStartProject }) {
@@ -60,29 +61,35 @@ export default function BlogPostPage({ onOpenStartProject }) {
 
   return (
     <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container-site max-w-4xl">
         {/* Breadcrumbs */}
         <div className="mb-8">
           <Link
             to="/blog"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300 transition-colors"
           >
             {isRTL ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
-            <span>{language === 'ar' ? 'العودة لجميع المقالات' : 'Back to All Articles'}</span>
+            <span>{language === 'ar' ? 'العودة لجميع المقالات' : 'Back to all articles'}</span>
           </Link>
         </div>
 
         {/* Article Header */}
         <header className="space-y-6 mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+          <p className="eyebrow">
             {category}
-          </div>
+          </p>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
+          <h1 className="text-display-sm sm:text-display text-slate-950 dark:text-white">
             {title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800">
+          {(language === 'ar' && post.excerptAr ? post.excerptAr : post.excerpt) && (
+            <p className="text-lead text-slate-600 dark:text-slate-300">
+              {language === 'ar' && post.excerptAr ? post.excerptAr : post.excerpt}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-200 dark:border-slate-800">
             <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
               <User className="w-3.5 h-3.5 text-brand-600" />
               <span>{post.author?.name || 'FIAUS Tech Engineering'}</span>
@@ -95,20 +102,18 @@ export default function BlogPostPage({ onOpenStartProject }) {
             <span>•</span>
             <span className="flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5" />
-              <span>{new Date(post.publishedAt || post.createdAt).toLocaleDateString()}</span>
+              <span>{new Date(post.publishedAt || post.createdAt).toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </span>
           </div>
         </header>
 
         {/* Featured Cover Image */}
-        {post.coverImage && (
-          <div className="mb-12 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 aspect-[16/9] shadow-sm">
-            <img src={post.coverImage} alt={title} className="w-full h-full object-cover" decoding="async" fetchPriority="high" />
-          </div>
-        )}
+        <div className="mb-12 aspect-[16/8] overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+          <BlogCover post={post} large />
+        </div>
 
         {/* Article Body */}
-        <div className="max-w-none mb-16 text-slate-700 dark:text-slate-300 leading-8 space-y-4 text-base whitespace-pre-line">
+        <div className="max-w-[68ch] mb-16 text-slate-700 dark:text-slate-300 leading-8 space-y-5 text-[17px] whitespace-pre-line first-letter:float-start first-letter:me-3 first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.9] first-letter:text-slate-950 dark:first-letter:text-white">
           {content}
         </div>
 
@@ -119,7 +124,7 @@ export default function BlogPostPage({ onOpenStartProject }) {
             {post.tags.map((tag, idx) => (
               <span
                 key={idx}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300"
+                className="chip"
               >
                 #{tag}
               </span>
@@ -128,7 +133,7 @@ export default function BlogPostPage({ onOpenStartProject }) {
         )}
 
         {/* CTA Card */}
-        <div className="relative rounded-2xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-12 text-white border border-brand-800/60 shadow-sm overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="relative rounded-xl bg-ink-950 dark:bg-navy-950 p-8 sm:p-10 text-white border border-slate-800 overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-start">
             <h3 className="text-xl font-bold">
               {language === 'ar' ? 'هل تريد استشارة متخصصة لمشروعك؟' : 'Planning a similar project?'}

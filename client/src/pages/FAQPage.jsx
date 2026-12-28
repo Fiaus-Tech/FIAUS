@@ -89,18 +89,16 @@ export default function FAQPage({ onOpenStartProject }) {
   });
 
   return (
-    <div className="pt-28 pb-24 bg-white dark:bg-navy-900 transition-colors">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-28 pb-24 sm:pt-32 bg-white dark:bg-navy-900 transition-colors">
+      <div className="container-site max-w-4xl">
         {/* Header */}
-        <div className="text-start mb-12 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>{language === 'ar' ? 'مركز الأسئلة الشائعة' : 'FAQ'}</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
-            {language === 'ar' ? 'كل ما تود معرفته عن فياوس تك' : 'Frequently Asked Questions'}
+        <div className="text-start mb-12 max-w-3xl">
+          <p className="eyebrow">
+            <span>{language === 'ar' ? 'مركز الأسئلة الشائعة' : 'FAQ'}</span></p>
+          <h1 className="mt-4 text-display-sm sm:text-display text-slate-950 dark:text-white">
+            {language === 'ar' ? 'كل ما تود معرفته عن فياوس تك' : 'Frequently asked questions'}
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+          <p className="section-lead">
             {language === 'ar'
               ? 'إجابات واضحة ومباشرة حول خدماتنا، منهجية العمل، الأمان، وإجراءات التعاقد والتسليم.'
               : 'Answers about our services, timelines, how billing is structured, and how projects are delivered.'}
@@ -116,14 +114,14 @@ export default function FAQPage({ onOpenStartProject }) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={language === 'ar' ? 'ابحث في الأسئلة الشائعة...' : 'Search questions or topics...'}
-            className="w-full ps-12 pe-4 py-3.5 text-sm rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-navy-850 text-slate-900 dark:text-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 shadow-sm"
+            className="field-input ps-12 pe-4 py-3.5 text-base sm:text-sm"
           />
         </div>
 
         {/* FAQ Accordion List */}
-        <div className="space-y-4 mb-20">
+        <div className="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800 mb-20">
           {filteredFAQs.length === 0 ? (
-            <div className="rounded-2xl bg-slate-50 dark:bg-navy-850 p-8 text-center text-sm text-slate-500">
+            <div className="rounded-xl bg-slate-50 dark:bg-navy-850 p-8 text-center text-sm text-slate-500">
               {language === 'ar' ? 'لم يتم العثور على نتائج مطابقة للبحث.' : 'No matching questions found.'}
             </div>
           ) : (
@@ -136,16 +134,16 @@ export default function FAQPage({ onOpenStartProject }) {
               return (
                 <div
                   key={faq._id || idx}
-                  className="rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition duration-200"
+                  
                 >
                   <button
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
                     aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between p-6 text-start font-bold text-slate-900 dark:text-white hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+                    className="flex w-full items-center justify-between gap-6 py-5 text-start font-bold text-slate-950 dark:text-white hover:text-brand-700 dark:hover:text-brand-300 transition-colors"
                   >
                     <div className="space-y-1 pe-4">
                       {category && (
-                        <span className="text-[10px] uppercase font-bold tracking-wider text-brand-600 dark:text-brand-400 block">
+                        <span className="text-[10px] uppercase font-bold tracking-[0.16em] text-brand-700 dark:text-brand-300 block mb-1">
                           {category}
                         </span>
                       )}
@@ -153,8 +151,8 @@ export default function FAQPage({ onOpenStartProject }) {
                     </div>
 
                     <div
-                      className={`w-8 h-8 rounded-full bg-slate-200/70 dark:bg-navy-800 flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0 transform transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 bg-brand-50 dark:bg-brand-950/80 text-brand-600' : ''
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-500 dark:border-slate-700 dark:text-slate-400 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 border-brand-600 bg-brand-600 text-white dark:border-brand-500 dark:bg-brand-500' : ''
                       }`}
                     >
                       <ChevronDown className="w-4 h-4" />
@@ -162,7 +160,7 @@ export default function FAQPage({ onOpenStartProject }) {
                   </button>
 
                   {isOpen && (
-                    <div className="px-6 pb-6 pt-1 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-slate-800">
+                    <div className="max-w-3xl pb-6 text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
                       {answer}
                     </div>
                   )}
@@ -173,7 +171,7 @@ export default function FAQPage({ onOpenStartProject }) {
         </div>
 
         {/* High-Contrast CTA */}
-        <div className="relative rounded-2xl bg-slate-900 dark:bg-navy-950 p-8 sm:p-14 text-white border border-brand-800/60 shadow-sm overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="relative rounded-xl bg-ink-950 dark:bg-navy-950 p-8 sm:p-14 text-white border border-slate-800 shadow-sm overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-4 max-w-2xl text-start z-10">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-300">
               <span>{language === 'ar' ? 'هل لديك سؤال مخصص؟' : 'Have a Specific Question?'}</span>
