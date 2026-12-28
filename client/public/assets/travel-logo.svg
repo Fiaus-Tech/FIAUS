@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 120">
+  <!-- FIAUS Travel Agency logo, recreated from agency posters:
+       swoosh arc sweeping up to a plane, FIAUS wordmark, Travel Agency subtitle -->
+  <path d="M18 92 C10 52 44 16 96 8 C58 22 34 52 38 92 C30 94 23 94 18 92Z" fill="#1d4ed8"/>
+  <path d="M30 100 C70 112 150 108 205 84 C150 116 66 118 30 100Z" fill="#0b2a5b"/>
+  <g transform="translate(196 2) rotate(18)" fill="#1d4ed8">
+    <path d="M2 18 L34 10 L26 16 L30 24 L24 24 L20 19 L10 22 L12 28 L8 28 L6 22 L0 24 Z"/>
+  </g>
+  <text x="52" y="66" font-family="Inter,Arial,sans-serif" font-size="52" font-weight="800" letter-spacing="2" fill="#0b2a5b">FIAUS</text>
+  <line x1="56" y1="84" x2="86" y2="84" stroke="#0b2a5b" stroke-width="2"/>
+  <text x="94" y="90" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="600" fill="#0b2a5b">Travel Agency</text>
+  <line x1="232" y1="84" x2="262" y2="84" stroke="#0b2a5b" stroke-width="2"/>
+</svg>

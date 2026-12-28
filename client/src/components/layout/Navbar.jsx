@@ -4,9 +4,9 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSettings } from '../../context/SettingsContext';
 import { Sun, Moon, Globe, Menu, X, ArrowUpRight, Mail } from 'lucide-react';
+import Logo from '../common/Logo';
 
-const LOGO_FALLBACK =
-  'https://res.cloudinary.com/n5yq0whs/image/upload/v1789044874/FIAUS/branding/logo.jpg';
+
 
 export default function Navbar({ onOpenStartProject }) {
   const [scrolled, setScrolled] = useState(false);
@@ -75,17 +75,7 @@ export default function Navbar({ onOpenStartProject }) {
         <div className="flex h-[68px] items-center justify-between gap-4">
           {/* Brand */}
           <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="FIAUS Tech — home">
-            <img
-              src={settings?.logo || LOGO_FALLBACK}
-              alt=""
-              width="40"
-              height="40"
-              decoding="async"
-              className="h-10 w-10 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
-              onError={(e) => {
-                e.currentTarget.src = LOGO_FALLBACK;
-              }}
-            />
+            <Logo />
             <span className="flex flex-col leading-tight">
               <span className="text-[17px] font-extrabold tracking-tight text-slate-950 dark:text-white">
                 FIAUS TECH

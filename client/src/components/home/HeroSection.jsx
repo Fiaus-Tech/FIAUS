@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -19,6 +19,26 @@ const HALF = CUBE / 2;
 export default function HeroSection({ onOpenStartProject }) {
   const { language, isRTL } = useLanguage();
   const ar = language === 'ar';
+  const tiltRef = useRef(null);
+  const rafRef = useRef(0);
+  const onTilt = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = tiltRef.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      el.style.setProperty('--tilt-x', `${(-y * 10).toFixed(2)}deg`);
+      el.style.setProperty('--tilt-y', `${(x * 14).toFixed(2)}deg`);
+      el.style.setProperty('--par-x', `${(x * 14).toFixed(1)}px`);
+      el.style.setProperty('--par-y', `${(y * 10).toFixed(1)}px`);
+    });
+  };
+  const resetTilt = () => { const el = tiltRef.current; if (!el) return;
+    el.style.setProperty('--tilt-x','0deg'); el.style.setProperty('--tilt-y','0deg');
+    el.style.setProperty('--par-x','0px'); el.style.setProperty('--par-y','0px'); };
 
   const proof = ar
     ? [
@@ -108,7 +128,19 @@ export default function HeroSection({ onOpenStartProject }) {
                 <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">FIAUS TECH</p>
               </div>
 
-              <div className="bg-grid-pattern flex min-h-[340px] items-center justify-center bg-slate-50 px-6 py-12 dark:bg-navy-900 sm:min-h-[380px]">
+              <div ref={tiltRef} onPointerMove={onTilt} onPointerLeave={resetTilt} className="fiaus-tilt bg-grid-pattern relative flex min-h-[360px] items-center justify-center overflow-hidden bg-slate-50 px-6 py-12 dark:bg-navy-900 sm:min-h-[400px]">
+                <div aria-hidden="true" className="fiaus-layer pointer-events-none absolute start-5 top-6 hidden rounded-xl border border-slate-200 bg-white/90 px-4 py-3 shadow-lg dark:border-slate-700 dark:bg-navy-850/90 sm:block" style={{'--depth':'46px'}}>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{ar ? 'نظام POS مباشر' : 'Live POS system'}</p>
+                  <p className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">15,385 {ar ? 'منتج' : 'products'}</p>
+                </div>
+                <div aria-hidden="true" className="fiaus-layer pointer-events-none absolute bottom-6 end-5 hidden rounded-xl border border-slate-200 bg-white/90 px-4 py-3 shadow-lg dark:border-slate-700 dark:bg-navy-850/90 sm:block" style={{'--depth':'70px'}}>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">CareSync</p>
+                  <p className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">60 / 60</p>
+                </div>
+                <div aria-hidden="true" className="fiaus-layer pointer-events-none absolute bottom-8 start-8 hidden items-center gap-2 rounded-full border border-slate-200 bg-white/90 py-1.5 pe-3 ps-2 shadow-md dark:border-slate-700 dark:bg-navy-850/90 md:flex" style={{'--depth':'28px'}}>
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{ar ? 'بحث أقل من ثانية' : 'Search under 1s'}</span>
+                </div>
                 <div
                   className="fiaus-scene"
                   style={{ width: CUBE, height: CUBE }}

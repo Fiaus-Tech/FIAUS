@@ -1,172 +1,827 @@
-import React, { useEffect } from 'react';
-import SectorSamples from '../components/common/SectorSamples';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import SectorSamples from '../components/common/SectorSamples';
+import TravelLogo from '../components/common/TravelLogo';
 import { useLanguage } from '../context/LanguageContext';
-import { ArrowUpRight, Check, ChevronRight, MessageCircle } from 'lucide-react';
+import {
+  AlertTriangle, ArrowLeftRight, ArrowUpRight, BadgeCheck, BedDouble, Car,
+  Check, ChevronDown, ChevronRight, ExternalLink, FileText, Globe, Mail,
+  MapPin, MessageCircle, Moon, Package, Palmtree, Phone, Plane, Search,
+  ShieldCheck, Ticket,
+} from 'lucide-react';
 
-const WHATSAPP =
-  'https://wa.me/966511269264?text=' +
-  encodeURIComponent('Hello FIAUS Travel, I want to plan a trip.');
+const WA_NUMBER = '966511269264';
+const EMAIL = 'fiaustech@hotmail.com';
+const PHONE_DISPLAY = '+966511269264';
+const BIMAN_URL = 'https://www.biman-airlines.com/';
+const wa = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+const wegoRoute = (from, to) =>
+  `https://www.wego.com/flights/${from.toLowerCase()}/${to.toLowerCase()}`;
 
-export default function TravelPage({ onOpenStartProject }) {
+const AIRPORTS = [
+  { code: 'DMM', city: 'Dammam', cityAr: 'الدمام', country: 'Saudi Arabia' },
+  { code: 'RUH', city: 'Riyadh', cityAr: 'الرياض', country: 'Saudi Arabia' },
+  { code: 'JED', city: 'Jeddah', cityAr: 'جدة', country: 'Saudi Arabia' },
+  { code: 'MED', city: 'Madinah', cityAr: 'المدينة المنورة', country: 'Saudi Arabia' },
+  { code: 'DAC', city: 'Dhaka', cityAr: 'دكا', country: 'Bangladesh' },
+  { code: 'CGP', city: 'Chattogram', cityAr: 'شيتاغونغ', country: 'Bangladesh' },
+  { code: 'ZYL', city: 'Sylhet', cityAr: 'سيلهيت', country: 'Bangladesh' },
+  { code: 'DEL', city: 'Delhi', cityAr: 'دلهي', country: 'India' },
+  { code: 'BOM', city: 'Mumbai', cityAr: 'مومباي', country: 'India' },
+  { code: 'KHI', city: 'Karachi', cityAr: 'كراتشي', country: 'Pakistan' },
+  { code: 'LHE', city: 'Lahore', cityAr: 'لاهور', country: 'Pakistan' },
+  { code: 'ISB', city: 'Islamabad', cityAr: 'إسلام آباد', country: 'Pakistan' },
+  { code: 'MNL', city: 'Manila', cityAr: 'مانيلا', country: 'Philippines' },
+  { code: 'DXB', city: 'Dubai', cityAr: 'دبي', country: 'UAE' },
+  { code: 'DOH', city: 'Doha', cityAr: 'الدوحة', country: 'Qatar' },
+  { code: 'KWI', city: 'Kuwait City', cityAr: 'مدينة الكويت', country: 'Kuwait' },
+  { code: 'MCT', city: 'Muscat', cityAr: 'مسقط', country: 'Oman' },
+];
+const airportByCode = (code) => AIRPORTS.find((a) => a.code === code);
+
+const CABINS = [
+  { value: 'economy', en: 'Economy', ar: 'الدرجة السياحية' },
+  { value: 'premium-economy', en: 'Premium economy', ar: 'السياحية المميزة' },
+  { value: 'business', en: 'Business', ar: 'درجة الأعمال' },
+  { value: 'first', en: 'First', ar: 'الدرجة الأولى' },
+];
+
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const inputCls = 'field-input';
+const labelCls = 'field-label';
+const skyBtn =
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900';
+
+function SectionHead({ eyebrow, title, lead }) {
+  return (
+    <div>
+      <p className="flex items-center gap-3 text-eyebrow uppercase text-sky-700 dark:text-sky-300">
+        <span className="h-px w-8 shrink-0 bg-amber-500" aria-hidden="true" />
+        {eyebrow}
+      </p>
+      <h2 className="section-title">{title}</h2>
+      {lead && <p className="section-lead">{lead}</p>}
+    </div>
+  );
+}
+
+export default function TravelPage() {
   const { language } = useLanguage();
   const ar = language === 'ar';
+  const t = (en, arText) => (ar ? arText : en);
 
   useEffect(() => {
     const prev = document.title;
-    document.title = 'FIAUS Travel Agency | Trips, Flights & Hotels';
+    document.title = 'FIAUS Travel Agency | Air Tickets & Cargo — Saudi Arabia & Worldwide';
     return () => { document.title = prev; };
   }, []);
 
+  /* ---------- Flight search state ---------- */
+  const [trip, setTrip] = useState('round-trip');
+  const [from, setFrom] = useState('DMM');
+  const [to, setTo] = useState('DAC');
+  const [depart, setDepart] = useState('');
+  const [returnDate, setReturnDate] = useState('');
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [infants, setInfants] = useState(0);
+  const [cabin, setCabin] = useState('economy');
+  const [searched, setSearched] = useState(false);
+  const [flightError, setFlightError] = useState('');
+  const today = useMemo(todayISO, []);
+
+  const resetSearch = () => { setSearched(false); setFlightError(''); };
+
+  const swap = () => { setFrom(to); setTo(from); resetSearch(); };
+
+  const cabinLabel = CABINS.find((c) => c.value === cabin);
+  const paxSummary = [
+    `${adults} ${t(adults === 1 ? 'adult' : 'adults', 'بالغ')}`,
+    children > 0 && `${children} ${t(children === 1 ? 'child' : 'children', 'طفل')}`,
+    infants > 0 && `${infants} ${t(infants === 1 ? 'infant' : 'infants', 'رضيع')}`,
+  ].filter(Boolean).join(', ');
+
+  const flightWhatsApp = wa(
+    [
+      'Hello FIAUS Travel Agency, I want to book a flight.',
+      `Route: ${airportByCode(from)?.city} (${from}) → ${airportByCode(to)?.city} (${to})`,
+      `Trip: ${trip === 'round-trip' ? 'Round trip' : 'One way'}`,
+      `Departure: ${depart || '—'}`,
+      trip === 'round-trip' ? `Return: ${returnDate || '—'}` : null,
+      `Passengers: ${adults} adult(s)${children ? `, ${children} child(ren)` : ''}${infants ? `, ${infants} infant(s)` : ''}`,
+      `Cabin: ${cabinLabel.en}`,
+      'Please confirm availability and the total price.',
+    ].filter(Boolean).join('\n')
+  );
+
+  const onSearch = (e) => {
+    e.preventDefault();
+    if (from === to) {
+      setFlightError(t('Departure and destination cannot be the same airport.', 'لا يمكن أن يكون مطار المغادرة والوجهة نفسه.'));
+      setSearched(false);
+      return;
+    }
+    if (!depart) {
+      setFlightError(t('Please choose a departure date.', 'يرجى اختيار تاريخ المغادرة.'));
+      setSearched(false);
+      return;
+    }
+    if (trip === 'round-trip' && !returnDate) {
+      setFlightError(t('Please choose a return date, or switch to one-way.', 'يرجى اختيار تاريخ العودة أو التبديل إلى ذهاب فقط.'));
+      setSearched(false);
+      return;
+    }
+    if (trip === 'round-trip' && returnDate < depart) {
+      setFlightError(t('Return date cannot be before the departure date.', 'لا يمكن أن يكون تاريخ العودة قبل تاريخ المغادرة.'));
+      setSearched(false);
+      return;
+    }
+    setFlightError('');
+    setSearched(true);
+  };
+
+  /* ---------- Cargo state ---------- */
+  const [cargo, setCargo] = useState({ from: '', to: '', weight: '', type: 'personal-effects', name: '' });
+  const [cargoError, setCargoError] = useState('');
+  const cargoTypes = [
+    { value: 'personal-effects', en: 'Personal effects', ar: 'أغراض شخصية' },
+    { value: 'documents', en: 'Documents', ar: 'مستندات' },
+    { value: 'electronics', en: 'Electronics', ar: 'إلكترونيات' },
+    { value: 'garments', en: 'Garments / clothing', ar: 'ملابس' },
+    { value: 'food', en: 'Food items', ar: 'مواد غذائية' },
+    { value: 'other', en: 'Other', ar: 'أخرى' },
+  ];
+  const setCargoField = (k, v) => { setCargo((c) => ({ ...c, [k]: v })); setCargoError(''); };
+
+  const onCargoSubmit = (e) => {
+    e.preventDefault();
+    if (!cargo.from.trim() || !cargo.to.trim() || !(Number(cargo.weight) > 0)) {
+      setCargoError(t('Please fill in from, to, and an approximate weight in kg.', 'يرجى تعبئة من وإلى والوزن التقريبي بالكيلوغرام.'));
+      return;
+    }
+    const typeLabel = cargoTypes.find((c) => c.value === cargo.type)?.en;
+    const msg = [
+      'Hello FIAUS Travel Agency, I want a cargo quote.',
+      `From: ${cargo.from.trim()}`,
+      `To: ${cargo.to.trim()}`,
+      `Weight: approx. ${cargo.weight} kg`,
+      `Cargo type: ${typeLabel}`,
+      cargo.name.trim() ? `Name: ${cargo.name.trim()}` : null,
+    ].filter(Boolean).join('\n');
+    window.open(wa(msg), '_blank', 'noopener,noreferrer');
+  };
+
+  /* ---------- FAQ state ---------- */
+  const [openFaq, setOpenFaq] = useState(0);
+
   const services = [
-    { title: ar ? 'حجوزات طيران' : 'Flight bookings', body: ar ? 'خيارات طيران تناسب ميزانيتك ومواعيدك، دون عناء المقارنة بنفسك.' : 'Flight options matched to your budget and schedule, without the comparison headache.' },
-    { title: ar ? 'فنادق وإقامة' : 'Hotels & stays', body: ar ? 'إقامة مختارة بعناية — من رحلات العمل إلى الإجازات العائلية.' : 'Hand-picked stays, from business trips to family holidays.' },
-    { title: ar ? 'تخطيط رحلات كاملة' : 'Full trip planning', body: ar ? 'برنامج يوم بيوم: وصول، تنقل، معالم، ووقت حر — كل شيء مرتب.' : 'Day-by-day itineraries: arrival, transport, sights, and free time — all arranged.' },
-    { title: ar ? 'تجارب وجولات' : 'Tours & experiences', body: ar ? 'جولات وأنشطة تجعل الرحلة ذكرى، لا مجرد تنقل.' : 'Tours and activities that make the trip a memory, not just transport.' },
-    { title: ar ? 'مساعدة موثوقة' : 'Trusted assistance', body: ar ? 'متابعة قبل الرحلة وأثناءها، وتعامل واضح بلا مفاجآت.' : 'Support before and during your trip, with clear dealing and no surprises.' },
-    { title: ar ? 'رحلات مصممة لك' : 'Trips designed for you', body: ar ? 'شهر عسل، عائلة، عمل أو مغامرة — نصمم حولك أنت.' : 'Honeymoon, family, business or adventure — designed around you.' },
+    { icon: Ticket, en: 'Air Ticketing', arTitle: 'حجز تذاكر الطيران', body: t('Domestic and international tickets on major airlines, with baggage and date options explained clearly before you pay.', 'تذاكر داخلية ودولية على كبرى شركات الطيران، مع شرح واضح للأمتعة والمواعيد قبل الدفع.') },
+    { icon: Package, en: 'Cargo Service', arTitle: 'خدمة الشحن', body: t('Send personal effects and parcels home — aligned with Biman Bangladesh cargo, with an airway bill for tracking.', 'أرسل أغراضك الشخصية وطرودك إلى بلدك — بالتنسيق مع شحن بيمان بنغلاديش، مع بوليصة شحن للتتبع.') },
+    { icon: Globe, en: 'Worldwide Ticketing', arTitle: 'تذاكر حول العالم', body: t('Bangladesh, India, Pakistan, Philippines and many other countries — one desk for every route.', 'بنغلاديش والهند وباكستان والفلبين ودول كثيرة أخرى — مكتب واحد لكل الوجهات.') },
+    { icon: FileText, en: 'Visa Assistance', arTitle: 'مساعدة التأشيرات', body: t('Guidance on documents, application forms and appointment steps for your destination.', 'إرشاد حول المستندات ونماذج الطلب وخطوات المواعيد لوجهتك.') },
+    { icon: BedDouble, en: 'Hotel Booking', arTitle: 'حجز الفنادق', body: t('Hotels near the Haram, family stays and business hotels, matched to your budget.', 'فنادق قرب الحرم وإقامات عائلية وفنادق أعمال تناسب ميزانيتك.') },
+    { icon: Moon, en: 'Umrah Packages', arTitle: 'باقات العمرة', body: t('Flights, hotel, transfers and Ziyarat arranged door to door for individuals and families.', 'طيران وفندق وتنقلات وزيارات مرتبة من الباب إلى الباب للأفراد والعائلات.') },
+    { icon: Palmtree, en: 'Holiday Packages', arTitle: 'باقات العطلات', body: t('Family holidays and group trips planned day by day — you just pack and go.', 'عطلات عائلية ورحلات جماعية مخططة يوماً بيوم — عليك فقط تجهيز حقيبتك.') },
+    { icon: ShieldCheck, en: 'Travel Insurance', arTitle: 'تأمين السفر', body: t('Cover for medical emergencies, trip cancellation and lost baggage, arranged before you fly.', 'تغطية للطوارئ الطبية وإلغاء الرحلة وفقدان الأمتعة، تُرتب قبل سفرك.') },
+    { icon: Car, en: 'Airport Transfer', arTitle: 'نقل المطار', body: t('Pickup and drop-off between the airport, your hotel and home — booked with your ticket.', 'استقبال وتوصيل بين المطار وفندقك ومنزلك — يُحجز مع تذكرتك.') },
   ];
 
-  const steps = ar
-    ? ['أخبرنا بوجهتك ومواعيدك وميزانيتك', 'نرسل لك خيارات واضحة للمقارنة', 'تختار، ونرتب كل شيء عنك', 'تسافر وبالك مرتاح']
-    : ['Tell us your destination, dates and budget', 'We send clear options to compare', 'You choose — we arrange everything', 'You travel with peace of mind'];
+  const destinations = [
+    { code: 'BD', name: t('Bangladesh', 'بنغلاديش'), cities: 'Dhaka · Chattogram · Sylhet', note: t('Home trips, family visits and cargo to Bangladesh — our busiest route, including Biman Bangladesh flights.', 'رحلات الوطن وزيارات العائلة والشحن إلى بنغلاديش — أكثر خطوطنا نشاطاً، بما فيها رحلات بيمان بنغلاديش.') },
+    { code: 'IN', name: t('India', 'الهند'), cities: 'Delhi · Mumbai · Hyderabad · Kochi', note: t('Tickets and cargo for family, work and medical travel across India.', 'تذاكر وشحن للعائلة والعمل والسفر الطبي في أنحاء الهند.') },
+    { code: 'PK', name: t('Pakistan', 'باكستان'), cities: 'Karachi · Lahore · Islamabad', note: t('Direct and connecting options from Saudi cities to Pakistan, with baggage planning included.', 'خيارات مباشرة وبربط من مدن السعودية إلى باكستان، مع تخطيط الأمتعة.') },
+    { code: 'PH', name: t('Philippines', 'الفلبين'), cities: 'Manila · Cebu · Davao', note: t('Flights home and cargo for Filipino families and workers in the Kingdom.', 'رحلات إلى الوطن وشحن للعائلات والعمال الفلبينيين في المملكة.') },
+  ];
 
-  const included = ar
-    ? ['طيران', 'فنادق وإقامة', 'تنقلات', 'جولات وتجارب', 'متابعة قبل الرحلة وأثناءها']
-    : ['Flights', 'Hotels & stays', 'Transport', 'Tours & experiences', 'Support before and during the trip'];
+  const popularRoutes = [
+    ['DMM', 'DAC'], ['RUH', 'DAC'], ['JED', 'DAC'], ['DMM', 'CGP'],
+    ['DMM', 'DEL'], ['DMM', 'KHI'], ['DMM', 'MNL'], ['RUH', 'MNL'], ['DMM', 'DXB'],
+  ];
+
+  const faqs = [
+    {
+      q: t('How do I book a ticket with FIAUS?', 'كيف أحجز تذكرة مع فياوس؟'),
+      a: t('Use the flight search above, then tap “Book through FIAUS on WhatsApp” — your route, dates and passengers are filled in for you. We confirm availability and the total price personally before anything is issued. You can also visit us at Fresh Basket Supermarket or call +966511269264.', 'استخدم بحث الطيران أعلاه ثم اضغط «احجز عبر فياوس على واتساب» — ستُملأ وجهتك ومواعيدك وعدد المسافرين تلقائياً. نؤكد التوفر والسعر الإجمالي شخصياً قبل إصدار أي شيء. يمكنك أيضاً زيارتنا في سوبرماركت فريش باسكت أو الاتصال على ‎+966511269264.'),
+    },
+    {
+      q: t('Are the prices on this page live?', 'هل الأسعار في هذه الصفحة مباشرة؟'),
+      a: t('We do not show invented prices. “Search live fares on Wego” opens the live fare page for your route on our partner site (you pick your dates there), and FIAUS confirms your final booking and total personally on WhatsApp.', 'لا نعرض أسعاراً مختلقة. زر «ابحث عن الأسعار المباشرة على Wego» يفتح صفحة الأسعار المباشرة لخطك على موقع الشريك (تختار مواعيدك هناك)، وفياوس تؤكد حجزك النهائي والسعر الإجمالي شخصياً عبر واتساب.'),
+    },
+    {
+      q: t('How does cargo shipping work?', 'كيف يعمل شحن البضائع؟'),
+      a: t('Send the cargo enquiry form above and we reply with a quote. Then drop your parcel at Fresh Basket Supermarket, we issue the airway bill, and you can track it until delivery. Cargo is aligned with Biman Bangladesh cargo services.', 'أرسل نموذج استفسار الشحن أعلاه وسنرد عليك بعرض سعر. ثم سلّم طردك في سوبرماركت فريش باسكت، ونصدر بوليصة الشحن، ويمكنك تتبعه حتى التسليم. الشحن بالتنسيق مع خدمات شحن بيمان بنغلاديش.'),
+    },
+    {
+      q: t('What can I ship, and what is not allowed?', 'ماذا يمكنني شحنه وما الممنوع؟'),
+      a: t('Personal effects, documents, garments, packaged food and declared electronics are normally fine. Dangerous goods — flammables, gases, loose lithium batteries and anything prohibited by the airline or customs — cannot be shipped. Always declare batteries and electronics so we can pack and label them correctly.', 'الأغراض الشخصية والمستندات والملابس والأغذية المغلفة والإلكترونيات المُعلنة مقبولة عادة. المواد الخطرة — القابلة للاشتعال والغازات وبطاريات الليثيوم السائبة وأي شيء تحظره شركة الطيران أو الجمارك — لا يمكن شحنها. أعلن دائماً عن البطاريات والإلكترونيات لنغلفها ونعلّمها بشكل صحيح.'),
+    },
+    {
+      q: t('Can you help with Umrah and visa paperwork?', 'هل تساعدون في العمرة وأوراق التأشيرة؟'),
+      a: t('Yes — Umrah packages (flights, hotel near the Haram, transfers, Ziyarat) and visa document guidance are part of our services. Message us on WhatsApp with your dates and group size and we will outline the options.', 'نعم — باقات العمرة (طيران وفندق قرب الحرم وتنقلات وزيارات) وإرشاد مستندات التأشيرة من خدماتنا. راسلنا على واتساب بمواعيدك وعدد المجموعة وسنعرض الخيارات.'),
+    },
+    {
+      q: t('Where are you located, and how do I reach you?', 'أين موقعكم وكيف أتواصل معكم؟'),
+      a: t('We are at Fresh Basket Supermarket. Call or WhatsApp +966511269264, or email fiaustech@hotmail.com — one message is enough to start a ticket or cargo enquiry.', 'نحن في سوبرماركت فريش باسكت. اتصل أو راسل واتساب على ‎+966511269264 أو البريد fiaustech@hotmail.com — رسالة واحدة تكفي لبدء استفسار تذكرة أو شحن.'),
+    },
+  ];
+
+  const contactItems = [
+    { icon: MapPin, label: t('Location', 'الموقع'), value: t('Fresh Basket Supermarket', 'سوبرماركت فريش باسكت'), href: null },
+    { icon: Phone, label: t('Phone / WhatsApp', 'الهاتف / واتساب'), value: PHONE_DISPLAY, href: 'tel:+966511269264' },
+    { icon: Mail, label: t('Email', 'البريد الإلكتروني'), value: EMAIL, href: `mailto:${EMAIL}` },
+    { icon: MessageCircle, label: 'WhatsApp', value: t('Chat with FIAUS Travel', 'تحدث مع فياوس للسفر'), href: wa('Hello FIAUS Travel Agency, I have a question.') },
+  ];
+
+  const airportOptions = AIRPORTS.map((a) => (
+    <option key={a.code} value={a.code}>
+      {ar ? a.cityAr : a.city} ({a.code}) — {a.country}
+    </option>
+  ));
 
   return (
-    <main className="bg-white dark:bg-navy-900 transition-colors">
-      {/* Sector header */}
+    <main className="bg-white transition-colors dark:bg-navy-900">
+      {/* ---------- 1. Hero ---------- */}
       <section className="bg-[#082f49] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-14 sm:pb-20">
+        <div className="container-site pt-28 sm:pt-36 pb-12 sm:pb-16">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-sky-100/70">
-            <Link to="/" className="hover:text-white transition-colors">{ar ? 'الرئيسية' : 'Home'}</Link>
-            <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
-            <span aria-current="page" className="text-sky-100">{ar ? 'وكالة السفر' : 'Travel Agency'}</span>
+            <Link to="/" className="transition-colors hover:text-white">{t('Home', 'الرئيسية')}</Link>
+            <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+            <span aria-current="page" className="text-sky-100">{t('Travel Agency', 'وكالة السفر')}</span>
           </nav>
 
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div className="mt-8 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-7">
-              <p className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-orange-300">
-                <span className="h-px w-8 bg-orange-400" aria-hidden="true" />
-                {ar ? 'قطاع فياوس — وكالة السفر' : 'FIAUS Sector — Travel Agency'}
+              <TravelLogo className="h-24 w-auto text-white sm:h-32" />
+              <p className="mt-6 flex items-center gap-3 text-eyebrow uppercase text-amber-300">
+                <span className="h-px w-8 bg-amber-400" aria-hidden="true" />
+                {t('Your Travel Partner in Saudi Arabia & Worldwide', 'شريكك للسفر في السعودية وحول العالم')}
               </p>
-              <h1 className="mt-6 text-4xl sm:text-5xl font-bold leading-[1.12] tracking-tight">
-                {ar ? 'رحلتك القادمة، مرتبة بالكامل' : 'Your next trip, fully arranged'}
+              <h1 className="mt-5 text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl">
+                {t('Fly Smarter. Ship Faster.', 'سافر بذكاء. اشحن بسرعة.')}
               </h1>
-              <p className="mt-6 text-base sm:text-lg leading-relaxed text-sky-50/85 max-w-xl">
-                {ar
-                  ? 'وكالة فياوس للسفر تخطط وتحجز رحلتك من الباب إلى الباب — طيران، فنادق، تنقلات وتجارب — بخيارات واضحة وتعامل موثوق.'
-                  : 'FIAUS Travel Agency plans and books your trip door to door — flights, hotels, transport and experiences — with clear options and trusted dealing.'}
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-sky-50/85 sm:text-lg">
+                {t(
+                  'Air tickets, cargo service and worldwide ticketing — to Bangladesh, India, Pakistan, the Philippines and many other countries. One desk, honest prices, personal confirmation.',
+                  'تذاكر طيران وخدمة شحن وتذاكر حول العالم — إلى بنغلاديش والهند وباكستان والفلبين ودول كثيرة أخرى. مكتب واحد وأسعار صادقة وتأكيد شخصي.'
+                )}
               </p>
-              <div className="mt-9 flex flex-col sm:flex-row gap-3">
-                <button
-                  onClick={onOpenStartProject}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md font-semibold text-white bg-orange-600 hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#082f49] transition-colors"
-                >
-                  {ar ? 'خطط رحلتك' : 'Plan my trip'} <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <a
-                  href={WHATSAPP}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md font-semibold text-white border border-sky-200/40 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  {ar ? 'اسأل عبر واتساب' : 'Ask on WhatsApp'}
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="#flight-search" className="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-6 py-3.5 font-semibold text-[#082f49] transition-colors hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                  <Plane className="h-4 w-4" aria-hidden="true" />
+                  {t('Search flights', 'ابحث عن رحلات')}
+                </a>
+                <a href="#cargo" className="btn-on-dark px-6 py-3.5 text-[15px]">
+                  <Package className="h-4 w-4" aria-hidden="true" />
+                  {t('Ship cargo', 'اشحن بضائع')}
+                </a>
+                <a href={wa('Hello FIAUS Travel Agency, I want to plan a trip.')} target="_blank" rel="noopener noreferrer" className="btn-on-dark px-6 py-3.5 text-[15px]">
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {t('Ask on WhatsApp', 'اسأل عبر واتساب')}
                 </a>
               </div>
-              <p className="mt-5 text-sm text-sky-100/70">
-                {ar
-                  ? 'أرسل الوجهة والمواعيد والميزانية، ونرد بخيارات واضحة للمقارنة.'
-                  : 'Send the destination, dates and budget — we reply with clear options to compare.'}
-              </p>
             </div>
 
-            {/* Itinerary-style summary */}
             <div className="lg:col-span-5">
-              <div className="bg-white text-slate-900 rounded-md shadow-[0_24px_50px_rgba(0,0,0,0.35)] overflow-hidden max-w-md lg:ms-auto">
-                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-                  <p className="text-[11px] font-semibold tracking-[0.28em] uppercase text-sky-800">
-                    {ar ? 'رحلة واحدة، ترتيب واحد' : 'One trip, one arrangement'}
+              <div className="max-w-md overflow-hidden rounded-xl bg-white text-slate-900 shadow-panel lg:ms-auto">
+                <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-sky-800">
+                    {t('Ticket & cargo, one roof', 'التذاكر والشحن تحت سقف واحد')}
                   </p>
-                  <span className="w-2.5 h-2.5 rounded-full bg-orange-500" aria-hidden="true" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden="true" />
                 </div>
                 <ul className="divide-y divide-slate-100">
-                  {included.map((item) => (
-                    <li key={item} className="flex items-center gap-3 px-6 py-3.5 text-[15px] font-medium">
-                      <Check className="w-4 h-4 shrink-0 text-sky-700" aria-hidden="true" />
-                      {item}
+                  {[
+                    { icon: Ticket, text: t('Air Ticket', 'تذاكر طيران') },
+                    { icon: Package, text: t('Cargo Service', 'خدمة الشحن') },
+                    { icon: Globe, text: t('Worldwide Ticketing', 'تذاكر حول العالم') },
+                  ].map(({ icon: Icon, text }) => (
+                    <li key={text} className="flex items-center gap-3 px-6 py-3.5 text-[15px] font-medium">
+                      <Icon className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+                      {text}
                     </li>
                   ))}
                 </ul>
-                <p className="px-6 py-4 bg-sky-50 text-sm leading-relaxed text-slate-600 border-t border-slate-200">
-                  {ar
-                    ? 'برنامج يوم بيوم قبل أن تسافر — تعرف أين ستكون في كل يوم.'
-                    : 'A day-by-day itinerary before you travel — you know where you will be each day.'}
+                <div className="flex flex-wrap gap-1.5 border-t border-slate-200 bg-sky-50 px-6 py-4">
+                  {['BD', 'IN', 'PK', 'PH'].map((c) => (
+                    <span key={c} className="rounded-md border border-sky-200 bg-white px-2 py-0.5 font-mono text-xs font-bold text-sky-800">{c}</span>
+                  ))}
+                  <span className="px-1 py-0.5 text-sm text-slate-600">{t('and many other countries…', 'ودول كثيرة أخرى…')}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Contact strip */}
+          <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-sky-200/25 bg-sky-200/25 sm:grid-cols-2 lg:grid-cols-4">
+            {contactItems.map(({ icon: Icon, label, value, href }) => {
+              const inner = (
+                <>
+                  <Icon className="h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-sky-200/80">{label}</span>
+                    <span className="block truncate text-[15px] font-semibold text-white" dir={value.includes('@') || value.startsWith('+') ? 'ltr' : undefined}>{value}</span>
+                  </span>
+                </>
+              );
+              const cls = 'flex items-center gap-3 bg-[#082f49] px-5 py-4';
+              return href ? (
+                <a key={label} href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`${cls} transition-colors hover:bg-[#0b3d5e]`}>{inner}</a>
+              ) : (
+                <div key={label} className={cls}>{inner}</div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- 2. Flight search ---------- */}
+      <section id="flight-search" className="section-y scroll-mt-24">
+        <div className="container-site">
+          <SectionHead
+            eyebrow={t('Flight search', 'بحث الطيران')}
+            title={t('Find your flight', 'ابحث عن رحلتك')}
+            lead={t(
+              'Pick your route and dates. Live fares open on our partner site, and FIAUS confirms your booking personally — no invented prices here.',
+              'اختر خطك ومواعيدك. الأسعار المباشرة تفتح على موقع الشريك، وفياوس تؤكد حجزك شخصياً — لا أسعار مختلقة هنا.'
+            )}
+          />
+
+          <form onSubmit={onSearch} className="card mt-10 p-5 sm:p-8" noValidate>
+            <fieldset>
+              <legend className="sr-only">{t('Trip type', 'نوع الرحلة')}</legend>
+              <div className="inline-flex rounded-lg border border-slate-300 p-1 dark:border-slate-700" role="radiogroup" aria-label={t('Trip type', 'نوع الرحلة')}>
+                {[
+                  { value: 'round-trip', label: t('Round trip', 'ذهاب وعودة') },
+                  { value: 'one-way', label: t('One way', 'ذهاب فقط') },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={trip === opt.value}
+                    onClick={() => { setTrip(opt.value); resetSearch(); }}
+                    className={`rounded-md px-4 py-2 text-sm font-semibold transition-colors ${trip === opt.value ? 'bg-sky-700 text-white' : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'}`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_1fr_1fr]">
+              <div>
+                <label htmlFor="flight-from" className={labelCls}>{t('From', 'من')}</label>
+                <select id="flight-from" className={inputCls} value={from} onChange={(e) => { setFrom(e.target.value); resetSearch(); }}>
+                  {airportOptions}
+                </select>
+              </div>
+              <div className="flex items-end justify-center pb-0.5">
+                <button
+                  type="button"
+                  onClick={swap}
+                  aria-label={t('Swap departure and destination', 'تبديل المغادرة والوجهة')}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 text-sky-700 transition-colors hover:border-sky-500 hover:bg-sky-50 dark:border-slate-700 dark:text-sky-300 dark:hover:bg-navy-800"
+                >
+                  <ArrowLeftRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                </button>
+              </div>
+              <div>
+                <label htmlFor="flight-to" className={labelCls}>{t('To', 'إلى')}</label>
+                <select id="flight-to" className={inputCls} value={to} onChange={(e) => { setTo(e.target.value); resetSearch(); }}>
+                  {airportOptions}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="flight-depart" className={labelCls}>{t('Departure date', 'تاريخ المغادرة')}</label>
+                <input id="flight-depart" type="date" className={inputCls} min={today} value={depart} onChange={(e) => { setDepart(e.target.value); resetSearch(); }} />
+              </div>
+              <div>
+                <label htmlFor="flight-return" className={labelCls}>{t('Return date', 'تاريخ العودة')}</label>
+                <input
+                  id="flight-return" type="date" className={`${inputCls} disabled:opacity-50`}
+                  min={depart || today} value={returnDate} disabled={trip === 'one-way'}
+                  onChange={(e) => { setReturnDate(e.target.value); resetSearch(); }}
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
+              {[
+                { id: 'pax-adults', label: t('Adults (12+)', 'بالغون (12+)'), value: adults, set: setAdults, min: 1, max: 9 },
+                { id: 'pax-children', label: t('Children (2–11)', 'أطفال (2–11)'), value: children, set: setChildren, min: 0, max: 8 },
+                { id: 'pax-infants', label: t('Infants (under 2)', 'رضّع (أقل من 2)'), value: infants, set: setInfants, min: 0, max: 4 },
+              ].map((f) => (
+                <div key={f.id}>
+                  <label htmlFor={f.id} className={labelCls}>{f.label}</label>
+                  <select id={f.id} className={inputCls} value={f.value} onChange={(e) => { f.set(Number(e.target.value)); resetSearch(); }}>
+                    {Array.from({ length: f.max - f.min + 1 }, (_, i) => f.min + i).map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+              <div>
+                <label htmlFor="flight-cabin" className={labelCls}>{t('Cabin', 'الدرجة')}</label>
+                <select id="flight-cabin" className={inputCls} value={cabin} onChange={(e) => { setCabin(e.target.value); resetSearch(); }}>
+                  {CABINS.map((c) => <option key={c.value} value={c.value}>{ar ? c.ar : c.en}</option>)}
+                </select>
+              </div>
+              <div className="col-span-2 flex items-end lg:col-span-1">
+                <button type="submit" className={`${skyBtn} w-full`}>
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                  {t('Search flights', 'ابحث عن رحلات')}
+                </button>
+              </div>
+            </div>
+
+            {flightError && (
+              <p role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                {flightError}
+              </p>
+            )}
+
+            {searched && (
+              <div aria-live="polite" className="mt-6 rounded-xl border border-sky-200 bg-sky-50 p-5 dark:border-sky-900 dark:bg-sky-950/30 sm:p-6">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold text-slate-950 dark:text-white">
+                  <Plane className="h-4 w-4 text-sky-700 dark:text-sky-300" aria-hidden="true" />
+                  {ar ? airportByCode(from)?.cityAr : airportByCode(from)?.city} ({from})
+                  <ArrowUpRight className="h-4 w-4 rotate-45 text-slate-400 rtl:-rotate-[135deg]" aria-hidden="true" />
+                  {ar ? airportByCode(to)?.cityAr : airportByCode(to)?.city} ({to})
+                  <span className="font-medium text-slate-600 dark:text-slate-300">
+                    · {depart}{trip === 'round-trip' ? ` → ${returnDate}` : ''} · {paxSummary} · {ar ? cabinLabel.ar : cabinLabel.en}
+                  </span>
                 </p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  {t(
+                    'Live fares open on the partner site — pick your dates there to see current prices for this route. Or send the details to FIAUS and we confirm availability and the total personally before issuing your ticket.',
+                    'الأسعار المباشرة تفتح على موقع الشريك — اختر مواعيدك هناك لرؤية الأسعار الحالية لهذا الخط. أو أرسل التفاصيل إلى فياوس وسنؤكد التوفر والسعر الإجمالي شخصياً قبل إصدار تذكرتك.'
+                  )}
+                </p>
+                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <a href={wegoRoute(from, to)} target="_blank" rel="noopener noreferrer" className={skyBtn}>
+                    {t('Search live fares on Wego', 'الأسعار المباشرة على Wego')}
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a href={BIMAN_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                    {t('Biman Bangladesh Airlines', 'طيران بيمان بنغلاديش')}
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a href={flightWhatsApp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#128c4a] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0f7a3f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#128c4a] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900">
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    {t('Book through FIAUS on WhatsApp', 'احجز عبر فياوس على واتساب')}
+                  </a>
+                </div>
+              </div>
+            )}
+          </form>
+        </div>
+      </section>
+
+      {/* ---------- 3. Services ---------- */}
+      <section className="section-y bg-slate-50 dark:bg-navy-950/60">
+        <div className="container-site">
+          <SectionHead
+            eyebrow={t('What we do', 'ماذا نقدم')}
+            title={t('Travel services', 'خدمات السفر')}
+            lead={t('Tap any service to start a WhatsApp enquiry — tell us your dates and we reply with real options and prices.', 'اضغط أي خدمة لبدء استفسار واتساب — أخبرنا بمواعيدك وسنرد بخيارات وأسعار حقيقية.')}
+          />
+          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map(({ icon: Icon, en, arTitle, body }) => (
+              <article key={en} className="card card-hover flex flex-col p-6">
+                <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-sky-100 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-lg font-bold text-slate-950 dark:text-white">{ar ? arTitle : en}</h3>
+                <p className="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{body}</p>
+                <a
+                  href={wa(`Hello FIAUS Travel Agency, I want to enquire about ${en}.`)}
+                  target="_blank" rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 transition-colors hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {t('Enquire on WhatsApp', 'استفسر عبر واتساب')}
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- 4. Cargo ---------- */}
+      <section id="cargo" className="section-y scroll-mt-24">
+        <div className="container-site">
+          <SectionHead
+            eyebrow={t('Cargo service', 'خدمة الشحن')}
+            title={t('Ship it home, safely', 'اشحن إلى بلدك بأمان')}
+            lead={t(
+              'Personal effects and parcels sent with Biman Bangladesh cargo alignment — drop off at Fresh Basket Supermarket, get an airway bill, and track it to delivery.',
+              'أغراض شخصية وطرود تُشحن بالتنسيق مع شحن بيمان بنغلاديش — سلّمها في سوبرماركت فريش باسكت واحصل على بوليصة شحن وتتبعها حتى التسليم.'
+            )}
+          />
+
+          <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12">
+            <form onSubmit={onCargoSubmit} className="card p-5 sm:p-8 lg:col-span-6" noValidate>
+              <h3 className="text-lg font-bold text-slate-950 dark:text-white">{t('Get a cargo quote', 'احصل على عرض سعر للشحن')}</h3>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                {t('Fill this in and it opens WhatsApp with your details ready to send.', 'املأ النموذج وسيفتح واتساب بتفاصيلك جاهزة للإرسال.')}
+              </p>
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="cargo-from" className={labelCls}>{t('From (city)', 'من (المدينة)')}</label>
+                  <input id="cargo-from" type="text" className={inputCls} placeholder={t('e.g. Dammam', 'مثال: الدمام')} value={cargo.from} onChange={(e) => setCargoField('from', e.target.value)} autoComplete="address-level2" />
+                </div>
+                <div>
+                  <label htmlFor="cargo-to" className={labelCls}>{t('To (city / country)', 'إلى (المدينة / الدولة)')}</label>
+                  <input id="cargo-to" type="text" className={inputCls} placeholder={t('e.g. Dhaka, Bangladesh', 'مثال: دكا، بنغلاديش')} value={cargo.to} onChange={(e) => setCargoField('to', e.target.value)} autoComplete="address-level2" />
+                </div>
+                <div>
+                  <label htmlFor="cargo-weight" className={labelCls}>{t('Approx. weight (kg)', 'الوزن التقريبي (كغ)')}</label>
+                  <input id="cargo-weight" type="number" inputMode="decimal" min="0.1" step="0.1" className={inputCls} placeholder="10" value={cargo.weight} onChange={(e) => setCargoField('weight', e.target.value)} />
+                </div>
+                <div>
+                  <label htmlFor="cargo-type" className={labelCls}>{t('Cargo type', 'نوع الشحنة')}</label>
+                  <select id="cargo-type" className={inputCls} value={cargo.type} onChange={(e) => setCargoField('type', e.target.value)}>
+                    {cargoTypes.map((c) => <option key={c.value} value={c.value}>{ar ? c.ar : c.en}</option>)}
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="cargo-name" className={labelCls}>{t('Your name (optional)', 'اسمك (اختياري)')}</label>
+                  <input id="cargo-name" type="text" className={inputCls} value={cargo.name} onChange={(e) => setCargoField('name', e.target.value)} autoComplete="name" />
+                </div>
+              </div>
+              {cargoError && (
+                <p role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  {cargoError}
+                </p>
+              )}
+              <button type="submit" className={`${skyBtn} mt-6 w-full sm:w-auto`}>
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {t('Send cargo enquiry on WhatsApp', 'أرسل استفسار الشحن عبر واتساب')}
+              </button>
+              <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+                {t('Shipping with Biman Bangladesh? See official cargo information at', 'تشحن مع بيمان بنغلاديش؟ اطّلع على معلومات الشحن الرسمية في')}{' '}
+                <a href={BIMAN_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900 dark:text-sky-300">
+                  biman-airlines.com
+                </a>.
+              </p>
+            </form>
+
+            <div className="lg:col-span-6">
+              <h3 className="text-lg font-bold text-slate-950 dark:text-white">{t('How cargo works', 'كيف يعمل الشحن')}</h3>
+              <ol className="mt-5 space-y-0">
+                {[
+                  { title: t('Enquiry', 'الاستفسار'), body: t('Send the form above or message us with route, weight and contents.', 'أرسل النموذج أعلاه أو راسلنا بالخط والوزن والمحتويات.') },
+                  { title: t('Quote', 'عرض السعر'), body: t('We reply with the price and the next available flight — no surprises later.', 'نرد بالسعر وأقرب رحلة متاحة — دون مفاجآت لاحقاً.') },
+                  { title: t('Drop-off', 'التسليم'), body: t('Bring your parcel to Fresh Basket Supermarket; we check, weigh and pack it with you.', 'أحضر طردك إلى سوبرماركت فريش باسكت؛ نفحصه ونزنه ونغلفه معك.') },
+                  { title: t('Airway bill', 'بوليصة الشحن'), body: t('You receive the airway bill number to track your shipment.', 'تستلم رقم بوليصة الشحن لتتبع شحنتك.') },
+                  { title: t('Delivery', 'التسليم النهائي'), body: t('Your cargo arrives at destination for collection or onward delivery as arranged.', 'تصل شحنتك إلى الوجهة للاستلام أو التوصيل كما تم الاتفاق.') },
+                ].map((step, i) => (
+                  <li key={step.title} className="flex gap-4 border-t border-slate-200 py-4 first:border-t-0 dark:border-slate-800">
+                    <span className="font-mono text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                      <p className="font-bold text-slate-950 dark:text-white">{step.title}</p>
+                      <p className="mt-0.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{step.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
+                  <p className="flex items-center gap-2 font-bold text-emerald-900 dark:text-emerald-200">
+                    <Check className="h-4 w-4" aria-hidden="true" /> {t('Usually accepted', 'مقبول عادة')}
+                  </p>
+                  <ul className="mt-2 list-disc space-y-1 ps-5 text-sm leading-relaxed text-emerald-900/80 dark:text-emerald-100/80">
+                    <li>{t('Personal effects & garments', 'أغراض شخصية وملابس')}</li>
+                    <li>{t('Documents', 'مستندات')}</li>
+                    <li>{t('Packaged, non-perishable food', 'أغذية مغلفة غير قابلة للتلف')}</li>
+                    <li>{t('Declared electronics', 'إلكترونيات مُعلنة')}</li>
+                  </ul>
+                </div>
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
+                  <p className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-200">
+                    <AlertTriangle className="h-4 w-4" aria-hidden="true" /> {t('Restrictions', 'قيود')}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-amber-900/80 dark:text-amber-100/80">
+                    {t(
+                      'No dangerous goods: flammables, gases, loose lithium batteries, or anything prohibited by the airline or customs. Always declare batteries and electronics so they are packed and labelled correctly.',
+                      'لا مواد خطرة: قابلة للاشتعال أو غازات أو بطاريات ليثيوم سائبة أو أي شيء تحظره شركة الطيران أو الجمارك. أعلن دائماً عن البطاريات والإلكترونيات لتُغلف وتُعلّم بشكل صحيح.'
+                    )}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <SectorSamples sector="travel" />
-
-      {/* Services */}
-      <section className="py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-sky-700 dark:text-sky-300">
-            <span className="h-px w-8 bg-orange-500" aria-hidden="true" />
-            {ar ? 'ماذا نرتب' : 'What we arrange'}
-          </p>
-          <h2 className="mt-5 text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white">
-            {ar ? 'خدمات السفر' : 'Travel services'}
-          </h2>
-
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-x-14">
-            {services.map((s, i) => (
-              <article key={s.title} className="border-t-2 border-slate-900 dark:border-slate-100 py-7 grid grid-cols-[3rem_1fr] gap-x-4">
-                <span className="font-mono text-sm font-semibold text-orange-600 dark:text-orange-400 tabular-nums pt-1">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-950 dark:text-white">{s.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{s.body}</p>
-                </div>
+      {/* ---------- 5. Destinations ---------- */}
+      <section className="section-y bg-slate-50 dark:bg-navy-950/60">
+        <div className="container-site">
+          <SectionHead
+            eyebrow={t('Destinations', 'الوجهات')}
+            title={t('Where do you want to travel?', 'إلى أين تريد السفر؟')}
+            lead={t('Our core routes serve Bangladesh, India, Pakistan and the Philippines — and many other countries on request.', 'خطوطنا الأساسية تخدم بنغلاديش والهند وباكستان والفلبين — ودولاً كثيرة أخرى عند الطلب.')}
+          />
+          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {destinations.map((d) => (
+              <article key={d.code} className="card card-hover flex flex-col p-6">
+                <span className="inline-flex w-fit rounded-md bg-[#082f49] px-2.5 py-1 font-mono text-sm font-bold tracking-widest text-white">{d.code}</span>
+                <h3 className="mt-4 text-lg font-bold text-slate-950 dark:text-white">{d.name}</h3>
+                <p className="mt-1 text-sm font-medium text-sky-700 dark:text-sky-300" dir="ltr">{d.cities}</p>
+                <p className="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{d.note}</p>
+                <a href={wa(`Hello FIAUS Travel Agency, I want to travel to ${d.name}.`)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200">
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {t('Ask about this route', 'اسأل عن هذا الخط')}
+                </a>
               </article>
             ))}
           </div>
 
-          {/* How it works */}
-          <div className="mt-20 border border-slate-200 dark:border-slate-800 px-6 py-10 sm:px-10">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div>
-                <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
-                  {ar ? 'كيف نعمل؟' : 'How it works'}
-                </h3>
-                <p className="mt-2 text-slate-600 dark:text-slate-300">
-                  {ar ? 'أربع خطوات بسيطة من أول رسالة إلى الإقلاع.' : 'Four simple steps from your first message to takeoff.'}
-                </p>
-              </div>
-              <button
-                onClick={onOpenStartProject}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md font-semibold text-white bg-sky-700 hover:bg-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900 transition-colors"
-              >
-                {ar ? 'ابدأ التخطيط' : 'Start planning'} <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-            <ol className="mt-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-8">
-              {steps.map((s, i) => (
-                <li key={s} className="border-t border-slate-300 dark:border-slate-700 pt-5">
-                  <span className="font-mono text-sm font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
-                    {ar ? `الخطوة ${i + 1}` : `Step ${i + 1}`}
-                  </span>
-                  <p className="mt-2 font-medium leading-relaxed text-slate-800 dark:text-slate-100">{s}</p>
+          <div className="card mt-8 p-6 sm:p-8">
+            <h3 className="font-bold text-slate-950 dark:text-white">{t('Popular routes — live fares on Wego', 'خطوط شائعة — أسعار مباشرة على Wego')}</h3>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {t('Opens the live fare page for that route; choose your dates there, then let FIAUS confirm your booking.', 'يفتح صفحة الأسعار المباشرة لذلك الخط؛ اختر مواعيدك هناك ثم دع فياوس تؤكد حجزك.')}
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {popularRoutes.map(([a, b]) => (
+                <li key={`${a}-${b}`}>
+                  <a
+                    href={wegoRoute(a, b)} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-500 hover:text-sky-800 dark:border-slate-700 dark:text-slate-100 dark:hover:border-sky-500 dark:hover:text-sky-300"
+                  >
+                    <span dir="ltr">{airportByCode(a)?.city} {a} → {airportByCode(b)?.city} {b}</span>
+                    <ExternalLink className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  </a>
                 </li>
               ))}
-            </ol>
+            </ul>
+            <p className="mt-5 flex flex-wrap items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <span className="font-semibold text-slate-800 dark:text-slate-100">{t('Also serving:', 'نخدم أيضاً:')}</span>
+              {['AE', 'QA', 'KW', 'OM', 'EG', 'NP', 'LK', 'ID', 'MY', 'GB', 'US'].map((c) => (
+                <span key={c} className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-navy-900 dark:text-slate-300">{c}</span>
+              ))}
+              <span>{t('and many other countries…', 'ودولاً كثيرة أخرى…')}</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- 7. Posters ---------- */}
+      <section className="section-y">
+        <div className="container-site">
+          <SectionHead
+            eyebrow={t('FIAUS Travel Agency', 'وكالة فياوس للسفر')}
+            title={t('Ticket or cargo — one desk', 'تذكرة أو شحن — مكتب واحد')}
+            lead={t('Your ticket and cargo, all solutions under one roof at Fresh Basket Supermarket.', 'تذكرتك وشحنك، كل الحلول تحت سقف واحد في سوبرماركت فريش باسكت.')}
+          />
+          <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2">
+            {[
+              {
+                src: '/assets/travel/poster-1.jpg',
+                alt: t(
+                  'FIAUS Travel Agency poster: Air Ticket, Cargo Service and Worldwide Ticketing to Bangladesh, India, Pakistan, Philippines and many other countries. Fly Smarter. Ship Faster.',
+                  'ملصق وكالة فياوس للسفر: تذاكر طيران وخدمة شحن وتذاكر حول العالم إلى بنغلاديش والهند وباكستان والفلبين ودول كثيرة أخرى.'
+                ),
+                caption: t('Air Ticket · Cargo Service · Worldwide Ticketing', 'تذاكر طيران · خدمة شحن · تذاكر حول العالم'),
+              },
+              {
+                src: '/assets/travel/poster-2.jpg',
+                alt: t(
+                  'FIAUS Travel Agency poster: Where do you want to travel? Bangladesh, India, Pakistan, Philippines and many other countries. Your ticket and cargo — all solutions under one roof.',
+                  'ملصق وكالة فياوس للسفر: إلى أين تريد السفر؟ بنغلاديش والهند وباكستان والفلبين ودول كثيرة أخرى. تذكرتك وشحنك تحت سقف واحد.'
+                ),
+                caption: t('Where do you want to travel?', 'إلى أين تريد السفر؟'),
+              },
+            ].map((p) => (
+              <figure key={p.src} className="card overflow-hidden">
+                <img src={p.src} alt={p.alt} width="900" height="1205" loading="lazy" decoding="async" className="h-auto w-full" />
+                <figcaption className="border-t border-slate-200 px-5 py-3.5 text-sm font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200">
+                  {p.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- 6a. Why FIAUS ---------- */}
+      <section className="section-y bg-[#082f49] text-white">
+        <div className="container-site">
+          <p className="flex items-center gap-3 text-eyebrow uppercase text-amber-300">
+            <span className="h-px w-8 bg-amber-400" aria-hidden="true" />
+            {t('Why FIAUS', 'لماذا فياوس')}
+          </p>
+          <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-h2">
+            {t('A real desk, real people, honest dealing', 'مكتب حقيقي وأناس حقيقيون وتعامل صادق')}
+          </h2>
+          <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: MapPin, title: t('Walk in, talk to us', 'زرنا وتحدث معنا'), body: t('Find us inside Fresh Basket Supermarket — book your ticket or drop your cargo while you shop.', 'جدنا داخل سوبرماركت فريش باسكت — احجز تذكرتك أو سلّم شحنتك أثناء تسوقك.') },
+              { icon: BadgeCheck, title: t('Personally confirmed', 'تأكيد شخصي'), body: t('Every booking is checked and confirmed by a person before it is issued — names, dates, baggage.', 'كل حجز يُفحص ويُؤكد من شخص قبل إصداره — الأسماء والمواعيد والأمتعة.') },
+              { icon: Ticket, title: t('Ticket + cargo together', 'التذكرة والشحن معاً'), body: t('Fly home and ship your extra luggage as cargo from the same desk, in one visit.', 'سافر إلى بلدك واشحن أمتعتك الزائدة من نفس المكتب في زيارة واحدة.') },
+              { icon: MessageCircle, title: t('One message away', 'رسالة واحدة تفصلك'), body: t('WhatsApp us your route or parcel details and get a clear answer — no call centres, no queues.', 'راسلنا على واتساب بخطك أو تفاصيل طردك واحصل على إجابة واضحة — دون مراكز اتصال أو انتظار.') },
+            ].map(({ icon: Icon, title, body }) => (
+              <div key={title} className="border-t border-sky-200/25 pt-6">
+                <Icon className="h-6 w-6 text-amber-300" aria-hidden="true" />
+                <h3 className="mt-4 font-bold">{title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-sky-50/80">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <SectorSamples sector="travel" />
+
+      {/* ---------- 6b. FAQ ---------- */}
+      <section className="section-y bg-slate-50 dark:bg-navy-950/60">
+        <div className="container-site">
+          <SectionHead
+            eyebrow={t('Questions', 'الأسئلة')}
+            title={t('Frequently asked questions', 'الأسئلة الشائعة')}
+          />
+          <div className="mx-auto mt-10 max-w-3xl divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-navy-850">
+            {faqs.map((f, i) => {
+              const open = openFaq === i;
+              return (
+                <div key={f.q}>
+                  <h3>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={`travel-faq-panel-${i}`}
+                      id={`travel-faq-button-${i}`}
+                      onClick={() => setOpenFaq(open ? -1 : i)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start font-bold text-slate-950 transition-colors hover:text-sky-800 dark:text-white dark:hover:text-sky-300 sm:px-6"
+                    >
+                      {f.q}
+                      <ChevronDown className={`h-5 w-5 shrink-0 text-sky-700 transition-transform dark:text-sky-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    </button>
+                  </h3>
+                  {open && (
+                    <div id={`travel-faq-panel-${i}`} role="region" aria-labelledby={`travel-faq-button-${i}`} className="px-5 pb-5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300 sm:px-6">
+                      {f.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- 6c. Contact ---------- */}
+      <section className="section-y">
+        <div className="container-site">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <TravelLogo className="h-20 w-auto text-[#0b2a5b] dark:text-white" />
+              <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+                {t('Start with one message', 'ابدأ برسالة واحدة')}
+              </h2>
+              <p className="mt-3 max-w-md leading-relaxed text-slate-600 dark:text-slate-300">
+                {t(
+                  'Tell us where you want to go — or what you want to ship — and FIAUS Travel Agency will take it from there.',
+                  'أخبرنا إلى أين تريد الذهاب — أو ماذا تريد أن تشحن — ووكالة فياوس للسفر تتولى الباقي.'
+                )}
+              </p>
+              <a href={wa('Hello FIAUS Travel Agency, I want to enquire about a ticket / cargo.')} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center justify-center gap-2 rounded-lg bg-[#128c4a] px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#0f7a3f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#128c4a] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900">
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {t('Chat on WhatsApp', 'تحدث على واتساب')}
+              </a>
+            </div>
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+              {contactItems.map(({ icon: Icon, label, value, href }) => {
+                const inner = (
+                  <>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-sky-100 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">{label}</span>
+                      <span className="block break-words font-semibold text-slate-950 dark:text-white" dir={value.includes('@') || value.startsWith('+') ? 'ltr' : undefined}>{value}</span>
+                    </span>
+                  </>
+                );
+                const cls = 'card flex items-center gap-4 p-5';
+                return (
+                  <li key={label}>
+                    {href ? (
+                      <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`${cls} card-hover h-full`}>{inner}</a>
+                    ) : (
+                      <div className={`${cls} h-full`}>{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
       </section>
