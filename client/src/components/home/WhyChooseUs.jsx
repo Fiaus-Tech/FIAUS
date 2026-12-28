@@ -33,7 +33,7 @@ export default function WhyChooseUs() {
     <section className="py-16 sm:py-20 bg-white dark:bg-navy-900 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-[11px] font-semibold tracking-[0.32em] uppercase text-brand-700 dark:text-gold-300">
+          <p className="text-[11px] font-semibold tracking-[0.32em] uppercase text-brand-700 dark:text-brand-300">
             {ar ? 'لماذا فياوس تك' : 'Why FIAUS Tech'}
           </p>
           <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
@@ -43,7 +43,7 @@ export default function WhyChooseUs() {
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
           {points.map(({ icon: Icon, title, body }) => (
             <div key={title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-navy-850/70 p-7">
-              <span className="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-950 border border-brand-100 dark:border-brand-800 text-brand-700 dark:text-gold-300 flex items-center justify-center">
+              <span className="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-950 border border-brand-100 dark:border-brand-800 text-brand-700 dark:text-brand-300 flex items-center justify-center">
                 <Icon className="w-5 h-5" />
               </span>
               <h3 className="mt-4 font-bold text-slate-950 dark:text-white">{title}</h3>

@@ -1,7 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { ArrowUpRight, CheckCircle2, Globe, Smartphone, MonitorSmartphone } from 'lucide-react';
+import { ArrowUpRight, Bot, CheckCircle2, Cloud, Code2, Globe, Palette, ShoppingBag, Smartphone } from 'lucide-react';
+
+const CUBE = 210;
+const HALF = CUBE / 2;
 
 export default function HeroSection({ onOpenStartProject }) {
   const { language, isRTL } = useLanguage();
@@ -11,43 +14,56 @@ export default function HeroSection({ onOpenStartProject }) {
     ? ['مواقع وتطبيقات مصممة خصيصاً، لا قوالب جاهزة', 'عربي / إنجليزي مع دعم RTL كامل', 'من الفكرة إلى الإطلاق والدعم']
     : ['Custom websites & apps — no generic templates', 'English / Arabic with full RTL support', 'From idea to launch and ongoing support'];
 
+  const faces = [
+    { icon: Globe, label: ar ? 'مواقع' : 'Websites', transform: `rotateY(0deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(99,102,241,0.92), rgba(67,56,202,0.92))' },
+    { icon: Smartphone, label: ar ? 'تطبيقات' : 'Apps', transform: `rotateY(90deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(139,92,246,0.92), rgba(109,40,217,0.92))' },
+    { icon: ShoppingBag, label: ar ? 'تجارة إلكترونية' : 'E-commerce', transform: `rotateY(180deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(59,130,246,0.92), rgba(37,99,235,0.92))' },
+    { icon: Bot, label: ar ? 'ذكاء اصطناعي' : 'AI Solutions', transform: `rotateY(270deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(34,211,238,0.90), rgba(8,145,178,0.92))' },
+    { icon: Palette, label: 'UI / UX', transform: `rotateX(90deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(217,70,239,0.88), rgba(162,28,175,0.90))' },
+    { icon: Cloud, label: ar ? 'سحابة' : 'Cloud', transform: `rotateX(-90deg) translateZ(${HALF}px)`, bg: 'linear-gradient(150deg, rgba(129,140,248,0.92), rgba(79,70,229,0.92))' },
+  ];
+
   return (
-    <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20 bg-white dark:bg-navy-900 transition-colors">
+    <section className="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-24 bg-[#f6f7ff] dark:bg-navy-900 transition-colors">
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ background: 'radial-gradient(ellipse 60% 50% at 80% 20%, rgba(20,97,111,0.12) 0%, rgba(20,97,111,0) 60%), radial-gradient(ellipse 45% 40% at 10% 85%, rgba(198,160,92,0.12) 0%, rgba(198,160,92,0) 60%)' }}
+        style={{
+          background:
+            'radial-gradient(ellipse 55% 45% at 82% 18%, rgba(139,92,246,0.20) 0%, rgba(139,92,246,0) 60%), radial-gradient(ellipse 45% 40% at 8% 88%, rgba(34,211,238,0.16) 0%, rgba(34,211,238,0) 60%), radial-gradient(ellipse 35% 30% at 45% 45%, rgba(99,102,241,0.10) 0%, rgba(99,102,241,0) 65%)',
+        }}
       />
+      <div className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-50" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
           <div className="lg:col-span-6">
-            <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-brand-700 dark:text-gold-300">
-              <span className="w-2 h-2 rounded-full bg-brand-600 dark:bg-gold-400 animate-pulse" />
+            <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-brand-700 dark:text-brand-300">
+              <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse" />
               {ar ? 'فياوس تك — تطوير مواقع وتطبيقات' : 'FIAUS Tech — Website & App Development'}
             </p>
             <h1 className="mt-6 text-4xl sm:text-5xl xl:text-[3.4rem] font-extrabold leading-[1.12] tracking-tight text-slate-950 dark:text-white">
               {ar ? (
-                <>نصمم ونبني <span className="text-brand-600 dark:text-gold-300">مواقع وتطبيقات</span> تنمّي عملك</>
+                <>نصمم ونبني <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-violet-500 to-cyan-400">مواقع وتطبيقات</span> تنمّي عملك</>
               ) : (
-                <>We design &amp; build <span className="text-brand-600 dark:text-gold-300">websites and apps</span> that grow your business</>
+                <>We design &amp; build <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-violet-500 to-cyan-400">websites and apps</span> that grow your business</>
               )}
             </h1>
             <p className="mt-6 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">
               {ar
-                ? 'شركة تطوير حديثة للمواقع وتطبيقات الويب والجوال — سريعة، أنيقة، ومبنية على مقاس عملك. وتحت مظلة فياوس قطاعات متخصصة: أنظمة نقاط البيع، السفر، والنشر.'
+                ? 'شركة تطوير حديثة للمواقع وتطبيقات الويب والجوال — سريعة، ذكية، ومبنية على مقاس عملك. وتحت مظلة فياوس قطاعات متخصصة: أنظمة نقاط البيع، السفر، والنشر.'
                 : 'A modern development company for websites, web apps and mobile apps — fast, smart and built around your business. Under the FIAUS umbrella sit specialist sectors: POS systems, travel, and publishing.'}
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3.5">
               <button
                 onClick={onOpenStartProject}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-md hover:shadow-glow transition-all"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-600 to-violet-600 hover:from-brand-500 hover:to-violet-500 shadow-lg shadow-brand-600/25 transition-all"
               >
                 {ar ? 'ابدأ مشروعك' : 'Start a project'}
                 <ArrowUpRight className={`w-4 h-4 ${isRTL ? '-scale-x-100' : ''}`} />
               </button>
               <Link
                 to="/projects"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-slate-800 dark:text-slate-100 bg-slate-100/80 dark:bg-navy-800/80 hover:bg-slate-200 dark:hover:bg-navy-800 border border-slate-200 dark:border-slate-700/80 transition-all"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-slate-800 dark:text-slate-100 bg-white/80 dark:bg-navy-800/80 hover:bg-white dark:hover:bg-navy-800 border border-slate-200 dark:border-slate-700/80 shadow-sm transition-all"
               >
                 {ar ? 'شاهد أعمالنا' : 'See our work'}
               </Link>
@@ -56,58 +72,44 @@ export default function HeroSection({ onOpenStartProject }) {
             <ul className="mt-9 space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
               {proof.map((item) => (
                 <li key={item} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-brand-600 dark:text-gold-400 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
                   {item}
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Device showcase */}
-          <div className="lg:col-span-6 relative">
-            <div className="relative rounded-2xl bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 shadow-[0_32px_70px_rgba(4,34,42,0.18)] overflow-hidden">
-              <div className="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="w-3 h-3 rounded-full bg-rose-400" />
-                <span className="w-3 h-3 rounded-full bg-amber-400" />
-                <span className="w-3 h-3 rounded-full bg-emerald-400" />
-                <span className="ml-3 flex-1 max-w-xs text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-navy-800 rounded-md px-3 py-1.5 truncate">www.fiaus.com</span>
-              </div>
-              <div className="p-6 sm:p-8" style={{ background: 'linear-gradient(155deg, #07303a 0%, #04222a 55%, #02141a 100%)' }}>
-                <p className="text-[10px] tracking-[0.3em] uppercase text-[#d8c49a]">FIAUS Tech</p>
-                <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#f6efdd] leading-tight">
-                  {ar ? 'موقعك القادم يبدأ هنا' : 'Your next website starts here'}
-                </p>
-                <div className="mt-6 grid grid-cols-3 gap-3">
-                  {[
-                    { icon: Globe, l: ar ? 'مواقع' : 'Websites' },
-                    { icon: MonitorSmartphone, l: ar ? 'تطبيقات ويب' : 'Web Apps' },
-                    { icon: Smartphone, l: ar ? 'تطبيقات جوال' : 'Mobile Apps' },
-                  ].map(({ icon: Icon, l }) => (
-                    <div key={l} className="rounded-xl bg-white/5 border border-white/10 px-3 py-4 text-center">
-                      <Icon className="w-5 h-5 mx-auto text-[#e2c484]" />
-                      <p className="mt-2 text-xs font-semibold text-[#e8e2d2]">{l}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-5 space-y-2">
-                  <div className="h-2 rounded-full bg-white/15 w-3/4" />
-                  <div className="h-2 rounded-full bg-white/10 w-1/2" />
-                </div>
+          {/* 3D animated scene */}
+          <div className="lg:col-span-6 relative flex items-center justify-center min-h-[380px] sm:min-h-[440px]">
+            <div className="pointer-events-none absolute w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] rounded-full border border-dashed border-brand-300/50 dark:border-brand-700/50 fiaus-orbit" />
+            <div className="pointer-events-none absolute w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] rounded-full bg-gradient-to-tr from-brand-500/15 via-violet-500/15 to-cyan-400/15 blur-2xl" />
+
+            <div className="fiaus-scene relative" style={{ width: CUBE, height: CUBE }}>
+              <div className="fiaus-cube relative w-full h-full">
+                {faces.map(({ icon: Icon, label, transform, bg }) => (
+                  <div
+                    key={label}
+                    className="fiaus-face text-white shadow-2xl"
+                    style={{ transform, background: bg, border: '1px solid rgba(255,255,255,0.35)' }}
+                  >
+                    <Icon className="w-10 h-10" strokeWidth={1.6} />
+                    <span className="text-sm font-bold tracking-wide">{label}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="absolute -bottom-7 -left-2 sm:left-6 w-28 sm:w-32 rounded-[1.4rem] bg-slate-950 border border-slate-700 shadow-[0_24px_50px_rgba(0,0,0,0.4)] p-2 rotate-[-4deg]">
-              <div className="rounded-[1.1rem] overflow-hidden" style={{ background: 'linear-gradient(170deg, #0d4f5c, #04222a)' }}>
-                <div className="px-3 pt-4 pb-3">
-                  <p className="text-[8px] tracking-[0.25em] uppercase text-[#d8c49a]">FIAUS App</p>
-                  <p className="mt-1.5 text-[13px] font-bold text-white leading-snug">{ar ? 'تطبيقك في جيب عميلك' : 'Your app in your customer’s pocket'}</p>
-                  <div className="mt-3 space-y-1.5">
-                    <div className="h-1.5 rounded-full bg-white/25 w-4/5" />
-                    <div className="h-1.5 rounded-full bg-white/15 w-3/5" />
-                    <div className="h-5 rounded-md bg-gradient-to-b from-[#e6c98c] to-[#c6a05c] w-2/3 mt-2.5" />
-                  </div>
-                </div>
-              </div>
+            <div className="fiaus-float absolute top-2 left-0 sm:left-6 flex items-center gap-2.5 rounded-2xl bg-white/90 dark:bg-navy-850/90 backdrop-blur border border-slate-200/80 dark:border-slate-700/60 shadow-lg px-4 py-3">
+              <span className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-300 flex items-center justify-center">
+                <Code2 className="w-4 h-4" />
+              </span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{ar ? 'كود نظيف وسريع' : 'Clean, fast code'}</span>
+            </div>
+            <div className="fiaus-float-slow absolute bottom-2 right-0 sm:right-4 flex items-center gap-2.5 rounded-2xl bg-white/90 dark:bg-navy-850/90 backdrop-blur border border-slate-200/80 dark:border-slate-700/60 shadow-lg px-4 py-3">
+              <span className="w-8 h-8 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-300 flex items-center justify-center">
+                <Smartphone className="w-4 h-4" />
+              </span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{ar ? 'ويب + جوال' : 'Web + Mobile'}</span>
             </div>
           </div>
         </div>

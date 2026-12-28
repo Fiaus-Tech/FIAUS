@@ -43,7 +43,7 @@ export default function PackagesSection({ onOpenStartProject }) {
     <section className="py-16 sm:py-20 bg-slate-50 dark:bg-navy-900/60 border-y border-slate-200/70 dark:border-slate-800/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-[11px] font-semibold tracking-[0.32em] uppercase text-brand-700 dark:text-gold-300">
+          <p className="text-[11px] font-semibold tracking-[0.32em] uppercase text-brand-700 dark:text-brand-300">
             {ar ? 'باقات التطوير' : 'Development packages'}
           </p>
           <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
@@ -62,35 +62,35 @@ export default function PackagesSection({ onOpenStartProject }) {
               key={name}
               className={
                 featured
-                  ? 'relative flex flex-col rounded-2xl p-7 text-white shadow-xl border border-[#c6a05c]/40'
+                  ? 'relative flex flex-col rounded-2xl p-7 text-white shadow-xl border border-brand-400/40'
                   : 'relative flex flex-col rounded-2xl p-7 bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-800 shadow-sm'
               }
-              style={featured ? { background: 'linear-gradient(180deg, #07303a, #04222a)' } : undefined}
+              style={featured ? { background: 'linear-gradient(180deg, #312e81, #1e1b4b)' } : undefined}
             >
               {featured && (
-                <span className="absolute -top-3 left-6 text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-gradient-to-b from-[#e6c98c] to-[#c6a05c] text-[#231a08]">
+                <span className="absolute -top-3 left-6 text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-gradient-to-r from-cyan-400 to-brand-500 text-white">
                   {ar ? 'الأكثر طلباً' : 'Most requested'}
                 </span>
               )}
-              <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${featured ? 'bg-white/10 text-[#e2c484]' : 'bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-gold-300 border border-brand-100 dark:border-brand-800'}`}>
+              <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${featured ? 'bg-white/10 text-cyan-300' : 'bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 border border-brand-100 dark:border-brand-800'}`}>
                 <Icon className="w-5 h-5" />
               </span>
-              <h3 className={`mt-5 text-xl font-bold ${featured ? 'text-[#f6efdd]' : 'text-slate-950 dark:text-white'}`}>{name}</h3>
-              <p className={`mt-1 text-sm ${featured ? 'text-[#d9e2e0]/80' : 'text-slate-500 dark:text-slate-400'}`}>{who}</p>
+              <h3 className={`mt-5 text-xl font-bold ${featured ? 'text-white' : 'text-slate-950 dark:text-white'}`}>{name}</h3>
+              <p className={`mt-1 text-sm ${featured ? 'text-indigo-100/80' : 'text-slate-500 dark:text-slate-400'}`}>{who}</p>
               <ul className="mt-5 space-y-2.5 text-sm flex-1">
                 {items.map((item) => (
-                  <li key={item} className={`flex items-start gap-2.5 ${featured ? 'text-[#e8e2d2]' : 'text-slate-700 dark:text-slate-200'}`}>
-                    <Check className="w-4 h-4 mt-0.5 shrink-0 text-[#c6a05c]" />
+                  <li key={item} className={`flex items-start gap-2.5 ${featured ? 'text-indigo-50' : 'text-slate-700 dark:text-slate-200'}`}>
+                    <Check className="w-4 h-4 mt-0.5 shrink-0 text-cyan-400" />
                     {item}
                   </li>
                 ))}
               </ul>
-              <p className={`mt-5 text-xs font-semibold ${featured ? 'text-[#d8c49a]' : 'text-slate-500 dark:text-slate-400'}`}>{time}</p>
+              <p className={`mt-5 text-xs font-semibold ${featured ? 'text-cyan-200' : 'text-slate-500 dark:text-slate-400'}`}>{time}</p>
               <button
                 onClick={onOpenStartProject}
                 className={
                   featured
-                    ? 'mt-4 w-full py-3 rounded-xl font-semibold text-[#231a08] bg-gradient-to-b from-[#e6c98c] to-[#c6a05c] hover:from-[#efd49c] hover:to-[#d3ae6b] transition-all'
+                    ? 'mt-4 w-full py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-500 to-violet-500 hover:from-brand-400 hover:to-violet-400 transition-all'
                     : 'mt-4 w-full py-3 rounded-xl font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-colors'
                 }
               >
