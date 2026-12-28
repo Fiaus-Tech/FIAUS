@@ -117,6 +117,16 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/pos" className="text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                  {language === 'ar' ? 'نظام نقاط البيع' : 'POS System'}
+                </Link>
+              </li>
+              <li>
+                <Link to="/travel" className="text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                  {language === 'ar' ? 'وكالة السفر' : 'Travel Agency'}
+                </Link>
+              </li>
+              <li>
                 <Link to="/publications" className="text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
                   {language === 'ar' ? 'المنشورات' : 'Publications'}
                 </Link>
