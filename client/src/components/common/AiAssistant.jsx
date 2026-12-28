@@ -44,8 +44,8 @@ function answerFor(raw, ar) {
   if (has('book', 'publication', 'novel', 'ojonma', 'অজন্মা', 'বই', 'কিতাব', 'كتاب', 'رواية')) {
     return {
       text: ar
-        ? 'منشورات فياوس تنشر الكتب على موقعنا. رواية «অজন্মা জীবনের ময়নাতদন্ত» بجزأيها الأول (169 صفحة) والثاني (124 صفحة) متاحة للقراءة والتحميل مجاناً.'
-        : 'FIAUS Publication publishes books on this site. Fahad’s novel “অজন্মা জীবনের ময়নাতদন্ত” — first volume (169 pages) and second volume (124 pages) — is free to read and download.',
+        ? 'منشورات فياوس تنشر الكتب على موقعنا. رواية «অজন্মা জীবনের ময়নাতদন্ত» بجزأيها الأول والثاني متاحة للقراءة والتحميل مجاناً.'
+        : 'FIAUS Publication publishes books on this site. Fahad’s novel “অজন্মা জীবনের ময়নাতদন্ত”, in two volumes, is free to read and download.',
       link: { to: '/publications', label: ar ? 'صفحة المنشورات' : 'Open publications' },
     };
   }

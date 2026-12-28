@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -7,19 +7,12 @@ import {
   Check,
   Globe,
   LayoutDashboard,
-  Lock,
-  Palette,
-  ShoppingBag,
   Smartphone,
 } from 'lucide-react';
 
-const CUBE = 104;
-const HALF = CUBE / 2;
-
-// FIAUS Tech homepage hero: the development company is unmistakable —
-// identity chip, real project screenshots in a browser frame, the 3D
-// service cube as a depth layer, and live-proof cards. Specialist
-// sectors get their own gateway cards immediately below (SectorsSection).
+// FIAUS Tech homepage hero: clean copy beside a premium interactive
+// 3D scene (orbiting service panels around a layered core). No project
+// photos, no stats. Sectors get gateway cards below (SectorsSection).
 export default function HeroSection({ onOpenStartProject }) {
   const { language, isRTL } = useLanguage();
   const ar = language === 'ar';
@@ -35,17 +28,37 @@ export default function HeroSection({ onOpenStartProject }) {
         'A clear quote before work starts, and support after launch',
       ];
 
-  // Flat solid faces in the brand/ink family — depth from shade, not gradient.
-  const faces = [
-    { icon: Globe, label: ar ? 'مواقع' : 'Websites', transform: `rotateY(0deg) translateZ(${HALF}px)`, bg: '#4338ca' },
-    { icon: Smartphone, label: ar ? 'تطبيقات جوال' : 'Mobile Apps', transform: `rotateY(90deg) translateZ(${HALF}px)`, bg: '#101828' },
-    { icon: ShoppingBag, label: ar ? 'تجارة إلكترونية' : 'E-commerce', transform: `rotateY(180deg) translateZ(${HALF}px)`, bg: '#3730a3' },
-    { icon: LayoutDashboard, label: ar ? 'أنظمة ولوحات' : 'Web Systems', transform: `rotateY(270deg) translateZ(${HALF}px)`, bg: '#1d2939' },
-    { icon: Palette, label: 'UI / UX', transform: `rotateX(90deg) translateZ(${HALF}px)`, bg: '#4f46e5' },
-    { icon: Bot, label: ar ? 'ذكاء اصطناعي' : 'AI & Automation', transform: `rotateX(-90deg) translateZ(${HALF}px)`, bg: '#312e81' },
-  ];
-
   const shipped = ['ACC EST', 'Rabiora', 'TECH-GURD', 'CareSync', 'FIAUS POS'];
+  const stageRef = useRef(null);
+  const rafRef = useRef(0);
+  const onStageMove = (e) => {
+    const el = stageRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const y = ((e.clientY - r.top) / r.height) * 2 - 1;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      el.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`);
+      el.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`);
+      el.style.setProperty('--px', x.toFixed(3));
+      el.style.setProperty('--py', y.toFixed(3));
+    });
+  };
+  const onStageLeave = () => {
+    const el = stageRef.current;
+    if (!el) return;
+    el.style.setProperty('--ry', '0deg');
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--px', '0');
+    el.style.setProperty('--py', '0');
+  };
+  const panels = [
+    { icon: Globe, label: ar ? 'مواقع الشركات' : 'Websites', sub: ar ? 'تصميم وبناء' : 'Design & build', cls: 'start-[4%] top-[9%]', depth: 26, delay: '0s', tone: 'bg-brand-600' },
+    { icon: Smartphone, label: ar ? 'تطبيقات الجوال' : 'Mobile Apps', sub: ar ? 'ويب وجوال' : 'Web + mobile', cls: 'end-[4%] top-[16%]', depth: 38, delay: '1.2s', tone: 'bg-cyan-500' },
+    { icon: Bot, label: ar ? 'ذكاء اصطناعي' : 'AI & Automation', sub: ar ? 'مساعد ذكي' : 'Smart assistant', cls: 'start-[6%] bottom-[13%]', depth: 34, delay: '2.1s', tone: 'bg-violet-500' },
+    { icon: LayoutDashboard, label: ar ? 'أنظمة ولوحات' : 'Systems', sub: ar ? 'لوحات تحكم' : 'Dashboards', cls: 'end-[5%] bottom-[11%]', depth: 22, delay: '0.6s', tone: 'bg-emerald-500' },
+  ];
 
   return (
     <section className="relative overflow-hidden bg-paper dark:bg-navy-900">
@@ -109,107 +122,61 @@ export default function HeroSection({ onOpenStartProject }) {
             </ul>
           </div>
 
-          {/* Visual: one clean browser frame, proof row below it.
-              Nothing overlaps text or the screenshot. */}
+          {/* Visual: premium interactive 3D scene — orbiting service
+              panels around a layered core. No photos, no stats. */}
           <div className="lg:col-span-7">
-            <figure className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-panel dark:border-slate-700 dark:bg-navy-850">
-              <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800" dir="ltr">
-                <span className="flex gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                </span>
-                <span className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-navy-900 dark:text-slate-300">
-                  <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span className="truncate">acc-est.vercel.app</span>
-                </span>
-                <span className="ms-auto hidden text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-700 dark:text-brand-300 sm:block">
-                  {ar ? 'مشروع حقيقي' : 'Real project'}
-                </span>
-              </div>
-              <img
-                src="/assets/projects/p1/project.png"
-                alt={ar ? 'لقطة من موقع ACC EST الذي بنته فياوس تك' : 'Screenshot of the ACC EST website built by FIAUS Tech'}
-                width="1600"
-                height="882"
-                loading="eager"
-                decoding="async"
-                className="aspect-[16/10] w-full object-cover object-top"
-              />
-              <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-200 px-4 py-3 dark:border-slate-800">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-                  ACC EST
-                </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  {ar ? 'موقع شركة سعودية — عربي / إنجليزي، يعمل الآن' : 'Saudi corporate website — EN / AR, live now'}
-                </span>
-                <span className="ms-auto text-xs font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-                  {ar ? 'بناء فياوس تك' : 'Built by FIAUS Tech'}
-                </span>
-              </figcaption>
-            </figure>
-
-            {/* Proof + services row: cube in its own card, proof beside it */}
-            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-5">
-              <div className="flex items-center gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-navy-850 sm:col-span-3">
-                <div
-                  className="fiaus-scene mx-4 shrink-0"
-                  style={{ width: CUBE, height: CUBE }}
-                  role="img"
-                  aria-label={ar ? 'مكعب يعرض خدماتنا' : 'A rotating cube showing our services: websites, mobile apps, e-commerce, web systems, UI/UX, and AI automation'}
-                >
-                  <div className="fiaus-cube" aria-hidden="true">
-                    {faces.map(({ icon: Icon, label, transform, bg }) => (
-                      <div key={label} className="fiaus-face text-white" style={{ transform, backgroundColor: bg }}>
-                        <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
-                        <span className="px-2 text-center text-[11px] font-bold leading-snug">{label}</span>
-                      </div>
-                    ))}
+            <div
+              ref={stageRef}
+              onMouseMove={onStageMove}
+              onMouseLeave={onStageLeave}
+              className="hero3d-stage relative aspect-[4/3] overflow-hidden rounded-[28px] border border-brand-900/40 bg-[#0b1026] shadow-panel sm:aspect-[16/10]"
+              role="img"
+              aria-label={ar ? 'مشهد ثلاثي الأبعاد يعرض خدماتنا: مواقع وتطبيقات وذكاء اصطناعي وأنظمة' : 'Interactive 3D scene showing our services: websites, mobile apps, AI and systems'}
+            >
+              <div aria-hidden="true" className="hero3d-grid absolute inset-0" />
+              <div aria-hidden="true" className="absolute -top-24 start-1/4 h-72 w-72 rounded-full bg-brand-600/35 blur-3xl" />
+              <div aria-hidden="true" className="absolute -bottom-28 end-0 h-72 w-72 rounded-full bg-cyan-500/25 blur-3xl" />
+              <div className="hero3d-scene absolute inset-0">
+                {/* Orbit rings */}
+                <div aria-hidden="true" className="hero3d-ring hero3d-ring-a" />
+                <div aria-hidden="true" className="hero3d-ring hero3d-ring-b" />
+                <div aria-hidden="true" className="hero3d-orbit hero3d-orbit-a"><span /></div>
+                <div aria-hidden="true" className="hero3d-orbit hero3d-orbit-b"><span /></div>
+                {/* Layered core */}
+                <div aria-hidden="true" className="hero3d-core">
+                  <div className="hero3d-layer hero3d-layer-3" />
+                  <div className="hero3d-layer hero3d-layer-2" />
+                  <div className="hero3d-layer hero3d-layer-1">
+                    <span className="text-4xl font-black tracking-tight text-white sm:text-5xl">F</span>
+                    <span className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.32em] text-brand-200">FIAUS</span>
                   </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-700 dark:text-brand-300">
-                    {ar ? 'ما نبنيه' : 'What we build'}
-                  </p>
-                  <ul className="mt-2 space-y-1 text-sm font-semibold leading-snug text-slate-800 dark:text-slate-100">
-                    {(ar ? ['مواقع ومتاجر', 'تطبيقات ويب وجوال', 'أنظمة وذكاء اصطناعي'] : ['Websites & stores', 'Web & mobile apps', 'Systems & AI']).map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </div>
+                {/* Floating service panels */}
+                {panels.map(({ icon: Icon, label, sub, cls, depth, delay, tone }) => (
+                  <div
+                    key={label}
+                    aria-hidden="true"
+                    className={`hero3d-panel absolute ${cls} flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-3 shadow-2xl backdrop-blur-md sm:px-4`}
+                    style={{ '--depth': depth, animationDelay: delay }}
+                  >
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tone} text-white shadow-lg sm:h-10 sm:w-10`}>
+                      <Icon className="h-5 w-5" strokeWidth={1.8} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block whitespace-nowrap text-[13px] font-extrabold leading-tight text-white sm:text-sm">{label}</span>
+                      <span className="block whitespace-nowrap text-[11px] font-medium text-slate-300">{sub}</span>
+                    </span>
+                  </div>
+                ))}
               </div>
-              <div className="grid grid-cols-2 gap-5 sm:col-span-2 sm:grid-cols-1">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-navy-850">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
-                    {ar ? 'نظام POS مباشر' : 'Live POS system'}
-                  </p>
-                  <p className="mt-1 text-sm font-extrabold leading-snug text-slate-900 dark:text-white">
-                    15,385 {ar ? 'منتج · بحث أقل من ثانية' : 'products · search under 1s'}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-navy-850">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">CareSync</p>
-                  <p className="mt-1 text-sm font-extrabold text-slate-900 dark:text-white">60 / 60</p>
-                </div>
-              </div>
+              <p className="absolute start-5 top-5 text-[10px] font-extrabold uppercase tracking-[0.28em] text-brand-200/90">
+                {ar ? 'ما نبنيه' : 'What we build'}
+              </p>
+              <p className="absolute bottom-5 end-5 hidden items-center gap-2 text-[11px] font-semibold text-slate-300 sm:flex">
+                <span className="hero3d-dot h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                {ar ? 'عربي / إنجليزي · إطلاق + دعم' : 'EN / AR · Launch + Support'}
+              </p>
             </div>
-
-            {/* Delivery strip */}
-            <dl className="mt-5 grid grid-cols-3 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-white text-center shadow-card dark:divide-slate-800 dark:border-slate-800 dark:bg-navy-850 rtl:divide-x-reverse">
-              {[
-                { dt: ar ? 'اللغات' : 'Languages', dd: ar ? 'عربي / إنجليزي' : 'EN / AR · RTL' },
-                { dt: ar ? 'المنصات' : 'Platforms', dd: ar ? 'ويب + جوال' : 'Web + Mobile' },
-                { dt: ar ? 'التسليم' : 'Delivery', dd: ar ? 'إطلاق + دعم' : 'Launch + Support' },
-              ].map(({ dt, dd }) => (
-                <div key={dt} className="px-3 py-4">
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
-                    {dt}
-                  </dt>
-                  <dd className="mt-1 text-[13px] font-bold text-slate-900 dark:text-white">{dd}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
 

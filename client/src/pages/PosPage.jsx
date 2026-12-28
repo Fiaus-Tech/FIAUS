@@ -20,17 +20,17 @@ export default function PosPage({ onOpenStartProject }) {
   }, []);
 
   const features = [
-    { title: ar ? 'فوترة بالباركود' : 'Barcode billing', body: ar ? 'مسح فوري وبحث بأقل من ثانية حتى مع 15,385 منتجاً.' : 'Instant scanning and sub-second search, even with 15,385 products in the catalogue.' },
+    { title: ar ? 'فوترة بالباركود' : 'Barcode billing', body: ar ? 'مسح فوري وبحث سريع حتى مع كتالوج منتجات كبير.' : 'Instant scanning and fast search, even with a large product catalogue.' },
     { title: ar ? 'بيع دون اتصال' : 'Offline sales', body: ar ? 'الإنترنت انقطع؟ البيع والطباعة يستمران، والمزامنة تلقائياً دون تكرار.' : 'Internet down? Selling and printing continue, then sync automatically with no duplicate bills.' },
     { title: ar ? 'رمز ZATCA' : 'ZATCA QR on every receipt', body: ar ? 'رمز QR متوافق مع متطلبات الفوترة السعودية على كل فاتورة.' : 'Saudi e-invoicing compliant QR code printed on every receipt, new or reprinted.' },
     { title: ar ? 'مخزون وفروع' : 'Inventory & branches', body: ar ? 'مخزون حي عبر الفروع، تنبيهات نقص، وتقارير مبيعات واضحة.' : 'Live stock across branches, low-stock alerts, and sales reports you can read at a glance.' },
     { title: ar ? 'طباعة فورية' : 'Counter-speed checkout', body: ar ? 'F8 للدفع، اختيار نقداً أو بطاقة، وطباعة تلقائية 58/80مم.' : 'F8 to pay, cash or card, automatic 58/80mm receipt printing — built for a busy queue.' },
-    { title: ar ? 'سرعة مجرّبة' : 'Proven speed', body: ar ? 'شاشة الفوترة من 8 ثوانٍ إلى أقل من ثانية في متجر حقيقي.' : 'Billing screen cut from ~8 seconds to under 1 second in a real, trading store.' },
+    { title: ar ? 'مصمم للازدحام' : 'Built for busy counters', body: ar ? 'واجهة بيع سريعة مجرّبة يومياً في متجر حقيقي يعمل فعلياً.' : 'A fast billing screen proven daily in a real, trading store.' },
   ];
 
   const receiptRows = ar
-    ? [['المنتجات', '15,385'], ['البحث والفوترة', '< 1s'], ['الفروع', '2'], ['الدفع', 'F8']]
-    : [['Products', '15,385'], ['Search & bill', '< 1s'], ['Branches', '2'], ['Pay key', 'F8']];
+    ? [['الكتالوج', 'كبير'], ['البحث والفوترة', 'فوري'], ['الفروع', 'متعددة'], ['الدفع', 'F8']]
+    : [['Catalogue', 'Large'], ['Search & bill', 'Instant'], ['Branches', 'Multi-branch'], ['Pay key', 'F8']];
 
   return (
     <main className="bg-white dark:bg-navy-900 transition-colors">
@@ -100,8 +100,8 @@ export default function PosPage({ onOpenStartProject }) {
               </p>
               <ul className="mt-8 flex max-w-xl flex-wrap gap-2">
                 {(ar
-                  ? ['15,385 منتجاً', 'فرعان حيّان', 'بيع دون إنترنت', 'ZATCA على كل فاتورة', 'طباعة 58/80مم']
-                  : ['15,385 products', '2 live branches', 'Sells fully offline', 'ZATCA on every receipt', '58/80mm printing']
+                  ? ['كتالوج كبير', 'فروع متعددة', 'بيع دون إنترنت', 'ZATCA على كل فاتورة', 'طباعة 58/80مم']
+                  : ['Large catalogue', 'Multi-branch', 'Sells fully offline', 'ZATCA on every receipt', '58/80mm printing']
                 ).map((chip) => (
                   <li key={chip} className="rounded-full border border-emerald-200/30 bg-white/[0.06] px-3.5 py-1.5 text-[13px] font-semibold leading-snug text-emerald-50 backdrop-blur-sm transition-colors hover:border-emerald-200/60 hover:bg-white/10">
                     {chip}
@@ -127,7 +127,7 @@ export default function PosPage({ onOpenStartProject }) {
                 <div className="px-5 py-4">
                   <div className="flex items-center gap-2.5 rounded-[10px] border border-emerald-200/15 bg-white/[0.06] px-3.5 py-3 text-sm text-emerald-50/70 shadow-[inset_0_1px_3px_rgba(0,0,0,0.35)]">
                     <Barcode className="h-4 w-4 shrink-0 text-emerald-300" />
-                    <span className="truncate">{ar ? 'امسح الباركود أو ابحث في 15,385 منتجاً…' : 'Scan barcode or search 15,385 products…'}</span>
+                    <span className="truncate">{ar ? 'امسح الباركود أو ابحث في المنتجات…' : 'Scan barcode or search products…'}</span>
                     <span dir="ltr" className="ms-auto shrink-0 rounded bg-emerald-400/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-200">&lt; 1s</span>
                   </div>
                   <ul className="mt-3 divide-y divide-white/[0.07] text-sm">

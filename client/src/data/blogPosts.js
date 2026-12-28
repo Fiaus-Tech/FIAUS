@@ -3,25 +3,25 @@
 export const localBlogPosts = [
   {
     _id: 'local_pos_speed',
-    title: 'From 8 Seconds to Under 1: How We Made Our Supermarket POS Fast',
-    titleAr: 'من 8 ثوانٍ إلى أقل من ثانية: كيف جعلنا نظام نقاط البيع سريعاً',
+    title: 'How We Made Our Supermarket POS Fast',
+    titleAr: 'كيف جعلنا نظام نقاط البيع في سوبرماركتنا سريعاً',
     slug: 'pos-speed-8-seconds-to-1',
     category: 'Retail POS',
     categoryAr: 'نقاط البيع',
-    coverLabel: '8s → <1s',
-    coverSub: 'Billing speed, measured in our own store',
+    coverLabel: 'Fast billing',
+    coverSub: 'Performance lessons from our own store',
     coverAccent: 'emerald',
     tags: ['POS', 'Performance', 'Supermarket'],
     author: { name: 'Fahad Hossain', role: 'Founder, FIAUS Tech' },
-    excerpt: 'Our billing screen took 8 seconds to open with 15,385 products. Here is what was actually slow, and the fixes that brought search and billing under one second.',
-    excerptAr: 'كانت شاشة الفوترة تستغرق 8 ثوانٍ مع 15,385 منتجاً. إليك ما كان بطيئاً فعلاً والإصلاحات التي جعلت البحث والفوترة أقل من ثانية.',
+    excerpt: 'Our billing screen felt slow at a busy counter. Here is what was actually slow, and the fixes that made search and billing feel instant.',
+    excerptAr: 'كانت شاشة الفوترة بطيئة عند كاونتر مزدحم. إليك ما كان بطيئاً فعلاً والإصلاحات التي جعلت البحث والفوترة فوريين.',
     readTime: '4 min read',
     publishedAt: '2026-12-28T00:00:00.000Z',
-    content: `When a queue is waiting, 8 seconds is not a loading time — it is lost customers. Our own supermarket POS had exactly that problem: the billing terminal took around 8 seconds to open, and product search took 2–5 seconds with a catalog of 15,385 products across two branches.
+    content: `When a queue is waiting, a slow billing screen is not a loading time — it is lost customers. Our own supermarket POS had exactly that problem: the terminal was slow to open, and product search lagged behind the cashier across our branches.
 
 The login page was fast. The data was not. Three things were wrong. First, the dashboard was aggregating sales in application code instead of in the database, pulling far more rows than it needed. Second, the app server and the database were on different continents, so every query paid an ocean-crossing delay. Third, the terminal loaded the whole catalog before letting the cashier scan anything.
 
-The fixes were boring and effective: move aggregation into the database with parallel queries and caching, co-locate the server region with the database region, add the missing indexes, and stream the catalog so scanning works immediately. Result: dashboard data under half a second, billing terminal under 0.8 seconds, product search under half a second.
+The fixes were boring and effective: move aggregation into the database with parallel queries and caching, co-locate the server region with the database region, add the missing indexes, and stream the catalog so scanning works immediately. Result: the dashboard, billing terminal and product search all feel instant at the counter.
 
 The lesson we now apply to every client system: measure where the time actually goes before rewriting anything. Most "slow software" is one or two bad queries and a badly placed server — not a bad framework.`,
   },

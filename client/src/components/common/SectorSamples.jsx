@@ -11,8 +11,8 @@ const SAMPLES = {
         name: 'CareSync',
         kind: { en: 'Healthcare booking platform', ar: 'منصة حجز رعاية صحية' },
         body: {
-          en: 'Specialist appointment booking and telehealth with admin dashboard — scored a full 60/60.',
-          ar: 'حجز مواعيد أخصائيين واستشارات عن بعد مع لوحة تحكم — حصلت على 60/60 كاملة.',
+          en: 'Healthcare platform for specialist appointments and telehealth, with an admin dashboard.',
+          ar: 'منصة رعاية صحية لحجز مواعيد الأخصائيين والاستشارات عن بعد، مع لوحة تحكم للإدارة.',
         },
         stack: 'Next.js · TypeScript · MongoDB',
         href: 'https://caresync-specialists.vercel.app',
@@ -56,8 +56,8 @@ const SAMPLES = {
         name: 'FIAUS TECH POS — Live',
         kind: { en: 'Running in our supermarket', ar: 'يعمل في سوبرماركتنا' },
         body: {
-          en: 'The real system, live today: two branches, 15,385 products, barcode billing under one second.',
-          ar: 'النظام الحقيقي يعمل اليوم: فرعان و15,385 منتجاً وفوترة بالباركود بأقل من ثانية.',
+          en: 'The real system, live today in our own supermarket: barcode billing, offline sales and branch inventory.',
+          ar: 'النظام الحقيقي يعمل اليوم في سوبرماركتنا: فوترة بالباركود وبيع دون اتصال ومخزون فروع.',
         },
         stack: 'Next.js · Prisma · MongoDB',
         href: 'https://fiaus-tech-pos.vercel.app/login',
@@ -74,10 +74,10 @@ const SAMPLES = {
       },
       {
         name: { en: 'Speed Case Study', ar: 'دراسة حالة السرعة' },
-        kind: { en: '8s → under 1s', ar: 'من 8 ثوانٍ إلى أقل من ثانية' },
+        kind: { en: 'Performance', ar: 'الأداء' },
         body: {
-          en: 'How we cut billing load from 8 seconds to under 1 on a 15k-product catalog.',
-          ar: 'كيف خفضنا زمن الفوترة من 8 ثوانٍ إلى أقل من ثانية مع كتالوج 15 ألف منتج.',
+          en: 'How we made a busy supermarket billing counter feel instant again.',
+          ar: 'كيف جعلنا كاونتر الفوترة في سوبرماركت مزدحم سريعاً من جديد.',
         },
         stack: 'Performance · Database',
         to: '/blog/pos-speed-8-seconds-to-1',
@@ -141,7 +141,7 @@ const SAMPLES = {
     items: [
       {
         name: 'অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড',
-        kind: { en: 'Full novel · 124 pages', ar: 'رواية كاملة · 124 صفحة' },
+        kind: { en: 'Full novel', ar: 'رواية كاملة' },
         body: {
           en: 'The complete second volume, free to read online or download as PDF.',
           ar: 'الجزء الثاني كاملاً، للقراءة على الموقع أو التحميل PDF مجاناً.',
