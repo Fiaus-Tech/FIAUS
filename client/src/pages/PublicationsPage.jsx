@@ -4,6 +4,8 @@ import { BookOpen, Download, Eye, Feather, FileText, Sparkles } from 'lucide-rea
 
 const BOOK_PDF = '/books/ojonma-second-volume.pdf';
 const BOOK_COVER = '/books/ojonma-second-volume-cover.jpg';
+const BOOK1_PDF = '/books/ojonma-first-volume.pdf';
+const BOOK1_COVER = '/books/ojonma-first-volume-cover.jpg';
 
 const bnSerif = { fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" };
 const bnSans = { fontFamily: "'Hind Siliguri', 'Noto Serif Bengali', sans-serif" };
@@ -29,6 +31,27 @@ const chapters = [
   { n: '১৮', title: 'ফিরে না আসার প্রতিশ্রুতি', page: 109 },
   { n: '১৯', title: 'মৃত্যুর পরও যে জীবন', page: 115 },
   { n: '২০', title: 'অনন্ত অসমাপ্তি', page: 120 },
+];
+
+const chapters1 = [
+  { n: '১', title: 'নথি সংশোধনের কালি', page: 3 },
+  { n: '২', title: 'যে জীবন জন্মায়নি', page: 12 },
+  { n: '৩', title: 'বাবার খাতা', page: 21 },
+  { n: '৪', title: 'মায়ের ছবি', page: 29 },
+  { n: '৫', title: 'আয়নার ওপারের আরশাদ', page: 39 },
+  { n: '৬', title: 'মৃত্যুসনদ', page: 48 },
+  { n: '৭', title: 'মহরীন', page: 57 },
+  { n: '৮', title: 'দুটি কাপ', page: 67 },
+  { n: '৯', title: 'অদৃশ্য বাসিন্দারা', page: 76 },
+  { n: '১০', title: 'তৃতীয় নাম', page: 85 },
+  { n: '১১', title: 'ইদ্রিসের তালিকা', page: 93 },
+  { n: '১২', title: 'স্থগিত শিল্পীজীবন', page: 100 },
+  { n: '১৩', title: 'যে স্মৃতি আমার নয়', page: 109 },
+  { n: '১৪', title: 'দুই দরজা', page: 120 },
+  { n: '১৫', title: 'সাক্ষীরা', page: 131 },
+  { n: '১৬', title: 'বিচারসভা', page: 142 },
+  { n: '১৭', title: 'শেষ সিদ্ধান্ত', page: 152 },
+  { n: '১৮', title: 'এক বছর নীরবতা', page: 161 },
 ];
 
 export default function PublicationsPage() {
@@ -214,6 +237,56 @@ export default function PublicationsPage() {
               <Eye className="w-5 h-5" />
               <span style={bnSans}>পুরো বইটি পড়ুন</span>
             </a>
+          </div>
+        </div>
+      </section>
+
+      
+      {/* First volume */}
+      <section className="py-16 sm:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div className="lg:col-span-4 flex justify-center">
+              <img src={BOOK1_COVER} alt="অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড বইয়ের প্রচ্ছদ" className="w-60 sm:w-72 rounded-r-md rounded-l-sm shadow-2xl ring-1 ring-[#c6a05c]/40" loading="lazy" />
+            </div>
+            <div className="lg:col-span-8 text-center lg:text-left">
+              <p className="text-[11px] font-semibold tracking-[0.35em] uppercase text-[#a8843f] dark:text-[#d8c49a]">FIAUS Publication</p>
+              <h2 style={bnSerif} className="mt-4 text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">অজন্মা জীবনের ময়নাতদন্ত</h2>
+              <p style={bnSerif} className="mt-3 text-xl text-[#a8843f] dark:text-[#e2c484]">প্রথম খণ্ড</p>
+              <p style={bnSerif} className="mt-1 text-lg text-slate-600 dark:text-slate-300">যে জীবন জন্মায়নি</p>
+              <p style={bnSans} className="mt-5 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-400 max-w-2xl mx-auto lg:mx-0">
+                দপ্তরে আরশাদের চাকরি, আয়নার ওপারের আরেক আরশাদ, মায়ের স্থগিত
+                শিল্পীজীবন আর ইদ্রিসের তালিকা থেকে জন্ম নেওয়া এক অদ্ভুত দপ্তর —
+                দ্বিতীয় খণ্ডের আগের গল্প, যেখানে সিদ্ধান্ত হয়: কাউকে ফিরে পাওয়ার
+                জন্য অন্য কাউকে মুছে দেওয়া যাবে না।
+              </p>
+              <p style={bnSerif} className="mt-5 text-lg text-slate-900 dark:text-white">ফাহাদ</p>
+              <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                <a href={BOOK1_PDF} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white bg-[#0a3d47] hover:bg-[#0d4c59] dark:bg-[#c6a05c] dark:text-[#231a08] transition-colors">
+                  <BookOpen className="w-5 h-5" /><span style={bnSans}>এখনই পড়ুন</span>
+                </a>
+                <a href={BOOK1_PDF} download="FIAUS_Ojonma_First_Volume_Fahad.pdf" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-slate-800 dark:text-[#f3e5c3] border border-[#c6a05c]/60 hover:bg-[#c6a05c]/10 transition-colors">
+                  <Download className="w-5 h-5" /><span style={bnSans}>PDF ডাউনলোড</span>
+                </a>
+              </div>
+              <div style={bnSans} className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-sm text-slate-600 dark:text-slate-300">
+                <span className="px-3 py-1.5 rounded-full border border-[#c6a05c]/35">১৬৯ পৃষ্ঠা</span>
+                <span className="px-3 py-1.5 rounded-full border border-[#c6a05c]/35">১৮টি অধ্যায়</span>
+                <span className="px-3 py-1.5 rounded-full border border-[#c6a05c]/35">বাংলা উপন্যাস</span>
+              </div>
+              <ol className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-1 text-left">
+                {chapters1.map((ch) => (
+                  <li key={ch.page}>
+                    <a href={`${BOOK1_PDF}#page=${ch.page}`} target="_blank" rel="noopener noreferrer" className="group flex items-baseline gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-navy-850 transition-all">
+                      <span style={bnSerif} className="shrink-0 w-8 text-right font-bold text-[#a8843f] dark:text-[#d8c49a]">{ch.n}</span>
+                      <span style={bnSerif} className="text-base text-slate-800 dark:text-slate-100">{ch.title}</span>
+                      <span className="flex-1 border-b border-dotted border-slate-300 dark:border-slate-700 translate-y-[-4px]" />
+                      <span style={bnSans} className="shrink-0 text-sm text-slate-500 dark:text-slate-400">পৃ. {ch.page.toLocaleString('bn-BD')}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </div>
       </section>
