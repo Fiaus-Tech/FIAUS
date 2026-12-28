@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import SectorSamples from '../components/common/SectorSamples';
 import { BookOpen, Download, Eye, Feather, FileText, Sparkles } from 'lucide-react';
 
 const BOOK_PDF = '/books/ojonma-second-volume.pdf';
@@ -217,6 +218,7 @@ export default function PublicationsPage() {
         </div>
       </section>
 
+      <SectorSamples sector="publications" />
       {/* About the publication */}
       <section className="py-16 sm:py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">

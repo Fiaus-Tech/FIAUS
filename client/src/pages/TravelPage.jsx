@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import SectorSamples from '../components/common/SectorSamples';
 import { useLanguage } from '../context/LanguageContext';
 import { ArrowUpRight, BedDouble, Compass, Map, Plane, ShieldCheck, Sparkles } from 'lucide-react';
 
@@ -27,23 +28,23 @@ export default function TravelPage({ onOpenStartProject }) {
 
   return (
     <main className="bg-white dark:bg-navy-900 transition-colors">
-      <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20 text-white" style={{ background: 'radial-gradient(ellipse 65% 55% at 20% 25%, rgba(198,160,92,0.20) 0%, rgba(198,160,92,0) 60%), linear-gradient(155deg, #0a4a57 0%, #06303a 50%, #02141a 100%)' }}>
-        <div className="pointer-events-none absolute inset-3 sm:inset-5 border border-[#c6a05c]/20" />
+      <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20 text-white" style={{ background: 'radial-gradient(ellipse 65% 55% at 20% 25%, rgba(251,146,60,0.28) 0%, rgba(198,160,92,0) 60%), linear-gradient(155deg, #0369a1 0%, #075985 45%, #9a3412 130%)' }}>
+        <div className="pointer-events-none absolute inset-3 sm:inset-5 border border-sky-200/25" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.3em] uppercase text-[#d8c49a]">
+            <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.3em] uppercase text-orange-200">
               <Plane className="w-4 h-4" /> {ar ? 'قطاع فياوس — وكالة السفر' : 'FIAUS Sector — Travel Agency'}
             </p>
-            <h1 className="mt-6 text-4xl sm:text-5xl font-extrabold leading-tight text-[#f6efdd]">
-              {ar ? <>رحلتك القادمة، <span className="text-[#e2c484]">مرتبة بالكامل</span></> : <>Your next trip, <span className="text-[#e2c484]">fully arranged</span></>}
+            <h1 className="mt-6 text-4xl sm:text-5xl font-extrabold leading-tight text-white">
+              {ar ? <>رحلتك القادمة، <span className="text-white">مرتبة بالكامل</span></> : <>Your next trip, <span className="text-white">fully arranged</span></>}
             </h1>
-            <p className="mt-6 text-base sm:text-lg leading-relaxed text-[#d9e2e0]/85">
+            <p className="mt-6 text-base sm:text-lg leading-relaxed text-sky-50/90">
               {ar
                 ? 'وكالة فياوس للسفر تخطط وتحجز رحلتك من الباب إلى الباب — طيران، فنادق، تنقلات وتجارب — بخيارات واضحة وتعامل موثوق.'
                 : 'FIAUS Travel Agency plans and books your trip door to door — flights, hotels, transport and experiences — with clear options and trusted dealing.'}
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3.5">
-              <button onClick={onOpenStartProject} className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-[#231a08] bg-gradient-to-b from-[#e6c98c] to-[#c6a05c] hover:from-[#efd49c] hover:to-[#d3ae6b] shadow-lg shadow-black/30 transition-all">
+              <button onClick={onOpenStartProject} className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 shadow-lg shadow-black/30 transition-all">
                 {ar ? 'خطط رحلتك' : 'Plan my trip'} <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
@@ -51,6 +52,7 @@ export default function TravelPage({ onOpenStartProject }) {
         </div>
       </section>
 
+      <SectorSamples sector="travel" />
       <section className="py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
@@ -59,7 +61,7 @@ export default function TravelPage({ onOpenStartProject }) {
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
             {services.map(({ icon: Icon, title, body }) => (
               <div key={title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-navy-850/70 p-7">
-                <span className="w-11 h-11 rounded-xl flex items-center justify-center text-[#e2c484]" style={{ background: 'linear-gradient(155deg, #0a4a57, #04222a)' }}>
+                <span className="w-11 h-11 rounded-xl flex items-center justify-center text-white" style={{ background: 'linear-gradient(155deg, #0284c7, #f97316)' }}>
                   <Icon className="w-5 h-5" />
                 </span>
                 <h3 className="mt-4 font-bold text-slate-950 dark:text-white">{title}</h3>
@@ -76,14 +78,14 @@ export default function TravelPage({ onOpenStartProject }) {
               <p className="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">
                 {ar ? 'أربع خطوات بسيطة من أول رسالة إلى الإقلاع.' : 'Four simple steps from your first message to takeoff.'}
               </p>
-              <button onClick={onOpenStartProject} className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-colors">
+              <button onClick={onOpenStartProject} className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-sky-600 to-orange-500 hover:from-sky-500 hover:to-orange-400 transition-colors">
                 {ar ? 'ابدأ التخطيط' : 'Start planning'} <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
             <ol className="lg:col-span-7 space-y-3">
               {steps.map((s, i) => (
                 <li key={s} className="flex items-center gap-4 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 px-5 py-4">
-                  <span className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-extrabold text-sm text-[#231a08] bg-gradient-to-b from-[#e6c98c] to-[#c6a05c]">{i + 1}</span>
+                  <span className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-extrabold text-sm text-white bg-gradient-to-br from-sky-500 to-orange-500">{i + 1}</span>
                   <span className="font-medium text-slate-800 dark:text-slate-100">{s}</span>
                 </li>
               ))}
