@@ -51,6 +51,15 @@ function DocLogo({ className = 'h-14' }) {
   );
 }
 
+function DocWatermark() {
+  return (
+    <div className="travel-doc-watermark" aria-hidden="true">
+      <img src="/assets/travel/agency-logo.png" alt="" />
+      <span>FIAUS TRAVEL AGENCY</span>
+    </div>
+  );
+}
+
 function DocHeader({ title, sub }) {
   return (
     <div className="travel-doc-head">
@@ -146,6 +155,7 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
 
   const ticketDoc = (
     <article className="travel-doc travel-doc-ticket" aria-label={t('Ticket preview', 'معاينة التذكرة')}>
+      <DocWatermark />
       <DocHeader title={t('E-Ticket', 'تذكرة إلكترونية')} sub={f.pnr ? `PNR ${f.pnr.toUpperCase()}` : 'PNR —'} />
       <div className="travel-ticket-route" dir="ltr">
         <div className="min-w-0">
@@ -181,8 +191,8 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
           </p>
           <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
             {t(
-              'Please arrive at the airport at least 3 hours before departure and carry your passport and this ticket. Fares and timings are as confirmed at issue.',
-              'يرجى الوصول إلى المطار قبل ٣ ساعات على الأقل من المغادرة وحمل جواز سفرك وهذه التذكرة.'
+              'This is a computer-generated e-ticket issued by FIAUS Travel Agency — it is not a boarding pass. Your original boarding pass will be issued at the airport check-in counter. Please arrive at least 3 hours before departure and carry your passport and this ticket.',
+              'هذه تذكرة إلكترونية صادرة عن وكالة فياوس للسفر — ليست بطاقة صعود. ستصدر بطاقة الصعود الأصلية في مكتب تسجيل الوصول بالمطار. يرجى الوصول قبل ٣ ساعات على الأقل وحمل جواز سفرك وهذه التذكرة.'
             )}
           </p>
         </div>
@@ -198,7 +208,7 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
 
   const invoiceDoc = (
     <article className="travel-doc travel-doc-invoice" aria-label={t('Invoice preview', 'معاينة الفاتورة')}>
-      <div className="travel-inv-watermark" aria-hidden="true"><Plane /></div>
+      <DocWatermark />
       <header className="travel-inv-head">
         <div className="flex min-w-0 items-center gap-4">
           <DocLogo className="h-16" />
