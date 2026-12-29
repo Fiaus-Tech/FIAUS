@@ -164,7 +164,7 @@ const LOCAL_FILES = {
   'team/founder.jpg': '/assets/team/founder.jpeg',
   'team/co-founder.jpg': '/assets/team/co-founder.jpeg',
   'team/director.png': '/assets/team/director.png',
-  'branding/logo.jpg': '/assets/logo.jpeg',
+  'branding/logo.jpg': '/assets/logo-mark.svg',
 };
 export const localAsset = (url) => {
   if (typeof url !== 'string' || !url) return url;

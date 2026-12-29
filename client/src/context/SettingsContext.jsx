@@ -3,7 +3,7 @@ import { fetchSettings, updateSettings as apiUpdateSettings } from '../services/
 
 const defaultSettings = {
   companyName: 'FIAUS Tech',
-  logo: 'https://res.cloudinary.com/n5yq0whs/image/upload/v1789044874/FIAUS/branding/logo.jpg',
+  logo: '/assets/logo-mark.svg',
   logoPublicId: '',
   favicon: '',
   descriptor: 'Digital & AI Agency',

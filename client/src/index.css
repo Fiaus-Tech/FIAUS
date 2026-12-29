@@ -564,7 +564,7 @@
 .hero3d-layer { position:absolute; inset:0; border-radius:30px; transform-style:preserve-3d; }
 .hero3d-layer-3 { background:rgba(34,211,238,.16); border:1px solid rgba(34,211,238,.35); transform:rotateX(58deg) rotateZ(-38deg) translateZ(-46px) scale(.94); }
 .hero3d-layer-2 { background:rgba(124,58,237,.28); border:1px solid rgba(167,139,250,.45); transform:rotateX(58deg) rotateZ(-38deg) translateZ(-22px) scale(.97); }
-.hero3d-layer-1 { display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(145deg,#4f46e5,#312e81 62%,#1e1b4b); border:1px solid rgba(199,210,254,.55); box-shadow:0 34px 70px -18px rgba(49,46,129,.85), inset 0 1px 0 rgba(255,255,255,.35); transform:rotateX(12deg) rotateY(-14deg); }
+.hero3d-layer-1 { display:flex; flex-direction:column; align-items:center; justify-content:center; background:transparent; transform:rotateX(6deg) rotateY(-8deg); filter:drop-shadow(0 34px 44px rgba(2,6,23,.65)); }
 .hero3d-panel { transform:translate3d(calc(var(--px)*var(--depth,20)*1px),calc(var(--py)*var(--depth,20)*1px),0); transition:transform .45s cubic-bezier(.2,.8,.25,1); animation:hero3d-float 6.5s ease-in-out infinite; will-change:transform; }
 @keyframes hero3d-float { 0%,100%{margin-top:0} 50%{margin-top:-9px} }
 .hero3d-dot { animation:hero3d-pulse 2.2s ease-in-out infinite; }

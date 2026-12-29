@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
-import { LogoCoin, Reveal } from './Brand';
+import { LogoCoin, LogoWatermark, Reveal } from './Brand';
 
 // Flat ink panel — one clear ask, two ways to reach a human.
 export default function CTASection({ onOpenStartProject }) {
@@ -16,7 +16,7 @@ export default function CTASection({ onOpenStartProject }) {
           {/* Aurora + the medallion as a watermark seal */}
           <div aria-hidden="true" className="pointer-events-none absolute -top-28 start-1/4 h-72 w-72 rounded-full bg-brand-500/35 blur-3xl dark:bg-transparent" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 end-10 h-72 w-72 rounded-full bg-cyan-400/25 blur-3xl dark:bg-transparent" />
-          <img src="/assets/logo.jpeg" alt="" aria-hidden="true" width="512" height="512" loading="lazy" className="pointer-events-none absolute -end-14 -top-14 h-64 w-64 rounded-full object-cover opacity-[0.16] ring-1 ring-white/30 dark:opacity-[0.1] sm:h-80 sm:w-80" />
+          <LogoWatermark className="pointer-events-none absolute -end-14 -top-14 h-64 w-64 opacity-[0.16] dark:opacity-[0.1] sm:h-80 sm:w-80" />
           <div className="relative flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <p className="flex items-center gap-3 text-eyebrow uppercase text-brand-300">

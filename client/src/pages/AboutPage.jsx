@@ -171,7 +171,7 @@ export default function AboutPage({ onOpenStartProject }) {
                       <div className="flex items-center gap-4">
                         <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-200 dark:bg-navy-800 shadow-sm group-hover:scale-[1.03] transition-transform duration-300">
                           <img
-                            src={localAsset(member.photo) || '/assets/logo.jpeg'} onError={imgFallback}
+                            src={localAsset(member.photo) || '/assets/logo-mark.svg'} onError={imgFallback}
                             alt={name}
                             className="w-full h-full object-cover object-top"
                             loading="lazy"
@@ -179,7 +179,7 @@ export default function AboutPage({ onOpenStartProject }) {
                             width={96}
                             height={96}
                             onError={(e) => {
-                              e.currentTarget.src = '/assets/logo.jpeg';
+                              e.currentTarget.src = '/assets/logo-mark.svg';
                             }}
                           />
                         </div>

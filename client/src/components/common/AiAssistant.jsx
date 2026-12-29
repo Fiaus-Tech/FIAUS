@@ -20,8 +20,8 @@ function answerFor(raw, ar) {
   if (has('cargo', 'ship', 'parcel', 'কার্গো', 'মাল', 'شحن', 'بضائع')) {
     return {
       text: ar
-        ? 'خدمة الشحن لدينا تنقل بضائعك من السعودية إلى بنغلاديش ودول أخرى. أخبرنا بالوجهة والوزن ونوع البضاعة على واتساب ‎+966511269264‎ ونعطيك السعر. التسليم في Fresh Basket Supermarket.'
-        : 'Our cargo service ships from Saudi Arabia to Bangladesh and many other countries. Send destination, weight and item type on WhatsApp +966511269264 for a quote. Drop-off at Fresh Basket Supermarket.',
+        ? 'خدمة الشحن لدينا تنقل بضائعك من السعودية إلى بنغلاديش ودول أخرى. أخبرنا بالوجهة والوزن ونوع البضاعة على واتساب ‎+966511269264‎ ونعطيك السعر. التسليم في Jharna Super Market.'
+        : 'Our cargo service ships from Saudi Arabia to Bangladesh and many other countries. Send destination, weight and item type on WhatsApp +966511269264 for a quote. Drop-off at Jharna Super Market.',
       link: { to: '/travel', label: ar ? 'صفحة السفر والشحن' : 'Cargo on travel page' },
     };
   }

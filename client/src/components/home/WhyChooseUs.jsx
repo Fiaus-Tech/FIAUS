@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { Gauge, Languages, PenTool, ShieldCheck } from 'lucide-react';
-import { LogoCoin, Reveal } from './Brand';
+import { LogoCoin, LogoWatermark, Reveal } from './Brand';
 
 export default function WhyChooseUs() {
   const { language } = useLanguage();
@@ -41,7 +41,7 @@ export default function WhyChooseUs() {
   return (
     <section className="section-y relative overflow-hidden border-t border-brand-900/10 bg-[linear-gradient(180deg,#eef2ff_0%,#ffffff_55%,#f7f5ef_100%)] dark:border-slate-800 dark:bg-navy-900 dark:bg-none">
       {/* Brand moment: the medallion watching over the section */}
-      <img src="/assets/logo.jpeg" alt="" aria-hidden="true" width="512" height="512" loading="lazy" className="pointer-events-none absolute -end-24 -top-16 h-80 w-80 rounded-full object-cover opacity-[0.08] mix-blend-multiply dark:opacity-[0.05] dark:mix-blend-normal" />
+      <LogoWatermark className="pointer-events-none absolute -end-24 -top-16 h-80 w-80 opacity-[0.08] mix-blend-multiply dark:opacity-[0.05] dark:mix-blend-normal" />
       <div className="container-site relative">
        <Reveal>
         <div className="flex items-center gap-4">

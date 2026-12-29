@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { ArrowUpRight, BookOpen, Code2, Plane, QrCode, Store } from 'lucide-react';
-import { LogoCoin, Reveal } from './Brand';
+import { LogoCoin, LogoWatermark, Reveal } from './Brand';
 
 // Sector gateway: four visual cards, each sector with its own image and
 // colour identity — Development indigo (core, first), POS emerald,
@@ -183,7 +183,7 @@ export default function SectorsSection() {
   return (
     <section id="sectors" className="section-y relative overflow-hidden border-t border-brand-900/10 bg-[linear-gradient(180deg,#fbfaf7_0%,#eef2ff_52%,#e6ecff_100%)] dark:border-slate-800 dark:bg-navy-950 dark:bg-none">
       <div aria-hidden="true" className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(79,70,229,0.22),transparent_68%)] blur-2xl dark:bg-none" />
-      <img src="/assets/logo.jpeg" alt="" aria-hidden="true" width="512" height="512" loading="lazy" className="pointer-events-none absolute -end-20 bottom-10 h-72 w-72 rounded-full object-cover opacity-[0.05] mix-blend-multiply dark:opacity-[0.04] dark:mix-blend-normal" />
+      <LogoWatermark className="pointer-events-none absolute -end-20 bottom-10 h-72 w-72 opacity-[0.05] mix-blend-multiply dark:opacity-[0.04] dark:mix-blend-normal" />
       <div className="container-site relative">
        <Reveal>
         <div className="flex flex-wrap items-end justify-between gap-6">

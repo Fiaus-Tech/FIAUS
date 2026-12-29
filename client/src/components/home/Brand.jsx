@@ -1,26 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Logo from '../common/Logo';
 
 // Shared homepage brand + motion primitives.
-// LogoCoin: the real FIAUS medallion (blue F coin) — the logo file is a
-// white disc on black corners, so a circular crop turns it into a coin
-// that sits cleanly on light, dark and photographic surfaces alike.
-export function LogoCoin({ className = 'h-12 w-12', imgClassName = '' }) {
+// LogoCoin now renders the CURRENT FIAUS Tech mark (indigo rounded
+// square, white F, cyan swoosh, amber dot — same as navbar/footer
+// Logo.jsx), replacing the old blue coin medallion everywhere.
+export function LogoCoin({ className = 'h-12 w-12' }) {
   return (
-    <span
-      className={`relative inline-flex shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-slate-900/10 ${className}`}
-      aria-hidden="true"
-    >
-      <img
-        src="/assets/logo.jpeg"
-        alt=""
-        width="512"
-        height="512"
-        loading="lazy"
-        decoding="async"
-        className={`h-full w-full scale-[1.04] object-cover ${imgClassName}`}
-      />
-      {/* Glass sheen across the coin face */}
-      <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(255,255,255,0.5),transparent_45%)]" />
+    <span className={`relative inline-flex shrink-0 ${className}`} aria-hidden="true">
+      <Logo className="h-full w-full" />
+    </span>
+  );
+}
+
+// Giant current-mark watermark for section backgrounds.
+export function LogoWatermark({ className = '' }) {
+  return (
+    <span aria-hidden="true" className={`pointer-events-none absolute ${className}`}>
+      <Logo className="h-full w-full" />
     </span>
   );
 }

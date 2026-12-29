@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { LogoCoin, Reveal } from './Brand';
+import { LogoCoin, LogoWatermark, Reveal } from './Brand';
 import {
   ArrowUpRight,
   Bot,
@@ -69,7 +69,7 @@ export default function HeroSection({ onOpenStartProject }) {
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 start-[-6rem] h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.26),rgba(245,158,11,0.12)_58%,transparent_72%)] blur-2xl dark:bg-navy-850 dark:bg-none dark:blur-none" />
       <div aria-hidden="true" className="pointer-events-none absolute start-[38%] top-24 hidden h-56 w-56 rounded-full bg-cyan-300/25 blur-3xl dark:bg-transparent lg:block" />
       {/* Giant logo watermark drifting behind the copy (light only tint) */}
-      <img src="/assets/logo.jpeg" alt="" aria-hidden="true" width="512" height="512" className="pointer-events-none absolute -start-56 top-24 h-80 w-80 rounded-full object-cover opacity-[0.06] mix-blend-multiply dark:opacity-[0.05] dark:mix-blend-normal" />
+      <LogoWatermark className="-start-40 top-16 h-[26rem] w-[26rem] rotate-[-8deg] opacity-[0.07] dark:opacity-[0.09]" />
 
       <div className="container-site relative pb-14 pt-32 sm:pb-16 sm:pt-40">
         <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10">
@@ -148,6 +148,7 @@ export default function HeroSection({ onOpenStartProject }) {
               <div aria-hidden="true" className="absolute -top-24 start-1/4 h-72 w-72 rounded-full bg-brand-600/35 blur-3xl" />
               <div aria-hidden="true" className="absolute -bottom-28 end-0 h-72 w-72 rounded-full bg-cyan-500/25 blur-3xl" />
               <div className="hero3d-scene absolute inset-0">
+                <LogoWatermark className="left-1/2 top-1/2 h-[135%] aspect-square -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
                 {/* Orbit rings */}
                 <div aria-hidden="true" className="hero3d-ring hero3d-ring-a" />
                 <div aria-hidden="true" className="hero3d-ring hero3d-ring-b" />
@@ -160,8 +161,7 @@ export default function HeroSection({ onOpenStartProject }) {
                   <div className="hero3d-layer hero3d-layer-1">
                     {/* The real FIAUS medallion as the scene's centrepiece,
                         ringed by a slow dashed orbit. */}
-                    <span className="absolute inset-[7%] rounded-full border border-dashed border-cyan-300/50 animate-[spin_26s_linear_infinite]" />
-                    <LogoCoin className="h-[82%] w-[82%] shadow-[0_26px_54px_-16px_rgba(2,6,23,0.85)] ring-4 ring-white/85" />
+                    <LogoCoin className="h-[96%] w-[96%] shadow-[0_26px_54px_-16px_rgba(2,6,23,0.85)] " />
                   </div>
                 </div>
                 {/* Floating service panels */}
