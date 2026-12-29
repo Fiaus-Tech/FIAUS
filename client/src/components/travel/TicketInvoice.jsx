@@ -5,7 +5,7 @@ import {
 
 const AGENCY = {
   name: 'FIAUS Travel Agency',
-  location: 'Jharna Super Market · ঝর্ণা সুপার মার্কেট',
+  location: 'Al Ahsa, Hofuf',
   phone: '+966511269264',
   email: 'fiaustech@hotmail.com',
 };
