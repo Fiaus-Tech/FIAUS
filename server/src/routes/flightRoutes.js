@@ -2,8 +2,14 @@ import express from 'express';
 
 const router = express.Router();
 
-// Live flight metasearch for FIAUS Travel Agency, via Wego's public MCP
-// endpoint (no key required). The browser never talks to Wego directly:
+// Live flight metasearch for FIAUS Travel Agency: Wego's public MCP
+// endpoint (no key required) merged with Aviasales Flight Data API
+// cached fares (TRAVELPAYOUTS_TOKEN / TRAVELPAYOUTS_MARKER env, set
+// 2026-12-29 from Fahad's Travelpayouts account). Aviasales fares are
+// cached (found by other users' searches), so cards label them
+// "Aviasales · cached fare" and show the fare's actual date when it
+// differs from the searched date. The browser never talks to either
+// upstream directly:
 // this route validates the request, creates the search, polls it
 // server-side until it completes (or the time budget runs out), and
 // returns clean JSON. On any upstream failure it replies { error } and
@@ -263,12 +269,173 @@ function parseTripText(text) {
   return trips;
 }
 
+
+/* ---------------- Aviasales (Travelpayouts Flight Data API) ---------------- */
+const AVIASALES_URL = 'https://api.travelpayouts.com/aviasales/v3/prices_for_dates';
+const AIRLINE_NAMES = {
+  BG: 'Biman Bangladesh Airlines', BS: 'US-Bangla Airlines', VQ: 'Novoair',
+  SV: 'Saudia', XY: 'flynas', EK: 'Emirates', QR: 'Qatar Airways',
+  EY: 'Etihad Airways', G9: 'Air Arabia', FZ: 'flydubai', WY: 'Oman Air',
+  KU: 'Kuwait Airways', GF: 'Gulf Air', OV: 'SalamAir', J9: 'Jazeera Airways',
+  UL: 'SriLankan Airlines', AI: 'Air India', IX: 'Air India Express',
+  '6E': 'IndiGo', SG: 'SpiceJet', PK: 'PIA', PF: 'AirSial', ER: 'Serene Air',
+  PR: 'Philippine Airlines', '5J': 'Cebu Pacific', Z2: 'AirAsia Philippines',
+  RA: 'Nepal Airlines', H9: 'Himalaya Airlines', TK: 'Turkish Airlines',
+  MS: 'EgyptAir', RJ: 'Royal Jordanian', SM: 'Air Cairo', AK: 'AirAsia',
+  '3L': 'Air Arabia Abu Dhabi', '3O': 'Air Arabia Maroc', E5: 'Air Arabia Egypt',
+};
+const AIRPORT_TZ = {
+  DMM: 'Asia/Riyadh', RUH: 'Asia/Riyadh', JED: 'Asia/Riyadh', MED: 'Asia/Riyadh',
+  AHM: 'Asia/Riyadh', ELQ: 'Asia/Riyadh', TIF: 'Asia/Riyadh', AHB: 'Asia/Riyadh',
+  DAC: 'Asia/Dhaka', CGP: 'Asia/Dhaka', ZYL: 'Asia/Dhaka', CXB: 'Asia/Dhaka',
+  DEL: 'Asia/Kolkata', BOM: 'Asia/Kolkata', MAA: 'Asia/Kolkata', BLR: 'Asia/Kolkata',
+  HYD: 'Asia/Kolkata', CCU: 'Asia/Kolkata', COK: 'Asia/Kolkata', AMD: 'Asia/Kolkata',
+  KHI: 'Asia/Karachi', LHE: 'Asia/Karachi', ISB: 'Asia/Karachi', PEW: 'Asia/Karachi',
+  MUX: 'Asia/Karachi', SKT: 'Asia/Karachi',
+  MNL: 'Asia/Manila', CEB: 'Asia/Manila', CMB: 'Asia/Colombo', KTM: 'Asia/Kathmandu',
+  DXB: 'Asia/Dubai', AUH: 'Asia/Dubai', SHJ: 'Asia/Dubai', DOH: 'Asia/Qatar',
+  KWI: 'Asia/Kuwait', MCT: 'Asia/Muscat', BAH: 'Asia/Bahrain', IST: 'Europe/Istanbul',
+  CAI: 'Africa/Cairo', AMM: 'Asia/Amman', KUL: 'Asia/Kuala_Lumpur', SIN: 'Asia/Singapore',
+  BKK: 'Asia/Bangkok',
+};
+function timeInTz(epochMs, tz) {
+  if (!tz) return '';
+  try {
+    return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz }).format(new Date(epochMs));
+  } catch { return ''; }
+}
+function dateInTz(epochMs, tz) {
+  if (!tz) return '';
+  try {
+    return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: tz }).format(new Date(epochMs));
+  } catch { return ''; }
+}
+const dayDiff = (a, b) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86400000);
+
+// The Aviasales booking link encodes the itinerary:
+// t=<AIRLINE><depEpoch><arrEpoch><durationMins><AAA BBB CCC airport chain>
+// (verified live 2026-12-29). That gives real stop cities + arrival
+// instant; arrival clock time uses the destination timezone map.
+function parseAviasalesLink(link) {
+  try {
+    const t = new URLSearchParams(String(link).split('?')[1] || '').get('t') || '';
+    const m = t.match(/^[A-Z0-9]{2}(\d{10})(\d{10})\d+((?:[A-Z]{3})+)_/);
+    if (!m) return null;
+    const chain = m[3].match(/[A-Z]{3}/g) || [];
+    return { depEpoch: Number(m[1]) * 1000, arrEpoch: Number(m[2]) * 1000, chain };
+  } catch { return null; }
+}
+
+function normalizeAviasales(row, q) {
+  const price = Math.round(Number(row.price));
+  if (!Number.isFinite(price) || price <= 0) return null;
+  const code = String(row.airline || '').toUpperCase();
+  const name = AIRLINE_NAMES[code] || code;
+  const parsed = parseAviasalesLink(row.link);
+  const fareDate = String(row.departure_at || '').slice(0, 10);
+  const returnFareDate = row.return_at ? String(row.return_at).slice(0, 10) : '';
+  if (!validDate(fareDate)) return null;
+  const stops = Number(row.transfers) || 0;
+  const stopCities = parsed && parsed.chain.length > 2 ? parsed.chain.slice(1, -1) : [];
+  const durationMins = Number(row.duration) || 0;
+  const depTime = String(row.departure_at).slice(11, 16);
+  const arrTime = parsed ? timeInTz(parsed.arrEpoch, AIRPORT_TZ[q.to]) : '';
+  const arrDate = parsed ? dateInTz(parsed.arrEpoch, AIRPORT_TZ[q.to]) : '';
+  const legs = [{
+    airline: name, airlineCode: code, from: q.from, to: q.to,
+    departTime: depTime, arriveTime: arrTime || '—',
+    arrivePlusDays: arrDate ? Math.max(0, dayDiff(arrDate, fareDate)) : 0,
+    stops, stopCities, stopCity: stopCities.join(', '),
+    durationMins, durationText: durationText(durationMins),
+    flightNumber: row.flight_number ? `${code}${row.flight_number}` : '',
+    aircraft: '', baggage: '', layoverText: '',
+  }];
+  if (q.returnDate && row.return_at) {
+    const rStops = Number(row.return_transfers) || 0;
+    legs.push({
+      airline: name, airlineCode: code, from: q.to, to: q.from,
+      departTime: String(row.return_at).slice(11, 16), arriveTime: '—',
+      arrivePlusDays: 0, stops: rStops, stopCities: [], stopCity: '',
+      durationMins: Number(row.duration_back) || 0,
+      durationText: durationText(Number(row.duration_back) || 0),
+      flightNumber: '', aircraft: '', baggage: '', layoverText: '',
+    });
+  }
+  const marker = process.env.TRAVELPAYOUTS_MARKER || '';
+  const link = String(row.link || '');
+  const bookUrl = link.startsWith('/search/')
+    ? safeBookUrl(`https://www.aviasales.com${link}${marker ? `&marker=${encodeURIComponent(marker)}` : ''}`)
+    : '';
+  return {
+    id: `aviasales-${code}-${fareDate}-${depTime}-${price}`,
+    airline: name, airlineCode: code, from: q.from, to: q.to,
+    departTime: depTime, arriveTime: legs[0].arriveTime,
+    arrivePlusDays: legs[0].arrivePlusDays, stops, stopCity: legs[0].stopCity,
+    durationText: legs[0].durationText, durationMins,
+    totalDurationMins: durationMins,
+    legs, price, currency: CURRENCY, bookUrl,
+    bookingSource: 'Aviasales', cachedFare: true,
+    fareDate, returnFareDate,
+    exactDate: fareDate === q.departDate && (!q.returnDate || returnFareDate === q.returnDate),
+    sellerName: String(row.gate || '').trim(),
+    sourceHost: 'aviasales.com', baggage: '', labels: [],
+  };
+}
+
+async function aviasalesQuery(q, depart, ret) {
+  const token = process.env.TRAVELPAYOUTS_TOKEN;
+  if (!token) return [];
+  const params = new URLSearchParams({
+    origin: q.from, destination: q.to, departure_at: depart,
+    currency: CURRENCY.toLowerCase(), sorting: 'price', direct: 'false',
+    limit: '30', one_way: q.returnDate ? 'false' : 'true', token,
+  });
+  if (ret) params.set('return_at', ret);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(`${AVIASALES_URL}?${params}`, { signal: controller.signal });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.data) ? data.data : [];
+  } catch { return []; } finally { clearTimeout(timer); }
+}
+
+// Cached fares: exact-date first; if sparse, same-month fares within
+// ±7 days of the searched dates (their real date rides on the card).
+// Economy only — the cached data carries no cabin. Cached 30 min.
+async function fetchAviasales(q) {
+  if (q.cabin !== 'economy' || !process.env.TRAVELPAYOUTS_TOKEN) return [];
+  const key = `a:${cacheKeyFor(q)}`;
+  const hit = cacheGet(key);
+  if (hit && !hit.stale) return hit.value;
+  try {
+    let rows = await aviasalesQuery(q, q.departDate, q.returnDate);
+    if (rows.length < 3) {
+      const monthRows = await aviasalesQuery(
+        q, q.departDate.slice(0, 7), q.returnDate ? q.returnDate.slice(0, 7) : '',
+      );
+      const seen = new Set(rows.map((r) => r.link));
+      rows = rows.concat(monthRows.filter((r) => !seen.has(r.link)));
+    }
+    const trips = rows
+      .map((r) => normalizeAviasales(r, q))
+      .filter(Boolean)
+      .filter((t) => Math.abs(dayDiff(t.fareDate, q.departDate)) <= 7)
+      .filter((t) => !q.returnDate || !t.returnFareDate || Math.abs(dayDiff(t.returnFareDate, q.returnDate)) <= 7)
+      .sort((a, b) => a.price - b.price)
+      .slice(0, 10);
+    cacheSet(key, trips, 30 * 60 * 1000);
+    return trips;
+  } catch { return []; }
+}
+
 function dedupeAndSort(trips) {
   const byKey = new Map();
   for (const t of trips) {
     const key = t.legs
       .map((l) => `${l.airline}|${l.from}${l.departTime}-${l.to}${l.arriveTime}|${l.stops}`)
-      .join('=') + `|${t.sellerName || t.sourceHost || ''}`;
+      .join('=') + `|${t.bookingSource || ''}|${t.sellerName || t.sourceHost || ''}|${t.fareDate || ''}`;
     const prev = byKey.get(key);
     if (!prev || t.price < prev.price) byKey.set(key, t);
   }
@@ -322,6 +489,7 @@ function buildPayload(q, searchId, latest, complete, trips, started) {
       adults: q.adults, children: q.children, infants: q.infants, cabin: q.cabinInput,
     },
     results: dedupeAndSort(trips),
+    sources: [...new Set(trips.map((t) => t.bookingSource || 'Wego'))],
     fetchedAt: new Date().toISOString(),
     elapsedMs: Date.now() - started,
   };
@@ -378,12 +546,17 @@ router.post('/search', async (req, res) => {
       ({ latest, complete, trips } = await pollSearch(searchId));
     }
     if (complete && Date.now() - started < 30000) trips = await withFastest(searchId, trips);
+    trips = trips.concat(await fetchAviasales(q));
 
     const payload = buildPayload(q, searchId, latest, complete, trips, started);
     if (complete && payload.results.length) cacheSet(cacheKey, payload);
     return res.json(payload);
   } catch (err) {
     console.error('[flights/search]', err?.message || err);
+    const aviasales = await fetchAviasales(q);
+    if (aviasales.length) {
+      return res.json(buildPayload(q, '', {}, true, aviasales, started));
+    }
     return res.status(502).json({ error: 'live-search-unavailable' });
   }
 });
@@ -403,6 +576,7 @@ router.post('/search/status', async (req, res) => {
   try {
     let { latest, complete, trips } = await pollSearch(searchId);
     if (complete) trips = await withFastest(searchId, trips);
+    trips = trips.concat(await fetchAviasales(q));
     const payload = buildPayload(q, searchId, latest, complete, trips, started);
     if (complete && payload.results.length) cacheSet(cacheKeyFor(q), payload);
     return res.json(payload);

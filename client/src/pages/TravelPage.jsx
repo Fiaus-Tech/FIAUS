@@ -878,7 +878,7 @@ export default function TravelPage() {
     const lines = [
       'Hello FIAUS Travel Agency, I want to book this flight I found on fiaus.com:',
       ...r.legs.map((leg, i) => `${r.legs.length > 1 ? (i === 0 ? 'Outbound' : 'Return') + ': ' : ''}${leg.airline} ${leg.from} ${leg.departTime} → ${leg.to} ${leg.arriveTime}${leg.arrivePlusDays ? ` (+${leg.arrivePlusDays})` : ''}, ${leg.stops === 0 ? 'direct' : `${leg.stops} stop (${leg.stopCities.join(', ')})`}, ${leg.durationText}`),
-      `Dates: ${query.depart}${query.trip === 'round-trip' ? ` → ${query.returnDate}` : ' (one way)'}`,
+            `Dates: ${r.fareDate || query.depart}${query.trip === 'round-trip' ? ` → ${r.returnFareDate || query.returnDate}` : ' (one way)'}${r.cachedFare ? ` (cached fare via Aviasales${r.sellerName ? `, seller ${r.sellerName}` : ''})` : ''}`,
       `Passengers: ${query.adults} adult(s)${query.children ? `, ${query.children} child(ren)` : ''}${query.infants ? `, ${query.infants} infant(s)` : ''} · ${CABINS.find((c) => c.value === query.cabin)?.en}`,
       `Price shown: ${fmtSAR(r.price)} per person (${fmtSAR(r.price * paxTotal)} total)`,
       'Please confirm availability and the final total price.',
@@ -1371,8 +1371,8 @@ export default function TravelPage() {
                       </button>
                       <p className="tu-source-count">
                         {t(
-                          `Live fares via Wego · compare on ${compareSourceCount} more sources below ↓`,
-                          `أسعار مباشرة عبر Wego · قارن في ${compareSourceCount} مصدراً آخر أدناه ↓`
+                          `Live fares via Wego + Aviasales cached fares · compare on ${compareSourceCount} more sources below ↓`,
+                          `أسعار مباشرة عبر Wego + أسعار Aviasales المحفوظة · قارن في ${compareSourceCount} مصدراً آخر أدناه ↓`
                         )}
                       </p>
                     </div>
@@ -1574,6 +1574,12 @@ export default function TravelPage() {
                                       {isLowCostResult(r) && (
                                         <span className="tu-lowcost-badge"><Tag className="h-3 w-3" aria-hidden="true" />{t('Low-cost airline', 'طيران اقتصادي')}</span>
                                       )}
+                                      {r.cachedFare && (
+                                        <span className="rounded-md bg-violet-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-violet-800 dark:bg-violet-950 dark:text-violet-300">
+                                          {t('Aviasales · cached fare', 'Aviasales · سعر محفوظ')}
+                                          {r.fareDate && r.fareDate !== query.depart ? ` · ${niceDate(r.fareDate, ar)}` : ''}
+                                        </span>
+                                      )}
                                       {r.labels.includes('best_value') && (
                                         <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-950 dark:text-amber-300">{t('Best value', 'أفضل قيمة')}</span>
                                       )}
@@ -1584,7 +1590,7 @@ export default function TravelPage() {
                                           key={li}
                                           leg={leg}
                                           t={t}
-                                          dateLabel={r.legs.length > 1 ? niceDate(li === 0 ? query.depart : query.returnDate, ar) : ''}
+                                          dateLabel={r.legs.length > 1 ? niceDate(li === 0 ? (r.fareDate || query.depart) : (r.returnFareDate || query.returnDate), ar) : (r.fareDate && r.fareDate !== query.depart ? niceDate(r.fareDate, ar) : '')}
                                         />
                                       ))}
                                     </div>
@@ -1594,13 +1600,18 @@ export default function TravelPage() {
                                       <p className="min-w-0 text-[13px] leading-snug text-slate-700 dark:text-slate-200">
                                         <strong className="font-bold text-slate-950 dark:text-white">
                                           {r.sellerName
-                                            ? t(`Book via Wego · seller: ${r.sellerName}`, `احجز عبر Wego · البائع: ${r.sellerName}`)
-                                            : t('Book via Wego', 'احجز عبر Wego')}
+                                            ? t(`Book via ${r.bookingSource || 'Wego'} · seller: ${r.sellerName}`, `احجز عبر ${r.bookingSource || 'Wego'} · البائع: ${r.sellerName}`)
+                                            : t(`Book via ${r.bookingSource || 'Wego'}`, `احجز عبر ${r.bookingSource || 'Wego'}`)}
                                         </strong>
                                         {r.sourceHost && <span dir="ltr" className="text-slate-500 dark:text-slate-400"> ({r.sourceHost})</span>}
-                                        {!r.sellerName && (
+                                        {!r.sellerName && !r.cachedFare && (
                                           <span className="text-slate-500 dark:text-slate-400">
                                             {' — '}{t('Wego shows the final seller at checkout', 'يُظهر Wego البائع النهائي عند الدفع')}
+                                          </span>
+                                        )}
+                                        {r.cachedFare && (
+                                          <span className="text-slate-500 dark:text-slate-400">
+                                            {' — '}{t('cached fare found recently, final price confirmed on Aviasales', 'سعر محفوظ وُجد مؤخراً، يُؤكد السعر النهائي على Aviasales')}
                                           </span>
                                         )}
                                         {AIRLINE_DIRECT[r.airlineCode] && (
@@ -1636,7 +1647,7 @@ export default function TravelPage() {
                                             </p>
                                             <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] sm:grid-cols-3">
                                               <div><dt>{t('Route', 'الخط')}</dt><dd dir="ltr">{leg.from} {leg.departTime} → {leg.to} {leg.arriveTime}{leg.arrivePlusDays ? ` +${leg.arrivePlusDays}` : ''}</dd></div>
-                                              <div><dt>{t('Date', 'التاريخ')}</dt><dd>{niceDate(li === 0 ? query.depart : query.returnDate, ar)}</dd></div>
+                                              <div><dt>{t('Date', 'التاريخ')}</dt><dd>{niceDate(li === 0 ? (r.fareDate || query.depart) : (r.returnFareDate || query.returnDate), ar)}</dd></div>
                                               <div><dt>{t('Duration', 'المدة')}</dt><dd dir="ltr">{leg.durationText}</dd></div>
                                               <div><dt>{t('Stops', 'التوقفات')}</dt><dd>{leg.stops === 0 ? t('Direct', 'مباشرة') : `${leg.stops} · ${leg.stopCities.join(', ')}${leg.layoverText ? ` (${leg.layoverText})` : ''}`}</dd></div>
                                               <div><dt>{t('Cabin', 'الدرجة')}</dt><dd>{ar ? CABINS.find((c) => c.value === query.cabin)?.ar : CABINS.find((c) => c.value === query.cabin)?.en}</dd></div>
@@ -1652,14 +1663,14 @@ export default function TravelPage() {
                                             <>{t('Baggage allowance is not included in this fare data — confirm it at Wego checkout, or ask FIAUS on WhatsApp and we will check before you pay.',
                                               'بدل الأمتعة غير مشمول في بيانات هذا السعر — أكّده عند الدفع في Wego أو اسأل فياوس عبر واتساب وسنتحقق قبل الدفع.')}{' '}</>
                                           )}
-                                          {t(`Fare: ${fmtSAR(r.price)} per person via Wego${r.sellerName ? ` (seller: ${r.sellerName})` : ''}. Final price is confirmed at booking.`,
-                                            `السعر: ${fmtSAR(r.price)} للشخص عبر Wego. يُؤكد السعر النهائي عند الحجز.`)}
+                                          {t(`Fare: ${fmtSAR(r.price)} per person via ${r.bookingSource || 'Wego'}${r.sellerName ? ` (seller: ${r.sellerName})` : ''}${r.cachedFare ? ' — cached fare, may have changed' : ''}. Final price is confirmed at booking.`,
+                                            `السعر: ${fmtSAR(r.price)} للشخص عبر ${r.bookingSource || 'Wego'}. يُؤكد السعر النهائي عند الحجز.`)}
                                         </p>
                                       </div>
                                     )}
                                   </div>
                                   <div className="tu-price-panel flex min-w-0 flex-col justify-center gap-2 border-t border-slate-200 p-4 min-[400px]:p-5 dark:border-slate-800 sm:border-s sm:border-t-0">
-                                    <p className="tu-price-from">{idx === 0 && cheapestFirst ? t('★ Cheapest fare', '★ أرخص سعر') : t('Fare via Wego', 'السعر عبر Wego')}</p>
+                                    <p className="tu-price-from">{idx === 0 && cheapestFirst ? t('★ Cheapest fare', '★ أرخص سعر') : t(`Fare via ${r.bookingSource || 'Wego'}`, `السعر عبر ${r.bookingSource || 'Wego'}`)}</p>
                                     <p className="tu-price break-words tabular-nums" dir="ltr">{fmtSAR(r.price)}</p>
                                     <p className="-mt-1 text-xs text-slate-500 dark:text-slate-400">
                                       {t('per person', 'للشخص')}
@@ -1667,13 +1678,13 @@ export default function TravelPage() {
                                     </p>
                                     <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                                       {r.sellerName
-                                        ? t(`via Wego · ${r.sellerName}`, `عبر Wego · ${r.sellerName}`)
-                                        : t('via Wego', 'عبر Wego')}
+                                        ? t(`via ${r.bookingSource || 'Wego'} · ${r.sellerName}`, `عبر ${r.bookingSource || 'Wego'} · ${r.sellerName}`)
+                                        : t(`via ${r.bookingSource || 'Wego'}`, `عبر ${r.bookingSource || 'Wego'}`)}
                                     </p>
                                     {r.bookUrl && (
                                       <a href={r.bookUrl} target="_blank" rel="noopener noreferrer" className={`${skyBtn} w-full px-4 py-2.5`}
-                                        aria-label={t(`Select this ${r.airline} flight on Wego for ${fmtSAR(r.price)}`, `اختر رحلة ${r.airline} على Wego بسعر ${fmtSAR(r.price)}`)}>
-                                        {t('Select on Wego', 'اختر على Wego')}
+                                        aria-label={t(`Select this ${r.airline} flight on ${r.bookingSource || 'Wego'} for ${fmtSAR(r.price)}`, `اختر رحلة ${r.airline} على ${r.bookingSource || 'Wego'} بسعر ${fmtSAR(r.price)}`)}>
+                                        {t(`Select on ${r.bookingSource || 'Wego'}`, `اختر على ${r.bookingSource || 'Wego'}`)}
                                         <ExternalLink className="h-4 w-4" aria-hidden="true" />
                                       </a>
                                     )}
