@@ -198,82 +198,103 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
 
   const invoiceDoc = (
     <article className="travel-doc travel-doc-invoice" aria-label={t('Invoice preview', 'معاينة الفاتورة')}>
-      <DocHeader title={t('Invoice', 'فاتورة')} sub={f.invoiceNo || '—'} />
-      <div className="grid grid-cols-2 gap-4 border-t border-dashed border-slate-300 pt-4">
-        <dl className="space-y-3">
+      <div className="travel-inv-watermark" aria-hidden="true"><Plane /></div>
+      <header className="travel-inv-head">
+        <div className="flex min-w-0 items-center gap-4">
+          <DocLogo className="h-16" />
+          <div className="min-w-0">
+            <p className="text-[19px] font-black leading-tight text-[#082f49]">{AGENCY.name}</p>
+            <p className="text-[12.5px] font-bold text-sky-800">{AGENCY.location}</p>
+            <p className="text-[12px] text-slate-500" dir="ltr">{AGENCY.phone} · {AGENCY.email}</p>
+          </div>
+        </div>
+        <div className="shrink-0 text-end">
+          <p className="travel-inv-title">{t('Invoice', 'فاتورة')}</p>
+          <p className="font-mono text-[12.5px] font-bold text-slate-600" dir="ltr">{f.invoiceNo || '—'}</p>
+          <p className="text-[12px] font-semibold text-slate-500">{nice(f.issueDate)}</p>
+        </div>
+      </header>
+
+      <div className="travel-inv-meta">
+        <dl>
           <Field label={t('Billed to / Passenger', 'المفوتر إليه / المسافر')} value={f.passenger.toUpperCase()} big />
-          <Field label="PNR" value={f.pnr.toUpperCase()} mono />
-          <Field label={t('Ticket no.', 'رقم التذكرة')} value={f.ticketNo} mono />
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <Field label="PNR" value={f.pnr.toUpperCase()} mono />
+            <Field label={t('Ticket no.', 'رقم التذكرة')} value={f.ticketNo} mono />
+          </div>
         </dl>
-        <dl className="space-y-3 text-end">
-          <Field label={t('Invoice no.', 'رقم الفاتورة')} value={f.invoiceNo} mono />
-          <Field label={t('Issue date', 'تاريخ الإصدار')} value={nice(f.issueDate)} />
-          <Field label={t('Payment method', 'طريقة الدفع')} value={f.paymentMethod} />
+        <dl className="text-end">
+          <Field label={t('Payment method', 'طريقة الدفع')} value={f.paymentMethod} big />
+          <div className="mt-3">
+            <Field label={t('Status', 'الحالة')} value={due > 0 ? t('Balance due', 'رصيد مستحق') : t('Paid in full', 'مدفوعة بالكامل')} />
+          </div>
         </dl>
       </div>
+
+      <div className="travel-inv-journey" dir="ltr">
+        <div><p className="travel-inv-code">{(f.fromCode || '—').toUpperCase()}</p><p>{f.fromCity || 'Departure'}</p><p className="travel-inv-jtime">{nice(f.departDate)}{f.departTime ? ` · ${f.departTime}` : ''}</p></div>
+        <div className="travel-inv-arc"><span /><Plane className="h-6 w-6 rotate-45 text-amber-500" /><span /></div>
+        <div className="text-end"><p className="travel-inv-code">{(f.toCode || '—').toUpperCase()}</p><p>{f.toCity || 'Arrival'}</p><p className="travel-inv-jtime">{nice(f.arriveDate || f.departDate)}{f.arriveTime ? ` · ${f.arriveTime}` : ''}</p></div>
+      </div>
+      <p className="travel-inv-flightline">
+        {[f.airline, f.flightNo, f.cabin, f.baggage].filter(Boolean).join('  ·  ') || t('Flight details as booked', 'تفاصيل الرحلة كما حُجزت')}
+      </p>
+
       <table className="travel-invoice-table">
-        <thead>
-          <tr>
-            <th className="text-start">{t('Description', 'الوصف')}</th>
-            <th className="text-end">{t('Amount', 'المبلغ')}</th>
-          </tr>
-        </thead>
+        <thead><tr>
+          <th className="text-start">{t('Description', 'الوصف')}</th>
+          <th className="text-end">{t('Amount (SAR)', 'المبلغ (ر.س)')}</th>
+        </tr></thead>
         <tbody>
           <tr>
-            <td>
-              <strong>{t('Air ticket', 'تذكرة طيران')}</strong>
-              <span className="block text-[12px] font-medium text-slate-500">
-                {[f.airline, f.flightNo].filter(Boolean).join(' ')}
-                {f.airline || f.flightNo ? ' · ' : ''}
-                <span dir="ltr">{route}</span>
-                {f.departDate ? ` · ${nice(f.departDate)}` : ''}
-                {f.cabin ? ` · ${f.cabin}` : ''}
-              </span>
-            </td>
-            <td className="text-end font-semibold tabular-nums" dir="ltr">{money(f.fare)}</td>
+            <td><strong>{t('Air ticket', 'تذكرة طيران')}</strong>
+              <span className="block text-[12.5px] font-medium text-slate-500">
+                {[f.airline, f.flightNo].filter(Boolean).join(' ')}{f.airline || f.flightNo ? ' · ' : ''}
+                <span dir="ltr">{route}</span>{f.departDate ? ` · ${nice(f.departDate)}` : ''}{f.cabin ? ` · ${f.cabin}` : ''}
+              </span></td>
+            <td className="text-end font-bold tabular-nums" dir="ltr">{money(f.fare)}</td>
           </tr>
-          <tr>
-            <td>{t('Taxes & fees', 'الضرائب والرسوم')}</td>
-            <td className="text-end tabular-nums" dir="ltr">{money(f.taxes)}</td>
-          </tr>
+          <tr><td>{t('Taxes & fees', 'الضرائب والرسوم')}</td>
+            <td className="text-end tabular-nums" dir="ltr">{money(f.taxes)}</td></tr>
           {num(f.other) > 0 && (
-            <tr>
-              <td>{t('Other charges', 'رسوم أخرى')}</td>
-              <td className="text-end tabular-nums" dir="ltr">{money(f.other)}</td>
-            </tr>
+            <tr><td>{t('Other charges', 'رسوم أخرى')}</td>
+              <td className="text-end tabular-nums" dir="ltr">{money(f.other)}</td></tr>
           )}
         </tbody>
-        <tfoot>
-          <tr className="travel-invoice-total">
-            <td>{t('Total', 'الإجمالي')}</td>
-            <td className="text-end tabular-nums" dir="ltr">{money(total)}</td>
-          </tr>
-          <tr>
-            <td>{t('Paid', 'المدفوع')} <span className="text-slate-400">({f.paymentMethod})</span></td>
-            <td className="text-end tabular-nums text-emerald-700" dir="ltr">{money(paid)}</td>
-          </tr>
-          <tr>
-            <td className="font-extrabold">{t('Balance due', 'الرصيد المستحق')}</td>
-            <td className={`text-end font-extrabold tabular-nums ${due > 0 ? 'text-rose-700' : 'text-emerald-700'}`} dir="ltr">
-              {money(due)}
-            </td>
-          </tr>
-        </tfoot>
       </table>
-      <div className="relative mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0 max-w-[70%]">
-          {f.notes && <p className="whitespace-pre-wrap text-[12px] leading-relaxed text-slate-600">{f.notes}</p>}
-          <p className="mt-2 text-[11px] leading-snug text-slate-500">
-            {AGENCY.name} · {AGENCY.location} · <span dir="ltr">{AGENCY.phone}</span> · <span dir="ltr">{AGENCY.email}</span>
-          </p>
-          <p className="text-[11px] text-slate-400">
-            {t('Thank you for travelling with FIAUS. This is a computer-generated invoice.', 'شكراً لسفرك مع فياوس. هذه فاتورة صادرة إلكترونياً.')}
-          </p>
+
+      <div className="travel-inv-totals">
+        <div className="travel-inv-notes">
+          {f.notes && <p className="whitespace-pre-wrap">{f.notes}</p>}
+          <p>{t('Please keep this invoice with your ticket. Fares, taxes and timings are as confirmed at the time of issue. Changes and refunds follow the airline fare rules.',
+                 'يرجى الاحتفاظ بهذه الفاتورة مع التذكرة. الأسعار والضرائب والمواعيد كما تم تأكيدها وقت الإصدار.')}</p>
         </div>
+        <dl className="travel-inv-sum">
+          <div><dt>{t('Subtotal', 'المجموع الفرعي')}</dt><dd dir="ltr">{money(total)}</dd></div>
+          <div><dt>{t('Paid', 'المدفوع')} ({f.paymentMethod})</dt><dd className="text-emerald-700" dir="ltr">{money(paid)}</dd></div>
+          <div className="travel-inv-grand"><dt>{due > 0 ? t('Balance due', 'الرصيد المستحق') : t('Total paid', 'إجمالي المدفوع')}</dt>
+            <dd dir="ltr">{money(due > 0 ? due : total)}</dd></div>
+        </dl>
+      </div>
+
+      <div className="travel-inv-sign">
         <span className={`travel-stamp ${due > 0 ? 'travel-stamp-due' : 'travel-stamp-paid'}`} aria-hidden="true">
           {due > 0 ? t('Due', 'مستحق') : t('Paid', 'مدفوع')}
         </span>
+        <div className="text-end">
+          <p className="travel-inv-signline" />
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-500">
+            {t('Authorised signature', 'التوقيع المعتمد')} · {AGENCY.name}
+          </p>
+        </div>
       </div>
+
+      <footer className="travel-inv-foot">
+        <p><strong>{AGENCY.name}</strong> · {AGENCY.location}</p>
+        <p dir="ltr">{AGENCY.phone} · {AGENCY.email} · www.fiaus.com/travel</p>
+        <p>{t('Thank you for travelling with FIAUS. This is a computer-generated invoice.',
+               'شكراً لسفرك مع فياوس. هذه فاتورة صادرة إلكترونياً.')}</p>
+      </footer>
     </article>
   );
 

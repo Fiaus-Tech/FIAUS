@@ -710,3 +710,42 @@
   html.travel-printing.travel-print-both .travel-doc-invoice{break-before:page;page-break-before:always}
   html.travel-printing .travel-doc,html.travel-printing .travel-doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ===== Invoice: full A4 premium layout ===== */
+.travel-doc-invoice{display:flex;flex-direction:column;min-height:60rem;padding:2rem 2.1rem 1.6rem}
+.travel-doc-invoice::before{height:8px}
+.travel-inv-watermark{position:absolute;inset-inline-end:-3rem;top:34%;color:#0284c7;opacity:.05;pointer-events:none}
+.travel-inv-watermark svg{width:19rem;height:19rem;transform:rotate(45deg)}
+.travel-inv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding-bottom:1.1rem;border-bottom:3px solid #082f49}
+.travel-inv-head .travel-agency-logo{height:4rem;flex-shrink:0}
+.travel-inv-title{font-size:2rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#082f49;line-height:1}
+.travel-inv-meta{display:grid;grid-template-columns:1fr auto;gap:1.5rem;margin-top:1.2rem;padding:1rem 1.1rem;background:linear-gradient(135deg,#f0f9ff,#fffbeb);border:1px solid #bae6fd;border-radius:16px}
+.travel-inv-journey{display:flex;align-items:center;gap:1.2rem;margin-top:1.2rem;padding:1.1rem 1.3rem;border-radius:16px;color:#fff;background:linear-gradient(120deg,#082f49,#075985 60%,#0369a1)}
+.travel-inv-journey p{font-size:12.5px;font-weight:600;color:#bae6fd}
+.travel-inv-code{font-size:2.2rem!important;font-weight:900!important;letter-spacing:.05em;line-height:1;color:#fff!important}
+.travel-inv-jtime{color:#fde68a!important;font-weight:700!important}
+.travel-inv-arc{display:flex;flex:1;align-items:center;gap:.6rem;min-width:0}
+.travel-inv-arc span{flex:1;border-top:2px dotted #7dd3fc}
+.travel-inv-flightline{margin-top:.6rem;text-align:center;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#0369a1}
+.travel-doc-invoice .travel-invoice-table{margin-top:1.3rem;font-size:15px}
+.travel-doc-invoice .travel-invoice-table th{font-size:11px;padding:.8rem .9rem;background:#082f49;color:#fff;border:none}
+.travel-doc-invoice .travel-invoice-table th:first-child{border-radius:12px 0 0 0}
+.travel-doc-invoice .travel-invoice-table th:last-child{border-radius:0 12px 0 0}
+.travel-doc-invoice .travel-invoice-table td{padding:1rem .9rem}
+.travel-inv-totals{display:grid;grid-template-columns:1fr 17rem;gap:1.5rem;margin-top:1.2rem;align-items:start}
+.travel-inv-notes{font-size:12.5px;line-height:1.7;color:#64748b}
+.travel-inv-sum{border:1.5px solid #082f49;border-radius:16px;overflow:hidden}
+.travel-inv-sum>div{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 1rem;font-size:14px;font-weight:700}
+.travel-inv-sum dd{font-variant-numeric:tabular-nums;white-space:nowrap}
+.travel-inv-grand{background:#082f49;color:#fff;font-size:17px!important;font-weight:900!important;padding:1rem!important}
+.travel-inv-grand dd{color:#fbbf24}
+.travel-inv-sign{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-top:2.2rem}
+.travel-doc-invoice .travel-stamp{font-size:1.5rem;padding:.45rem 1.6rem;border-width:4px}
+.travel-inv-signline{width:13rem;border-top:2px solid #334155;margin-bottom:.45rem;margin-inline-start:auto}
+.travel-inv-foot{margin-top:auto;padding-top:1rem;border-top:1px solid #e2e8f0;text-align:center;font-size:11.5px;line-height:1.7;color:#64748b}
+.travel-inv-foot strong{color:#082f49;letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:560px){.travel-doc-invoice{padding:1.2rem}.travel-inv-title{font-size:1.3rem}.travel-inv-totals{grid-template-columns:1fr}.travel-inv-code{font-size:1.5rem!important}.travel-inv-head .travel-agency-logo{height:2.8rem}}
+@media print{
+  html.travel-printing .travel-doc-invoice{min-height:256mm;margin-bottom:0;border-radius:10px;padding:1.5rem 1.7rem 1.2rem}
+  html.travel-printing.travel-print-both .travel-doc-ticket{margin-bottom:0}
+}
