@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  FileText, Plane, Printer, ReceiptText, RotateCcw, Ticket,
+  AlertTriangle, CheckCircle2, FileText, ImagePlus, Link2, Loader2, Plane,
+  Printer, ReceiptText, RotateCcw, Sparkles, Ticket, X,
 } from 'lucide-react';
+import './ticket-autofill.css';
 
 const AGENCY = {
   name: 'FIAUS Travel Agency',
@@ -33,6 +35,42 @@ const EMPTY = {
   fare: '', taxes: '', other: '', paid: '',
   paymentMethod: 'Cash', notes: '',
 };
+
+// --- Auto-fill helpers -------------------------------------------------------
+// Downscale a ticket photo/screenshot in the browser (max 1600px, JPEG) so the
+// upload stays small; returns base64 without the data: prefix.
+const MAX_IMAGE_EDGE = 1600;
+const MAX_RAW_IMAGE_BYTES = 15 * 1024 * 1024;
+
+async function imageFileToJpegBase64(file) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = objectUrl;
+    });
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (!blob) throw new Error('encode');
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 function DocLogo({ className = 'h-14' }) {
   const [failed, setFailed] = useState(false);
@@ -102,7 +140,135 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
     invoiceNo: `FIAUS-${todayISO().replace(/-/g, '')}-001`,
   }));
   const [tab, setTab] = useState('ticket'); // ticket | invoice | both
-  const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
+  const set = (k, v) => {
+    setF((s) => ({ ...s, [k]: v }));
+    setFilledKeys((keys) => keys.filter((key) => key !== k));
+  };
+
+  // --- Auto-fill from ticket (image / pasted text / booking link) ---
+  const [afImage, setAfImage] = useState(null); // { name, base64, previewUrl }
+  const [afText, setAfText] = useState('');
+  const [afUrl, setAfUrl] = useState('');
+  const [afBusy, setAfBusy] = useState(false);
+  const [afDrag, setAfDrag] = useState(false);
+  const [afError, setAfError] = useState('');
+  const [filledKeys, setFilledKeys] = useState([]);
+  const afFileRef = useRef(null);
+  const afReady = Boolean(afImage || afText.trim() || afUrl.trim());
+
+  const afLabels = {
+    passenger: t('Passenger', 'المسافر'), pnr: 'PNR',
+    ticketNo: t('Ticket number', 'رقم التذكرة'), airline: t('Airline', 'شركة الطيران'),
+    flightNo: t('Flight number', 'رقم الرحلة'),
+    fromCity: t('From city', 'مدينة المغادرة'), fromCode: t('From code', 'رمز المغادرة'),
+    toCity: t('To city', 'مدينة الوصول'), toCode: t('To code', 'رمز الوصول'),
+    departDate: t('Departure date', 'تاريخ المغادرة'), departTime: t('Departure time', 'وقت المغادرة'),
+    arriveDate: t('Arrival date', 'تاريخ الوصول'), arriveTime: t('Arrival time', 'وقت الوصول'),
+    cabin: t('Cabin', 'الدرجة'), baggage: t('Baggage', 'الأمتعة'), seat: t('Seat', 'المقعد'),
+    fare: t('Base fare', 'الأجرة الأساسية'), taxes: t('Taxes & fees', 'الضرائب والرسوم'),
+    other: t('Other charges', 'رسوم أخرى'), paid: t('Amount paid', 'المبلغ المدفوع'),
+    paymentMethod: t('Payment method', 'طريقة الدفع'), notes: t('Notes', 'الملاحظات'),
+  };
+  const afErrorText = (code) => ({
+    'no-key': t('Auto-fill is not switched on yet (AI key missing on the server). Please fill the form manually for now.',
+      'التعبئة التلقائية غير مفعّلة بعد (مفتاح الذكاء الاصطناعي غير موجود على الخادم). يرجى تعبئة النموذج يدوياً حالياً.'),
+    'rate-limit': t('Too many auto-fill requests — please wait a minute and try again.',
+      'طلبات تعبئة تلقائية كثيرة — يرجى الانتظار دقيقة ثم المحاولة مجدداً.'),
+    'bad-url': t('That link cannot be opened. Use a public https booking link, or paste the booking text instead.',
+      'لا يمكن فتح هذا الرابط. استخدم رابط حجز https عاماً، أو الصق نص الحجز بدلاً من ذلك.'),
+    'url-fetch-failed': t('Could not read that link (it may need a login). Paste the booking text or upload a screenshot instead.',
+      'تعذّرت قراءة هذا الرابط (قد يحتاج تسجيل دخول). الصق نص الحجز أو ارفع لقطة شاشة بدلاً من ذلك.'),
+    'url-too-large': t('That link is too large to read. Paste the booking text or upload a screenshot instead.',
+      'هذا الرابط كبير جداً للقراءة. الصق نص الحجز أو ارفع لقطة شاشة بدلاً من ذلك.'),
+    'url-pdf': t('That link is a PDF, which auto-fill cannot read. Screenshot its first page as an image, or paste the booking text.',
+      'هذا الرابط ملف PDF لا تستطيع التعبئة التلقائية قراءته. التقط صورة لصفحته الأولى أو الصق نص الحجز.'),
+    'bad-image': t('That image could not be read. Use a JPG, PNG or WebP photo/screenshot of the ticket.',
+      'تعذّرت قراءة هذه الصورة. استخدم صورة JPG أو PNG أو WebP للتذكرة.'),
+    'no-fields': t('No booking details could be read from that. Try a clearer image, or paste the full booking text.',
+      'لم يتم العثور على تفاصيل حجز في ذلك. جرّب صورة أوضح أو الصق نص الحجز كاملاً.'),
+    timeout: t('Auto-fill took too long. Please try again.', 'استغرقت التعبئة التلقائية وقتاً طويلاً. يرجى المحاولة مجدداً.'),
+  }[code] || t('Auto-fill failed. Please try again, or fill the form manually.',
+    'فشلت التعبئة التلقائية. يرجى المحاولة مجدداً أو تعبئة النموذج يدوياً.'));
+
+  const pickAfFile = async (file) => {
+    if (!file) return;
+    setAfError('');
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (isPdf) {
+      // No PDF reader is bundled (it would add ~1 MB to the page), so be
+      // honest instead of pretending: screenshot or pasted text works.
+      setAfError(t('PDF files cannot be read here yet. Screenshot the ticket page as an image (JPG/PNG) and upload that, or copy-paste the booking text below.',
+        'لا يمكن قراءة ملفات PDF هنا بعد. التقط صورة لصفحة التذكرة (JPG/PNG) وارفعها، أو انسخ نص الحجز والصقه بالأسفل.'));
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setAfError(afErrorText('bad-image'));
+      return;
+    }
+    if (file.size > MAX_RAW_IMAGE_BYTES) {
+      setAfError(t('That image is too large (max 15 MB). Use a screenshot instead.',
+        'هذه الصورة كبيرة جداً (الحد الأقصى 15 ميغابايت). استخدم لقطة شاشة بدلاً من ذلك.'));
+      return;
+    }
+    setAfBusy(true);
+    try {
+      const base64 = await imageFileToJpegBase64(file);
+      setAfImage((prev) => {
+        if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+        return { name: file.name, base64, previewUrl: URL.createObjectURL(file) };
+      });
+    } catch {
+      setAfError(afErrorText('bad-image'));
+    } finally {
+      setAfBusy(false);
+    }
+  };
+
+  const clearAfImage = () => setAfImage((prev) => {
+    if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+    return null;
+  });
+
+  const runAutofill = async () => {
+    if (!afReady || afBusy) return;
+    setAfBusy(true);
+    setAfError('');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 75000);
+    try {
+      const res = await fetch('/api/ai-chat/extract-ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          ...(afText.trim() ? { text: afText.trim() } : {}),
+          ...(afUrl.trim() ? { url: afUrl.trim() } : {}),
+          ...(afImage ? { imageBase64: afImage.base64, mimeType: 'image/jpeg' } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.fields) {
+        setAfError(afErrorText(res.status === 429 ? 'rate-limit' : data.error));
+        return;
+      }
+      const filled = Object.keys(afLabels).filter(
+        (k) => typeof data.fields[k] === 'string' && data.fields[k]
+      );
+      if (!filled.length) { setAfError(afErrorText('no-fields')); return; }
+      setF((s) => {
+        const next = { ...s };
+        filled.forEach((k) => { next[k] = data.fields[k]; });
+        return next;
+      });
+      setFilledKeys(filled);
+    } catch (err) {
+      setAfError(afErrorText(err?.name === 'AbortError' ? 'timeout' : 'network'));
+    } finally {
+      clearTimeout(timer);
+      setAfBusy(false);
+    }
+  };
+  const filledCls = (k) => (filledKeys.includes(k) ? ' ticket-autofill-filled' : '');
 
   const total = useMemo(() => num(f.fare) + num(f.taxes) + num(f.other), [f.fare, f.taxes, f.other]);
   const paid = num(f.paid);
@@ -329,12 +495,138 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
           )}
         </p>
 
+        {/* ---- Auto-fill from ticket ---- */}
+        <section
+          className="ticket-autofill mt-5"
+          aria-label={t('Auto-fill from ticket', 'التعبئة التلقائية من التذكرة')}
+          onPaste={(e) => {
+            const file = [...(e.clipboardData?.files || [])][0];
+            if (file) { e.preventDefault(); pickAfFile(file); }
+          }}
+        >
+          <h4 className="flex items-center gap-2 text-[15px] font-extrabold text-slate-950 dark:text-white">
+            <Sparkles className="h-5 w-5 text-amber-500" aria-hidden="true" />
+            {t('Auto-fill from ticket', 'التعبئة التلقائية من التذكرة')}
+          </h4>
+          <p className="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+            {t('Upload a ticket photo/screenshot, paste the booking text, or paste a booking link — the form fills itself for you to check.',
+              'ارفع صورة أو لقطة شاشة للتذكرة، أو الصق نص الحجز، أو الصق رابط الحجز — وسيُعبّأ النموذج تلقائياً لتراجعه.')}
+          </p>
+
+          <input
+            ref={afFileRef} type="file" className="hidden"
+            accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"
+            onChange={(e) => { pickAfFile(e.target.files?.[0]); e.target.value = ''; }}
+          />
+          {afImage ? (
+            <div className="ticket-autofill-drop mt-3 !cursor-default">
+              <img src={afImage.previewUrl} alt="" className="ticket-autofill-thumb" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-slate-900 dark:text-white" dir="ltr">{afImage.name}</span>
+                <span className="block text-xs text-slate-500 dark:text-slate-400">
+                  {t('Ready — press Auto-fill below.', 'جاهزة — اضغط «تعبئة تلقائية» بالأسفل.')}
+                </span>
+              </span>
+              <button
+                type="button" onClick={clearAfImage} disabled={afBusy}
+                aria-label={t('Remove image', 'إزالة الصورة')}
+                className="rounded-full p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button" disabled={afBusy}
+              onClick={() => afFileRef.current?.click()}
+              onDragOver={(e) => { e.preventDefault(); setAfDrag(true); }}
+              onDragLeave={() => setAfDrag(false)}
+              onDrop={(e) => { e.preventDefault(); setAfDrag(false); pickAfFile(e.dataTransfer.files?.[0]); }}
+              className={`ticket-autofill-drop mt-3 ${afDrag ? 'is-dragging' : ''}`}
+            >
+              <ImagePlus className="h-6 w-6 flex-none text-sky-700 dark:text-sky-400" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-slate-900 dark:text-white">
+                  {t('Upload ticket image', 'ارفع صورة التذكرة')}
+                </span>
+                <span className="block text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  {t('JPG, PNG or WebP — tap, drag & drop, or paste a screenshot here. PDF: screenshot its page instead.',
+                    'JPG أو PNG أو WebP — اضغط أو اسحب وأفلت أو الصق لقطة شاشة هنا. ملف PDF: التقط صورة لصفحته بدلاً من ذلك.')}
+                </span>
+              </span>
+            </button>
+          )}
+
+          <div className="mt-3">
+            <label htmlFor="af-text" className={labelCls}>
+              {t('Or paste booking text', 'أو الصق نص الحجز')}
+            </label>
+            <textarea
+              id="af-text" rows="3" dir="auto" disabled={afBusy}
+              className={`${inputCls} resize-y`}
+              placeholder={t('Paste the e-ticket / booking confirmation text…', 'الصق نص التذكرة الإلكترونية / تأكيد الحجز…')}
+              value={afText} onChange={(e) => setAfText(e.target.value)}
+            />
+          </div>
+          <div className="mt-3">
+            <label htmlFor="af-url" className={labelCls}>
+              {t('Or paste ticket / booking link', 'أو الصق رابط التذكرة / الحجز')}
+            </label>
+            <div className="relative">
+              <Link2 className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input
+                id="af-url" type="url" inputMode="url" dir="ltr" disabled={afBusy}
+                className={`${inputCls} ps-9`}
+                placeholder="https://…"
+                value={afUrl} onChange={(e) => setAfUrl(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <button
+            type="button" onClick={runAutofill} disabled={!afReady || afBusy}
+            className={`${skyBtn} mt-4 w-full px-4 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            {afBusy
+              ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              : <Sparkles className="h-4 w-4" aria-hidden="true" />}
+            {afBusy
+              ? t('Reading your ticket…', 'جارٍ قراءة تذكرتك…')
+              : t('Auto-fill the form', 'عبّئ النموذج تلقائياً')}
+          </button>
+          <p className="mt-2 text-[11.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+            {t('Your ticket is sent securely just to read it — it is not stored.',
+              'تُرسل تذكرتك بشكل آمن لقراءتها فقط — ولا يتم حفظها.')}
+          </p>
+
+          {afError && (
+            <p className="ticket-autofill-notice ticket-autofill-notice-err mt-3 flex gap-2" role="alert">
+              <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
+              <span>{afError}</span>
+            </p>
+          )}
+          {filledKeys.length > 0 && !afError && (
+            <p className="ticket-autofill-notice ticket-autofill-notice-ok mt-3 flex gap-2" role="status">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
+              <span>
+                <strong>
+                  {t(`Filled ${filledKeys.length} field${filledKeys.length === 1 ? '' : 's'}:`,
+                    `تمت تعبئة ${filledKeys.length} من الحقول:`)}
+                </strong>{' '}
+                {filledKeys.map((k) => afLabels[k]).join(' · ')}.{' '}
+                {t('Please check every field against your ticket before printing — auto-fill can misread.',
+                  'يرجى مراجعة كل حقل مقابل تذكرتك قبل الطباعة — فقد تخطئ التعبئة التلقائية في القراءة.')}
+              </span>
+            </p>
+          )}
+        </section>
+
         <div className="mt-6 grid grid-cols-1 gap-4 [&>*]:min-w-0 sm:grid-cols-2">
           {fields.map(([k, label, type, ph, span]) => (
             <div key={k} className={span}>
               <label htmlFor={`doc-${k}`} className={labelCls}>{label}</label>
               <input
-                id={`doc-${k}`} type={type} className={inputCls} placeholder={ph}
+                id={`doc-${k}`} type={type} className={`${inputCls}${filledCls(k)}`} placeholder={ph}
                 value={f[k]} onChange={(e) => set(k, e.target.value)}
                 {...(['pnr', 'ticketNo', 'flightNo', 'fromCode', 'toCode', 'invoiceNo'].includes(k)
                   ? { dir: 'ltr', autoCapitalize: 'characters' } : {})}
@@ -343,13 +635,13 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
           ))}
           <div>
             <label htmlFor="doc-cabin" className={labelCls}>{t('Cabin', 'الدرجة')}</label>
-            <select id="doc-cabin" className={inputCls} value={f.cabin} onChange={(e) => set('cabin', e.target.value)}>
+            <select id="doc-cabin" className={`${inputCls}${filledCls('cabin')}`} value={f.cabin} onChange={(e) => set('cabin', e.target.value)}>
               {['Economy', 'Premium Economy', 'Business', 'First'].map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
             <label htmlFor="doc-payment" className={labelCls}>{t('Payment method', 'طريقة الدفع')}</label>
-            <select id="doc-payment" className={inputCls} value={f.paymentMethod} onChange={(e) => set('paymentMethod', e.target.value)}>
+            <select id="doc-payment" className={`${inputCls}${filledCls('paymentMethod')}`} value={f.paymentMethod} onChange={(e) => set('paymentMethod', e.target.value)}>
               {['Cash', 'Bank transfer', 'Card', 'Mada', 'STC Pay', 'Other'].map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
@@ -358,7 +650,7 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
               <label htmlFor={`doc-${k}`} className={labelCls}>{label}</label>
               <input
                 id={`doc-${k}`} type="number" inputMode="decimal" min="0" step="0.01"
-                className={inputCls} placeholder="0.00" dir="ltr"
+                className={`${inputCls}${filledCls(k)}`} placeholder="0.00" dir="ltr"
                 value={f[k]} onChange={(e) => set(k, e.target.value)}
               />
             </div>
@@ -366,7 +658,7 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
           <div className="sm:col-span-2">
             <label htmlFor="doc-notes" className={labelCls}>{t('Notes on invoice (optional)', 'ملاحظات على الفاتورة (اختياري)')}</label>
             <textarea
-              id="doc-notes" rows="2" className={`${inputCls} resize-y`}
+              id="doc-notes" rows="2" className={`${inputCls} resize-y${filledCls('notes')}`}
               placeholder={t('e.g. Balance to be paid before ticket issue.', 'مثال: يُدفع الرصيد قبل إصدار التذكرة.')}
               value={f.notes} onChange={(e) => set('notes', e.target.value)}
             />
@@ -404,7 +696,10 @@ export default function TicketInvoice({ t, ar, inputCls, labelCls, skyBtn }) {
           </button>
           <button
             type="button"
-            onClick={() => setF({ ...EMPTY, invoiceNo: `FIAUS-${todayISO().replace(/-/g, '')}-001` })}
+            onClick={() => {
+              setF({ ...EMPTY, invoiceNo: `FIAUS-${todayISO().replace(/-/g, '')}-001` });
+              clearAfImage(); setAfText(''); setAfUrl(''); setAfError(''); setFilledKeys([]);
+            }}
             className="btn-secondary px-4 py-3 text-sm"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />

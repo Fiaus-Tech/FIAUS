@@ -26,6 +26,7 @@ const ContactPage = lazy(() => import('./pages/ContactPage'));
 const PublicationsPage = lazy(() => import('./pages/PublicationsPage'));
 const PosPage = lazy(() => import('./pages/PosPage'));
 const TravelPage = lazy(() => import('./pages/TravelPage'));
+const AiChatPage = lazy(() => import('./pages/AiChatPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
@@ -74,6 +75,8 @@ export default function App() {
   const [startProjectOpen, setStartProjectOpen] = useState(false);
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  // Full-page chat owns the viewport: no footer or floating chrome over it.
+  const isAiRoute = location.pathname === '/ai';
 
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-200">
@@ -124,6 +127,7 @@ export default function App() {
           <Route path="/publications" element={<PublicationsPage />} />
           <Route path="/pos" element={<PosPage onOpenStartProject={() => setStartProjectOpen(true)} />} />
           <Route path="/travel" element={<TravelPage onOpenStartProject={() => setStartProjectOpen(true)} />} />
+          <Route path="/ai" element={<AiChatPage />} />
           <Route path="/start-a-project" element={<StartProjectPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route
@@ -165,10 +169,10 @@ export default function App() {
       </div>
 
       {/* Public Footer (Hidden on Admin Routes) */}
-      {!isAdminRoute && <Footer />}
+      {!isAdminRoute && !isAiRoute && <Footer />}
 
       {/* Floating contact + assistant (public routes only, lazy) */}
-      {!isAdminRoute && (
+      {!isAdminRoute && !isAiRoute && (
         <Suspense fallback={null}>
           <FloatingWhatsApp />
           <AiAssistant />

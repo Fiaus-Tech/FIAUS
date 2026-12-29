@@ -44,6 +44,7 @@ export default function Navbar({ onOpenStartProject }) {
     { name: ar ? 'نظام POS' : 'POS', path: '/pos', dot: 'bg-sector-pos' },
     { name: ar ? 'السفر' : 'Travel', path: '/travel', dot: 'bg-sector-travel' },
     { name: ar ? 'المنشورات' : 'Publications', path: '/publications', dot: 'bg-gold-600' },
+    { name: ar ? 'المساعد الذكي' : 'AI', path: '/ai', dot: 'bg-brand-500' },
     { name: ar ? 'أعمالنا' : 'Work', path: '/projects' },
     { name: ar ? 'المدونة' : 'Blog', path: '/blog' },
     { name: t('nav.contact'), path: '/contact' },

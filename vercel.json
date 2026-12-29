@@ -8,6 +8,14 @@
       "destination": "/api"
     },
     {
+      "source": "/ai",
+      "destination": "/ai.html"
+    },
+    {
+      "source": "/ai/",
+      "destination": "/ai.html"
+    },
+    {
       "source": "/travel",
       "destination": "/travel.html"
     },

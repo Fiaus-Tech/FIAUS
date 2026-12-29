@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { Bot, Send, X } from 'lucide-react';
+import { Bot, Maximize2, Send, X } from 'lucide-react';
 
 const WHATSAPP = 'https://wa.me/966511269264';
 
@@ -209,6 +209,10 @@ export default function AiAssistant() {
           <div className="border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-navy-900">
             <p className="flex items-center gap-2 font-bold text-slate-950 dark:text-white">
               <Bot className="h-4 w-4 text-brand-700 dark:text-brand-300" aria-hidden="true" /> {ar ? 'مساعد فياوس' : 'FIAUS Assistant'}
+              <Link to="/ai" onClick={() => setOpen(false)}
+                className="ms-auto inline-flex items-center gap-1 text-xs font-bold text-brand-700 dark:text-brand-300 underline underline-offset-2">
+                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" /> {ar ? 'صفحة كاملة' : 'Full page'}
+              </Link>
             </p>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               {ar ? 'يرد فوراً — وإنسان على واتساب عند الحاجة' : 'Instant answers — a human on WhatsApp when you need one'}

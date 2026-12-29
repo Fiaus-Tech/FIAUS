@@ -7,11 +7,12 @@ import TicketInvoice from '../components/travel/TicketInvoice';
 import { airportByCode } from '../components/travel/airports';
 import TravelLogo from '../components/common/TravelLogo';
 import { useLanguage } from '../context/LanguageContext';
+import './travel-upgrade.css';
 import {
   AlertTriangle, ArrowLeftRight, ArrowUpRight, BadgeCheck, BedDouble, Car,
   Check, ChevronDown, ChevronRight, Clock, ExternalLink, FileText, Globe,
   Loader2, Mail, MapPin, MessageCircle, Moon, Package, Palmtree, Phone, RefreshCcw, Stamp, Users,
-  Luggage, Plane, Search, ShieldCheck, SlidersHorizontal, Sparkles, Store, Ticket, Wallet, X, Zap,
+  Luggage, PiggyBank, Plane, Search, ShieldCheck, SlidersHorizontal, Sparkles, Store, Tag, Ticket, Wallet, X, Zap,
 } from 'lucide-react';
 
 const WA_NUMBER = '966511269264';
@@ -135,7 +136,254 @@ const AIRLINE_DIRECT = {
   GF: 'https://www.gulfair.com/', RJ: 'https://www.rj.com/',
   MS: 'https://www.egyptair.com/', TK: 'https://www.turkishairlines.com/',
   BS: 'https://www.usbair.com/', VQ: 'https://www.flynovoair.com/',
+  OV: 'https://www.salamair.com/', J9: 'https://www.jazeeraairways.com/',
+  SG: 'https://www.spicejet.com/', '5J': 'https://www.cebupacificair.com/',
+  Z2: 'https://www.airasia.com/', PF: 'https://www.airsial.com/',
+  ER: 'https://www.sereneair.com/', RA: 'https://www.nepalairlines.com.np/',
+  H9: 'https://www.himalaya-airlines.com/', SM: 'https://www.aircairo.com/',
+  AK: 'https://www.airasia.com/', '3L': 'https://www.airarabia.com/',
 };
+
+/* Low-cost / budget carriers on our core routes (IATA codes). BS/VQ/RA/H9
+   are the home-country value carriers our travellers ask for by name. */
+const LOW_COST_CODES = new Set([
+  'G9', 'FZ', 'XY', 'OV', 'J9', '6E', 'IX', 'SG', '5J', 'Z2', 'PF', 'ER',
+  'BS', 'VQ', 'RA', 'H9', 'SM', 'AK', '3L', '3O', 'E5', 'QP',
+]);
+const isLowCostResult = (r) =>
+  LOW_COST_CODES.has(String(r?.airlineCode || '').toUpperCase()) ||
+  (r?.legs || []).some((l) => LOW_COST_CODES.has(String(l?.airlineCode || '').toUpperCase()));
+
+/* ---------- Compare-sources deep links ----------
+   Honest by construction: we only LINK to other sites (no prices are
+   claimed for them here). `prefill` says exactly what the link carries:
+   'full' = route & dates, 'route' = route only, 'open' = homepage. */
+const slugify = (v) => String(v || '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '');
+const ddmm = (iso) => `${iso.slice(8, 10)}${iso.slice(5, 7)}`;
+const ddmmyyyySlash = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+
+function buildCompareSources(q, resultMeta, t) {
+  const ret = q.trip === 'round-trip' ? q.returnDate : '';
+  const pax = Math.max(1, q.adults || 1);
+  const cabinSky = { economy: 'economy', 'premium-economy': 'premiumeconomy', business: 'business', first: 'first' }[q.cabin] || 'economy';
+  const fromA = airportByCode(q.from);
+  const toA = airportByCode(q.to);
+  const kiwiSlug = (a, code) => (a ? `${slugify(a.city)}-${slugify(a.country)}` : code.toLowerCase());
+  const tripClass = { economy: 'y', 'premium-economy': 'y', business: 'c', first: 'f' }[q.cabin] || 'y';
+  const sites = [
+    {
+      name: 'Wego', initials: 'W', brand: '#00b14f', brand2: '#0b5d3b',
+      tag: t('Live fares above come from Wego — open the same search there.', 'الأسعار المباشرة أعلاه من Wego — افتح نفس البحث هناك.'),
+      href: resultMeta?.wegoUrl || wegoRoute(q.from, q.to),
+      prefill: resultMeta?.wegoUrl ? 'full' : 'route',
+    },
+    {
+      name: 'Skyscanner', initials: 'S', brand: '#0770e3', brand2: '#042759',
+      tag: t('Metasearch across airlines and booking sites.', 'بحث شامل في شركات الطيران ومواقع الحجز.'),
+      href: `${skyscannerUrl(q.from, q.to, q.depart, ret)}&adultsv2=${pax}&cabinclass=${cabinSky}`,
+      prefill: 'full',
+    },
+    {
+      name: 'Google Flights', initials: 'G', brand: '#4285f4', brand2: '#ea4335',
+      tag: t('Google’s fare calendar and price tracking.', 'تقويم أسعار جوجل وتتبع الأسعار.'),
+      href: googleFlightsUrl(q.from, q.to, q.depart, ret),
+      prefill: 'full',
+    },
+    {
+      name: 'Kayak', initials: 'K', brand: '#ff690f', brand2: '#c2410c',
+      tag: t('Sorted cheapest-first on Kayak.', 'مرتب من الأرخص على Kayak.'),
+      href: `https://www.kayak.com/flights/${q.from}-${q.to}/${q.depart}${ret ? `/${ret}` : ''}?sort=price_a`,
+      prefill: 'full',
+    },
+    {
+      name: 'Trip.com', initials: 'T', brand: '#287dfa', brand2: '#0b3d91',
+      tag: t('Often strong on Asia routes, prices in SAR.', 'قوي غالباً على خطوط آسيا، والأسعار بالريال.'),
+      href: `https://www.trip.com/flights/showfarefirst?dcity=${q.from}&acity=${q.to}&ddate=${q.depart}`
+        + `${ret ? `&rdate=${ret}` : ''}&triptype=${ret ? 'rt' : 'ow'}&class=${tripClass}&quantity=${pax}`
+        + `${q.children ? `&childqty=${q.children}` : ''}${q.infants ? `&infantqty=${q.infants}` : ''}`
+        + '&locale=en-SA&curr=SAR',
+      prefill: 'full',
+    },
+    {
+      name: 'MakeMyTrip', initials: 'M', brand: '#eb2226', brand2: '#0b2a6b',
+      tag: t('Popular for India, Bangladesh and Gulf routes.', 'شائع لخطوط الهند وبنغلاديش والخليج.'),
+      href: 'https://www.makemytrip.com/flight/search?itinerary='
+        + `${q.from}-${q.to}-${ddmmyyyySlash(q.depart)}${ret ? `_${q.to}-${q.from}-${ddmmyyyySlash(ret)}` : ''}`
+        + `&tripType=${ret ? 'R' : 'O'}&paxType=A-${pax}_C-${q.children || 0}_I-${q.infants || 0}`
+        + `&intl=true&cabinClass=${q.cabin === 'business' || q.cabin === 'first' ? 'B' : 'E'}&ccde=SA&lang=eng`,
+      prefill: 'full',
+    },
+    {
+      name: 'Kiwi.com', initials: 'Ki', brand: '#00a991', brand2: '#005f52',
+      tag: t('Mixes airlines for cheaper combinations.', 'يمزج شركات الطيران لتركيبات أرخص.'),
+      href: `https://www.kiwi.com/en/search/results/${kiwiSlug(fromA, q.from)}/${kiwiSlug(toA, q.to)}/${q.depart}${ret ? `/${ret}` : ''}`,
+      prefill: 'full',
+    },
+    {
+      name: 'Aviasales', initials: 'A', brand: '#0c73fe', brand2: '#063a8f',
+      tag: t('Metasearch with a cheapest-dates calendar.', 'بحث شامل مع تقويم لأرخص التواريخ.'),
+      href: `https://www.aviasales.com/search/${q.from}${ddmm(q.depart)}${q.to}${ret ? ddmm(ret) : ''}${Math.min(9, pax)}`,
+      prefill: 'full',
+    },
+    {
+      name: 'Almosafer', initials: 'Al', brand: '#7c3aed', brand2: '#3b1470',
+      tag: t('Saudi travel site — route page, pick your dates there.', 'موقع سفر سعودي — صفحة الخط، اختر مواعيدك هناك.'),
+      href: `https://global.almosafer.com/en/travel/flights/${slugify(fromA?.city || q.from)}-to-${slugify(toA?.city || q.to)}-flights-${q.from.toLowerCase()}-${q.to.toLowerCase()}`,
+      prefill: 'route',
+    },
+    {
+      name: 'Musafir', initials: 'Mu', brand: '#0e7490', brand2: '#083344',
+      tag: t('Gulf travel site — search your route on their homepage.', 'موقع سفر خليجي — ابحث عن خطك في صفحته الرئيسية.'),
+      href: 'https://www.musafir.com/',
+      prefill: 'open',
+    },
+  ];
+
+  /* Airline-direct, chosen by destination country (or origin country on
+     the way back to Saudi) — low-cost first where our travellers save. */
+  const AIRLINES_BY_COUNTRY = {
+    Bangladesh: [
+      ['BG', 'Biman Bangladesh'], ['BS', 'US-Bangla Airlines'], ['VQ', 'Novoair'],
+      ['G9', 'Air Arabia'], ['FZ', 'flydubai'], ['XY', 'flynas'],
+      ['OV', 'SalamAir'], ['J9', 'Jazeera Airways'],
+    ],
+    Pakistan: [
+      ['PK', 'PIA'], ['PF', 'AirSial'], ['ER', 'Serene Air'],
+      ['G9', 'Air Arabia'], ['FZ', 'flydubai'], ['XY', 'flynas'],
+      ['OV', 'SalamAir'], ['J9', 'Jazeera Airways'],
+    ],
+    India: [
+      ['6E', 'IndiGo'], ['IX', 'Air India Express'], ['SG', 'SpiceJet'],
+      ['AI', 'Air India'], ['G9', 'Air Arabia'], ['FZ', 'flydubai'], ['XY', 'flynas'],
+    ],
+    Philippines: [
+      ['5J', 'Cebu Pacific'], ['Z2', 'AirAsia Philippines'], ['PR', 'Philippine Airlines'],
+    ],
+    'Sri Lanka': [
+      ['UL', 'SriLankan Airlines'], ['G9', 'Air Arabia'], ['FZ', 'flydubai'],
+      ['XY', 'flynas'], ['OV', 'SalamAir'],
+    ],
+    Nepal: [
+      ['RA', 'Nepal Airlines'], ['H9', 'Himalaya Airlines'],
+      ['G9', 'Air Arabia'], ['FZ', 'flydubai'], ['J9', 'Jazeera Airways'],
+    ],
+  };
+  const GULF_LOW_COST = [
+    ['G9', 'Air Arabia'], ['FZ', 'flydubai'], ['XY', 'flynas'],
+    ['OV', 'SalamAir'], ['J9', 'Jazeera Airways'],
+  ];
+  const country = AIRLINES_BY_COUNTRY[toA?.country] ? toA.country
+    : AIRLINES_BY_COUNTRY[fromA?.country] ? fromA.country : null;
+  const airlineList = country ? AIRLINES_BY_COUNTRY[country] : GULF_LOW_COST;
+  const airlines = airlineList
+    .filter(([code]) => AIRLINE_DIRECT[code])
+    .map(([code, name]) => ({
+      code, name, initials: code, href: AIRLINE_DIRECT[code], prefill: 'open',
+      lowCost: LOW_COST_CODES.has(code),
+      tag: LOW_COST_CODES.has(code)
+        ? t('Low-cost airline — book direct, check baggage fees.', 'شركة طيران اقتصادية — احجز مباشرة وتحقق من رسوم الأمتعة.')
+        : t('Book direct with the airline.', 'احجز مباشرة من شركة الطيران.'),
+    }));
+  return { sites, airlines, country };
+}
+
+/* Premium compare-sources grid. Shown after results and on error/empty —
+   every card is just a link; prices on those sites may differ and none
+   are invented here. */
+function CompareSources({ query, resultMeta, t, flightWhatsApp }) {
+  const { sites, airlines, country } = buildCompareSources(query, resultMeta, t);
+  const prefillLabel = {
+    full: t('Route & dates prefilled', 'الخط والمواعيد جاهزة'),
+    route: t('Route prefilled', 'الخط جاهز'),
+    open: t('Open site', 'افتح الموقع'),
+  };
+  const card = (s, brandStyle) => (
+    <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer"
+      className="tu-source-card" style={brandStyle}
+      aria-label={t(`Compare on ${s.name} (${prefillLabel[s.prefill]})`, `قارن على ${s.name} (${prefillLabel[s.prefill]})`)}>
+      <ArrowUpRight className="tu-source-arrow h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+      <span className="tu-source-top">
+        {s.code
+          ? <AirlineLogo code={s.code} name={s.name} />
+          : <span className="tu-source-tile" aria-hidden="true">{s.initials}</span>}
+        <span className="tu-source-name">{s.name}</span>
+      </span>
+      <span className="tu-source-tag">{s.tag}</span>
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span className={`tu-prefill tu-prefill-${s.prefill}`}>
+          <ExternalLink className="h-3 w-3" aria-hidden="true" />{prefillLabel[s.prefill]}
+        </span>
+        {s.lowCost && (
+          <span className="tu-lowcost-badge"><Tag className="h-3 w-3" aria-hidden="true" />{t('Low-cost', 'اقتصادية')}</span>
+        )}
+      </span>
+    </a>
+  );
+  return (
+    <div className="card tu-compare mt-6 min-w-0 p-5 sm:p-6">
+      <div className="tu-compare-head">
+        <div className="min-w-0">
+          <h4 className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-950 dark:text-white">
+            <Globe className="h-5 w-5 shrink-0 text-sky-700 dark:text-sky-300" aria-hidden="true" />
+            {t('Compare this route everywhere', 'قارن هذا الخط في كل مكان')}
+          </h4>
+          <p className="tu-compare-sub">
+            {t(
+              `${sites.length} booking sites + ${airlines.length} airlines${country ? ` for ${country}` : ''}, opened with your route where the site allows it. Prices there may differ from the live Wego fares above — we don't invent prices for other sites.`,
+              `${sites.length} مواقع حجز + ${airlines.length} شركات طيران${country ? ` لـ${country}` : ''}، تُفتح بخطك حيث يسمح الموقع. قد تختلف الأسعار هناك عن أسعار Wego المباشرة أعلاه — لا نخترع أسعاراً لمواقع أخرى.`
+            )}
+          </p>
+        </div>
+        <span className="tu-prefill tu-prefill-full">
+          <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          {t(`${sites.length + airlines.length} sources`, `${sites.length + airlines.length} مصدراً`)}
+        </span>
+      </div>
+
+      <p className="tu-group-label">{t('Booking & comparison sites', 'مواقع الحجز والمقارنة')}</p>
+      <div className="tu-source-grid">
+        {sites.map((s) => card(s, { '--tu-brand': s.brand, '--tu-brand-2': s.brand2 }))}
+      </div>
+
+      <p className="tu-group-label">
+        {country
+          ? t(`Airline-direct${country === 'Bangladesh' ? ' — Bangladesh & Gulf low-cost' : ` for ${country}`}`, 'مباشرة من شركات الطيران')
+          : t('Airline-direct — Gulf low-cost', 'مباشرة من شركات الطيران الاقتصادية')}
+      </p>
+      <div className="tu-source-grid">
+        {airlines.map((s) => card(s, undefined))}
+      </div>
+
+      <div className="tu-wa-card">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#128c4a] text-white">
+          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <p className="min-w-0 flex-1 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+          <strong className="block text-[15px] text-slate-950 dark:text-white">
+            {t('Or let FIAUS book it for you', 'أو دع فياوس تحجز لك')}
+          </strong>
+          {t('Send your route on WhatsApp — we confirm availability and the total personally before issuing your ticket.',
+            'أرسل خطك عبر واتساب — نؤكد التوفر والإجمالي شخصياً قبل إصدار تذكرتك.')}
+        </p>
+        <a href={flightWhatsApp} target="_blank" rel="noopener noreferrer"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#128c4a] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#0f7a3f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#128c4a]">
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          {t('Book through FIAUS on WhatsApp', 'احجز عبر فياوس على واتساب')}
+        </a>
+      </div>
+      <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+        {t(
+          'Live prices above via Wego metasearch, checked just now. Fares can change and the final price is confirmed at booking.',
+          'الأسعار المباشرة أعلاه عبر محرك بحث Wego، تم التحقق منها الآن. قد تتغير الأسعار ويُؤكد السعر النهائي عند الحجز.'
+        )}
+      </p>
+    </div>
+  );
+}
 
 // Poster / photo with a graceful branded fallback — a broken image must
 // never show the browser's broken-image icon on this page.
@@ -322,8 +570,10 @@ export default function TravelPage() {
   const [results, setResults] = useState([]);
   const [resultMeta, setResultMeta] = useState(null);
   const [query, setQuery] = useState(null); // snapshot the results belong to
-  const [sortTab, setSortTab] = useState('best');
-  const [sortBy, setSortBy] = useState('best');
+  const [sortTab, setSortTab] = useState('cheapest');
+  const [sortBy, setSortBy] = useState('cheapest');
+  const [cheapestFirst, setCheapestFirst] = useState(true);
+  const [lowCostOnly, setLowCostOnly] = useState(false);
   const [stopFilter, setStopFilter] = useState([]);
   const [airlineFilter, setAirlineFilter] = useState([]);
   const [maxPrice, setMaxPrice] = useState(null);
@@ -427,8 +677,10 @@ export default function TravelPage() {
     setMaxPrice(null);
     setDepBlock('any');
     setVisibleCount(10);
-    setSortTab('best');
-    setSortBy('best');
+    setSortTab('cheapest');
+    setSortBy('cheapest');
+    setCheapestFirst(true);
+    setLowCostOnly(false);
     requestAnimationFrame(() => {
       resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -496,10 +748,15 @@ export default function TravelPage() {
       setResultMeta(data);
       setSearchState('done');
       // …then keep polling while Wego gathers the rest, updating in place.
-      const deadline = Date.now() + 30000;
-      while (!data.complete && data.searchId && Date.now() < deadline) {
+      // Partial fares are already on screen; poll only while they are
+      // still growing — stop early instead of burning the full deadline.
+      const deadline = Date.now() + 20000;
+      let lastCount = data.results.length;
+      let stalePolls = 0;
+      while (!data.complete && data.searchId && Date.now() < deadline && stalePolls < 4) {
         setSearchingMore(true);
-        await new Promise((r) => setTimeout(r, data.pollAfterMs || 1500));
+        const waitMs = Math.min(2500, Math.max(800, data.pollAfterMs || 1500));
+        await new Promise((r) => setTimeout(r, waitMs));
         if (controller.signal.aborted) return;
         try {
           data = await postJson('/api/flights/search/status', {
@@ -510,6 +767,8 @@ export default function TravelPage() {
         }
         mergeResults(data.results);
         setResultMeta(data);
+        stalePolls = data.results.length > lastCount ? 0 : stalePolls + 1;
+        lastCount = Math.max(lastCount, data.results.length);
       }
       setSearchingMore(false);
     } catch (err) {
@@ -573,6 +832,7 @@ export default function TravelPage() {
       if (stopFilter.length && !stopFilter.includes(Math.min(2, leg?.stops ?? 0))) return false;
       if (airlineFilter.length && !airlineFilter.includes(leg?.airline || r.airline)) return false;
       if (maxPrice != null && r.price > maxPrice) return false;
+      if (lowCostOnly && !isLowCostResult(r)) return false;
       if (depBlock !== 'any') {
         const hour = Number((leg?.departTime || '00:00').slice(0, 2));
         const block = hour < 6 ? 'midnight' : hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'night';
@@ -590,7 +850,7 @@ export default function TravelPage() {
     list = [...list].sort(by);
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [results, stopFilter, airlineFilter, maxPrice, depBlock, sortBy, priceBounds]);
+  }, [results, stopFilter, airlineFilter, maxPrice, depBlock, sortBy, priceBounds, lowCostOnly]);
   const tabSummary = useMemo(() => {
     if (!results.length) return null;
     const cheapest = [...results].sort((a, b) => a.price - b.price)[0];
@@ -600,6 +860,18 @@ export default function TravelPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results, priceBounds]);
   const durLabel = (mins) => `${Math.floor(mins / 60)}h ${mins % 60}m`;
+  const lowCostCount = useMemo(() => results.filter(isLowCostResult).length, [results]);
+  const compareSourceCount = useMemo(
+    () => (query ? (() => { const c = buildCompareSources(query, resultMeta, t); return c.sites.length + c.airlines.length; })() : 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query, resultMeta, ar]
+  );
+  const applySort = (key) => {
+    setSortBy(key);
+    setSortTab(['cheapest', 'fastest', 'best'].includes(key) ? key : '');
+    setCheapestFirst(key === 'cheapest');
+    setVisibleCount(10);
+  };
 
   const flightWhatsAppFor = (r) => {
     if (!query) return flightWhatsApp;
@@ -980,6 +1252,9 @@ export default function TravelPage() {
                         `${filtered.length} of ${resultMeta?.totalCandidates?.toLocaleString('en-US') || results.length} flights`,
                         `${filtered.length} من ${resultMeta?.totalCandidates?.toLocaleString('en-US') || results.length} رحلة`
                       )}
+                      {compareSourceCount > 0 && (
+                        <span className="text-sky-700 dark:text-sky-300"> · {t(`compare on ${compareSourceCount} sources below`, `قارن في ${compareSourceCount} مصدراً أدناه`)}</span>
+                      )}
                       {resultMeta?.cached && !searchingMore && (
                         <span className="text-sky-700 dark:text-sky-300"> · {t('cached fares, checked minutes ago', 'أسعار محفوظة تم التحقق منها قبل دقائق')}</span>
                       )}
@@ -1059,6 +1334,49 @@ export default function TravelPage() {
                   </div>
                 ) : (
                   <>
+                    {/* Cheapest-first + low-cost toggles (prominent toolbar) */}
+                    <div className="tu-toolbar" role="group" aria-label={t('Result options', 'خيارات النتائج')}>
+                      <button
+                        type="button" role="switch" aria-checked={cheapestFirst}
+                        onClick={() => applySort(cheapestFirst ? 'best' : 'cheapest')}
+                        className="tu-toggle"
+                      >
+                        <span className="tu-switch" aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-1.5">
+                            <PiggyBank className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            {t('Cheapest first', 'الأرخص أولاً')}
+                          </span>
+                          <small>{cheapestFirst
+                            ? t('Lowest fare on top', 'أقل سعر في الأعلى')
+                            : t('Turn on for lowest fare on top', 'فعّله لوضع أقل سعر في الأعلى')}</small>
+                        </span>
+                      </button>
+                      <button
+                        type="button" role="switch" aria-checked={lowCostOnly}
+                        onClick={() => { setLowCostOnly((v) => !v); setVisibleCount(10); }}
+                        className="tu-toggle"
+                      >
+                        <span className="tu-switch" aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-1.5">
+                            <Tag className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            {t('Low-cost airlines only', 'شركات الطيران الاقتصادية فقط')}
+                          </span>
+                          <small>{t(
+                            `${lowCostCount} low-cost ${lowCostCount === 1 ? 'fare' : 'fares'} in these results`,
+                            `${lowCostCount} سعراً اقتصادياً في هذه النتائج`
+                          )}</small>
+                        </span>
+                      </button>
+                      <p className="tu-source-count">
+                        {t(
+                          `Live fares via Wego · compare on ${compareSourceCount} more sources below ↓`,
+                          `أسعار مباشرة عبر Wego · قارن في ${compareSourceCount} مصدراً آخر أدناه ↓`
+                        )}
+                      </p>
+                    </div>
+
                     {/* Cheapest / Fastest / Best tabs */}
                     {tabSummary && (
                       <div className="mt-5 grid w-full grid-cols-[repeat(3,minmax(0,1fr))] gap-2 sm:gap-3" role="tablist" aria-label={t('Sort results', 'ترتيب النتائج')}>
@@ -1072,7 +1390,7 @@ export default function TravelPage() {
                             type="button"
                             role="tab"
                             aria-selected={sortTab === tab.key}
-                            onClick={() => { setSortTab(tab.key); setSortBy(tab.key); setVisibleCount(10); }}
+                            onClick={() => applySort(tab.key)}
                             className={`travel-tab min-w-0 overflow-hidden rounded-2xl border px-2.5 py-3.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 min-[400px]:px-3 sm:px-5 sm:py-4 ${
                               sortTab === tab.key
                                 ? 'border-sky-700 bg-gradient-to-br from-sky-700 to-[#082f49] text-white shadow-panel ring-1 ring-sky-700/40'
@@ -1100,7 +1418,7 @@ export default function TravelPage() {
                         >
                           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                           {t('Filters', 'عوامل التصفية')}
-                          {(stopFilter.length + airlineFilter.length + (maxPrice != null ? 1 : 0) + (depBlock !== 'any' ? 1 : 0)) > 0 &&
+                          {(stopFilter.length + airlineFilter.length + (maxPrice != null ? 1 : 0) + (depBlock !== 'any' ? 1 : 0) + (lowCostOnly ? 1 : 0)) > 0 &&
                             ` (${stopFilter.length + airlineFilter.length + (maxPrice != null ? 1 : 0) + (depBlock !== 'any' ? 1 : 0)})`}
                         </button>
                         <aside className={`${filtersOpen ? 'mt-4 block' : 'hidden'} card travel-filters min-w-0 overflow-hidden p-5 lg:sticky lg:top-24 lg:mt-0 lg:block`} aria-label={t('Filters', 'عوامل التصفية')}>
@@ -1109,10 +1427,10 @@ export default function TravelPage() {
                               <SlidersHorizontal className="h-4 w-4 text-sky-700 dark:text-sky-300" aria-hidden="true" />
                               {t('Filters', 'عوامل التصفية')}
                             </h4>
-                            {(stopFilter.length || airlineFilter.length || maxPrice != null || depBlock !== 'any') ? (
+                            {(stopFilter.length || airlineFilter.length || maxPrice != null || depBlock !== 'any' || lowCostOnly) ? (
                               <button
                                 type="button"
-                                onClick={() => { setStopFilter([]); setAirlineFilter([]); setMaxPrice(null); setDepBlock('any'); }}
+                                onClick={() => { setStopFilter([]); setAirlineFilter([]); setMaxPrice(null); setDepBlock('any'); setLowCostOnly(false); }}
                                 className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-300"
                               >
                                 <X className="h-3.5 w-3.5" aria-hidden="true" /> {t('Clear all', 'مسح الكل')}
@@ -1180,6 +1498,9 @@ export default function TravelPage() {
                                   />
                                   <AirlineLogo code={a.code} name={a.name} size="sm" />
                                   <span className="min-w-0 flex-1 truncate">{a.name}</span>
+                                  {LOW_COST_CODES.has(String(a.code || '').toUpperCase()) && (
+                                    <span className="tu-lowcost-mini">{t('Low-cost', 'اقتصادية')}</span>
+                                  )}
                                   <span className="shrink-0 text-xs tabular-nums text-slate-400" dir="ltr">{fmtSAR(a.minPrice)}+</span>
                                 </label>
                               ))}
@@ -1213,7 +1534,7 @@ export default function TravelPage() {
                               id="sort-by"
                               className="field-input w-auto min-w-0 max-w-full py-2"
                               value={sortBy}
-                              onChange={(e) => { setSortBy(e.target.value); setSortTab(['cheapest', 'fastest', 'best'].includes(e.target.value) ? e.target.value : ''); }}
+                              onChange={(e) => applySort(e.target.value)}
                             >
                               <option value="best">{t('Best', 'الأفضل')}</option>
                               <option value="cheapest">{t('Cheapest first', 'الأرخص أولاً')}</option>
@@ -1229,7 +1550,7 @@ export default function TravelPage() {
                             <p className="font-bold text-slate-950 dark:text-white">{t('No flights match these filters', 'لا توجد رحلات تطابق عوامل التصفية')}</p>
                             <button
                               type="button"
-                              onClick={() => { setStopFilter([]); setAirlineFilter([]); setMaxPrice(null); setDepBlock('any'); }}
+                              onClick={() => { setStopFilter([]); setAirlineFilter([]); setMaxPrice(null); setDepBlock('any'); setLowCostOnly(false); }}
                               className="mt-3 text-sm font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-300"
                             >
                               {t('Clear all filters', 'مسح كل عوامل التصفية')}
@@ -1238,7 +1559,7 @@ export default function TravelPage() {
                         ) : (
                           <ul className="mt-4 space-y-4">
                             {filtered.slice(0, visibleCount).map((r, idx) => (
-                              <li key={r.id || `${r.airline}-${r.departTime}-${r.price}-${idx}`} className="card travel-result min-w-0 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_28px_56px_-24px_rgba(8,47,73,0.45)]">
+                              <li key={r.id || `${r.airline}-${r.departTime}-${r.price}-${idx}`} className={`card travel-result tu-result-card min-w-0 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_28px_56px_-24px_rgba(8,47,73,0.45)] ${idx === 0 && cheapestFirst ? 'tu-is-top' : ''}`}>
                                 <div className="grid min-w-0 grid-cols-1 sm:grid-cols-[minmax(0,1fr)_190px]">
                                   <div className="min-w-0 p-4 min-[400px]:p-5 sm:p-6">
                                     <div className="flex flex-wrap items-center gap-2">
@@ -1249,6 +1570,9 @@ export default function TravelPage() {
                                       )}
                                       {r.labels.includes('cheapest_direct') && (
                                         <span className="rounded-md bg-sky-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-sky-800 dark:bg-sky-950 dark:text-sky-300">{t('Cheapest direct', 'أرخص مباشرة')}</span>
+                                      )}
+                                      {isLowCostResult(r) && (
+                                        <span className="tu-lowcost-badge"><Tag className="h-3 w-3" aria-hidden="true" />{t('Low-cost airline', 'طيران اقتصادي')}</span>
                                       )}
                                       {r.labels.includes('best_value') && (
                                         <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-950 dark:text-amber-300">{t('Best value', 'أفضل قيمة')}</span>
@@ -1334,8 +1658,9 @@ export default function TravelPage() {
                                       </div>
                                     )}
                                   </div>
-                                  <div className="flex min-w-0 flex-col justify-center gap-2 border-t border-slate-200 bg-gradient-to-b from-sky-50/80 to-slate-50 p-4 min-[400px]:p-5 dark:from-navy-950/40 dark:border-slate-800 dark:bg-navy-950/60 sm:border-s sm:border-t-0">
-                                    <p className="break-words text-[22px] font-extrabold leading-none tabular-nums tracking-tight text-[#082f49] dark:text-white sm:text-2xl" dir="ltr">{fmtSAR(r.price)}</p>
+                                  <div className="tu-price-panel flex min-w-0 flex-col justify-center gap-2 border-t border-slate-200 p-4 min-[400px]:p-5 dark:border-slate-800 sm:border-s sm:border-t-0">
+                                    <p className="tu-price-from">{idx === 0 && cheapestFirst ? t('★ Cheapest fare', '★ أرخص سعر') : t('Fare via Wego', 'السعر عبر Wego')}</p>
+                                    <p className="tu-price break-words tabular-nums" dir="ltr">{fmtSAR(r.price)}</p>
                                     <p className="-mt-1 text-xs text-slate-500 dark:text-slate-400">
                                       {t('per person', 'للشخص')}
                                       {paxTotal > 1 && <> · <span dir="ltr">{fmtSAR(r.price * paxTotal)}</span> {t(`total for ${paxTotal}`, `الإجمالي لـ ${paxTotal}`)}</>}
@@ -1378,47 +1703,8 @@ export default function TravelPage() {
                   </>
                 )}
 
-                {/* Compare elsewhere + honesty note */}
-                <div className="card mt-6 min-w-0 overflow-hidden p-5 sm:p-6">
-                  <h4 className="font-bold text-slate-950 dark:text-white">{t('Compare this route on', 'قارن هذا الخط على')}</h4>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {[
-                      { label: 'Skyscanner', href: skyscannerUrl(query.from, query.to, query.depart, query.trip === 'round-trip' ? query.returnDate : '') },
-                      { label: 'Google Flights', href: googleFlightsUrl(query.from, query.to, query.depart, query.trip === 'round-trip' ? query.returnDate : '') },
-                      { label: 'Wego', href: resultMeta?.wegoUrl || wegoRoute(query.from, query.to) },
-                      ...(['DAC', 'CGP', 'ZYL'].includes(query.from) || ['DAC', 'CGP', 'ZYL'].includes(query.to)
-                        ? [{ label: 'Biman Bangladesh', href: BIMAN_URL }]
-                        : []),
-                    ].map((c) => (
-                      <a
-                        key={c.label}
-                        href={c.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-500 hover:text-sky-800 dark:border-slate-700 dark:text-slate-100 dark:hover:border-sky-500 dark:hover:text-sky-300"
-                      >
-                        {c.label}
-                        <ExternalLink className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                      </a>
-                    ))}
-                    <a
-                      href={flightWhatsApp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#128c4a] px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0f7a3f]"
-                    >
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      {t('Book through FIAUS on WhatsApp', 'احجز عبر فياوس على واتساب')}
-                    </a>
-                  </div>
-                  <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                    {t(
-                      'Live prices via Wego metasearch, checked just now. Fares can change and the final price is confirmed at booking — or let FIAUS book it for you on WhatsApp and we confirm availability and the total personally before issuing your ticket.',
-                      'أسعار مباشرة عبر محرك بحث Wego، تم التحقق منها الآن. قد تتغير الأسعار ويُؤكد السعر النهائي عند الحجز — أو دع فياوس تحجز لك عبر واتساب وسنؤكد التوفر والإجمالي شخصياً قبل إصدار تذكرتك.'
-                    )}
-                  </p>
-                </div>
+                {/* Compare everywhere (after results AND on error/empty) */}
+                <CompareSources query={query} resultMeta={resultMeta} t={t} flightWhatsApp={flightWhatsApp} />
               </div>
             )}
           </div>

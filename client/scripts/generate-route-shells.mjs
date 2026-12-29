@@ -60,6 +60,11 @@ const ROUTES = {
     description:
       'FIAUS Tech is a website and app development company with specialist sectors: POS systems for retail, FIAUS Travel Agency, and FIAUS Publication.',
   },
+  ai: {
+    title: 'FIAUS AI Assistant | Chat with FIAUS',
+    description:
+      'Chat with the FIAUS AI assistant — websites and apps, POS system, air tickets and cargo, and FIAUS Publication books, in English, Arabic and Bengali.',
+  },
   'ai-solutions': {
     title: 'AI Solutions | FIAUS Tech',
     description:
