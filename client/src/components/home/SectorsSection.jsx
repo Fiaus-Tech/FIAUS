@@ -159,7 +159,7 @@ export default function SectorsSection() {
         <div className="flex h-full w-full items-end justify-center gap-4 bg-[#07303a] px-6 pt-5">
           <img
             src="/books/ojonma-first-volume-cover.jpg"
-            alt={ar ? 'غلاف الجزء الأول من رواية أجونما' : 'Cover of Ojonma, volume one'}
+            alt={ar ? 'غلاف الجزء الأول من رواية أجونما' : 'অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ'}
             width="1650"
             height="2550"
             loading="lazy"
@@ -168,7 +168,7 @@ export default function SectorsSection() {
           />
           <img
             src="/books/ojonma-second-volume-cover.jpg"
-            alt={ar ? 'غلاف الجزء الثاني من رواية أجونما' : 'Cover of Ojonma, volume two'}
+            alt={ar ? 'غلاف الجزء الثاني من رواية أجونما' : 'অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ'}
             width="1100"
             height="1700"
             loading="lazy"

@@ -19,6 +19,58 @@ const OG = (name) => `${SITE}/assets/og/${name}.jpg`;
 const HOME_DESC =
   'FIAUS Tech designs and builds websites, web apps and mobile apps in English and Arabic. Specialist sectors: POS systems for retail, FIAUS Travel Agency, and FIAUS Publication books.';
 
+// Book structured data + static cover markup for /publications.
+// The page is a React SPA, so the initial HTML Google/AI crawlers fetch
+// contained no <img> and no Book schema — search image panels filled the
+// gap with unrelated Bengali book covers. These give crawlers the real
+// covers, titles and author without needing JS rendering.
+const BOOK = (volume, label, subtitle, pages) => ({
+  '@type': 'Book',
+  name: `অজন্মা জীবনের ময়নাতদন্ত — ${label}: ${subtitle}`,
+  alternateName: `Ojonma Jiboner Moyontodonto — ${volume === 1 ? 'First' : 'Second'} Volume`,
+  author: { '@type': 'Person', name: 'ফাহাদ', alternateName: 'Fahad' },
+  publisher: { '@type': 'Organization', name: 'FIAUS Publication', url: `${SITE}/publications` },
+  inLanguage: 'bn',
+  bookFormat: 'https://schema.org/EBook',
+  genre: 'বাংলা উপন্যাস',
+  numberOfPages: pages,
+  image: `${SITE}/books/ojonma-${volume === 1 ? 'first' : 'second'}-volume-cover.jpg`,
+  url: `${SITE}/publications#volume-${volume}`,
+  isPartOf: { '@type': 'BookSeries', name: 'অজন্মা জীবনের ময়নাতদন্ত', url: `${SITE}/publications` },
+  position: volume,
+  workExample: {
+    '@type': 'Book',
+    bookFormat: 'https://schema.org/EBook',
+    url: `${SITE}/books/ojonma-${volume === 1 ? 'first' : 'second'}-volume.pdf`,
+  },
+});
+const PUBLICATIONS_HEAD = `
+    <meta property="og:image:secure_url" content="${SITE}/assets/og/publications.jpg" />
+    <link rel="image_src" href="${SITE}/books/ojonma-second-volume-cover.jpg" />
+    <script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BookSeries',
+          name: 'অজন্মা জীবনের ময়নাতদন্ত',
+          alternateName: 'Ojonma Jiboner Moyontodonto',
+          author: { '@type': 'Person', name: 'ফাহাদ', alternateName: 'Fahad' },
+          publisher: { '@type': 'Organization', name: 'FIAUS Publication' },
+          inLanguage: 'bn',
+          url: `${SITE}/publications`,
+          image: [
+            `${SITE}/books/ojonma-first-volume-cover.jpg`,
+            `${SITE}/books/ojonma-second-volume-cover.jpg`,
+          ],
+          hasPart: [
+            BOOK(1, 'প্রথম খণ্ড', 'যে জীবন জন্মায়নি', 169),
+            BOOK(2, 'দ্বিতীয় খণ্ড', 'যে জীবন কখনো মরেনি', 124),
+          ],
+        },
+      ],
+    })}</script>`;
+const PUBLICATIONS_NOSCRIPT = `<noscript><main><h1>অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ</h1><p>ফাহাদ-এর বাংলা উপন্যাসের প্রথম ও দ্বিতীয় খণ্ড, FIAUS Publication থেকে বিনামূল্যে পড়ুন।</p><figure><img src="/books/ojonma-first-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড: যে জীবন জন্মায়নি</figcaption></figure><figure><img src="/books/ojonma-second-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড: যে জীবন কখনো মরেনি</figcaption></figure></main></noscript>`;
+
 // route -> meta. og defaults to the home image; sector routes use their own.
 const ROUTES = {
   travel: {
@@ -44,6 +96,9 @@ const ROUTES = {
     og: OG('publications'),
     ogAlt: 'FIAUS Publication — অজন্মা জীবনের ময়নাতদন্ত, প্রথম ও দ্বিতীয় খণ্ড',
     themeColor: '#083a3e',
+    lang: 'bn',
+    extraHead: PUBLICATIONS_HEAD,
+    noscript: PUBLICATIONS_NOSCRIPT,
   },
   services: {
     title: 'Services | FIAUS Tech — Website & App Development',
@@ -105,6 +160,7 @@ const ROUTES = {
   },
 };
 
+
 const esc = (s) =>
   s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
@@ -152,6 +208,15 @@ function shell(template, route, cfg) {
     ['twitter:image:alt', ogAlt],
   ]) {
     html = replaceOnce(html, meta('name', key), `$1${esc(value)}$2`, key);
+  }
+  if (cfg.lang) {
+    html = html.replace('<html lang="en" dir="ltr">', `<html lang="${cfg.lang}" dir="ltr">`);
+  }
+  if (cfg.extraHead) {
+    html = replaceOnce(html, /<\/head>/, `${cfg.extraHead}\n  </head>`, 'extraHead');
+  }
+  if (cfg.noscript) {
+    html = replaceOnce(html, /<div id="root"><\/div>/, `<div id="root"></div>${cfg.noscript}`, 'noscript');
   }
   return html;
 }
