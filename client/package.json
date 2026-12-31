@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-favicons.mjs && node scripts/generate-route-shells.mjs",
+    "build": "vite build && node scripts/generate-favicons.mjs && node scripts/generate-travel-hero.mjs && node scripts/generate-route-shells.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
