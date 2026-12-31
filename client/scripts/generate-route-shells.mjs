@@ -69,9 +69,27 @@ const PUBLICATIONS_HEAD = `
             BOOK(3, 'তৃতীয় খণ্ড', 'ময়নাতদন্তই শেষ', 123),
           ],
         },
+        {
+          '@type': 'Book',
+          name: 'প্রাপকের বয়স ষোলো',
+          alternateName: 'Prapoker Boyosh Sholo',
+          author: { '@type': 'Person', name: 'ফাহাদ', alternateName: 'Fahad' },
+          publisher: { '@type': 'Organization', name: 'FIAUS Publication', url: `${SITE}/publications` },
+          inLanguage: 'bn',
+          bookFormat: 'https://schema.org/EBook',
+          genre: 'বাংলা উপন্যাস',
+          numberOfPages: 85,
+          image: `${SITE}/books/prapoker-boyosh-sholo-cover.jpg`,
+          url: `${SITE}/publications#prapoker-boyosh-sholo`,
+          workExample: {
+            '@type': 'Book',
+            bookFormat: 'https://schema.org/EBook',
+            url: `${SITE}/books/prapoker-boyosh-sholo.pdf`,
+          },
+        },
       ],
     })}</script>`;
-const PUBLICATIONS_NOSCRIPT = `<noscript><main><h1>অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ</h1><p>ফাহাদ-এর বাংলা উপন্যাসের প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড, FIAUS Publication থেকে বিনামূল্যে পড়ুন।</p><figure><img src="/books/ojonma-first-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড: যে জীবন জন্মায়নি</figcaption></figure><figure><img src="/books/ojonma-second-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড: যে জীবন কখনো মরেনি</figcaption></figure><figure><img src="/books/ojonma-third-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — তৃতীয় খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — তৃতীয় খণ্ড: ময়নাতদন্তই শেষ</figcaption></figure></main></noscript>`;
+const PUBLICATIONS_NOSCRIPT = `<noscript><main><h1>অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ</h1><p>ফাহাদ-এর বাংলা উপন্যাস অজন্মা জীবনের ময়নাতদন্তের তিন খণ্ড ও নতুন বই প্রাপকের বয়স ষোলো, FIAUS Publication থেকে বিনামূল্যে পড়ুন।</p><figure><img src="/books/ojonma-first-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড: যে জীবন জন্মায়নি</figcaption></figure><figure><img src="/books/ojonma-second-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড: যে জীবন কখনো মরেনি</figcaption></figure><figure><img src="/books/ojonma-third-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — তৃতীয় খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — তৃতীয় খণ্ড: ময়নাতদন্তই শেষ</figcaption></figure><figure><img src="/books/prapoker-boyosh-sholo-cover.jpg" alt="প্রাপকের বয়স ষোলো বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>প্রাপকের বয়স ষোলো — একটি না-খোলা চিঠির উপন্যাস, লেখক ফাহাদ</figcaption></figure></main></noscript>`;
 
 // route -> meta. og defaults to the home image; sector routes use their own.
 const ROUTES = {
@@ -92,11 +110,11 @@ const ROUTES = {
     themeColor: '#064e3b',
   },
   publications: {
-    title: 'FIAUS Publication | অজন্মা জীবনের ময়নাতদন্ত — প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড',
+    title: 'FIAUS Publication | প্রাপকের বয়স ষোলো ও অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ',
     description:
-      'অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ-এর উপন্যাসের প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড। Read all three volumes free online at FIAUS Publication.',
+      'প্রাপকের বয়স ষোলো ও অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ-এর বাংলা উপন্যাস। Read free online at FIAUS Publication.',
     og: OG('publications'),
-    ogAlt: 'FIAUS Publication — অজন্মা জীবনের ময়নাতদন্ত, প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড',
+    ogAlt: 'FIAUS Publication — প্রাপকের বয়স ষোলো ও অজন্মা জীবনের ময়নাতদন্ত',
     themeColor: '#083a3e',
     lang: 'bn',
     extraHead: PUBLICATIONS_HEAD,
@@ -239,7 +257,7 @@ for (const [route, cfg] of Object.entries(ROUTES)) {
 // pattern as generate-favicons.mjs.
 const bookAssets = join(dirname(fileURLToPath(import.meta.url)), 'book-assets');
 mkdirSync(join(dist, 'books'), { recursive: true });
-for (const name of ['ojonma-third-volume.pdf', 'ojonma-third-volume-cover.jpg']) {
+for (const name of ['ojonma-third-volume.pdf', 'ojonma-third-volume-cover.jpg', 'prapoker-boyosh-sholo.pdf', 'prapoker-boyosh-sholo-cover.jpg']) {
   const parts = readdirSync(bookAssets)
     .filter((f) => f === `${name}.b64` || f.startsWith(`${name}.b64.part-`))
     .sort();

@@ -20,7 +20,7 @@
   </url>
   <url>
     <loc>https://www.fiaus.com/publications</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -39,8 +39,13 @@
       <image:caption>ফাহাদ-এর বাংলা উপন্যাস অজন্মা জীবনের ময়নাতদন্ত, তৃতীয় খণ্ড: ময়নাতদন্তই শেষ — FIAUS Publication</image:caption>
     </image:image>
     <image:image>
+      <image:loc>https://www.fiaus.com/books/prapoker-boyosh-sholo-cover.jpg</image:loc>
+      <image:title>প্রাপকের বয়স ষোলো বইয়ের প্রচ্ছদ</image:title>
+      <image:caption>ফাহাদ-এর বাংলা উপন্যাস প্রাপকের বয়স ষোলো — একটি না-খোলা চিঠির গল্প, FIAUS Publication</image:caption>
+    </image:image>
+    <image:image>
       <image:loc>https://www.fiaus.com/assets/og/publications.jpg</image:loc>
-      <image:title>FIAUS Publication — অজন্মা জীবনের ময়নাতদন্ত, প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড</image:title>
+      <image:title>FIAUS Publication — প্রাপকের বয়স ষোলো ও অজন্মা জীবনের ময়নাতদন্ত</image:title>
     </image:image>
   </url>
   <url>

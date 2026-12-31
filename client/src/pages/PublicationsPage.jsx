@@ -134,6 +134,43 @@ const volumes = [
   },
 ];
 
+const newBook = {
+  id: 'prapoker-boyosh-sholo',
+  title: 'প্রাপকের বয়স ষোলো',
+  label: 'নতুন উপন্যাস',
+  subtitle: 'একটি না-খোলা চিঠির গল্প',
+  badge: 'নতুন বই · এক খণ্ডে শেষ',
+  pdf: '/books/prapoker-boyosh-sholo.pdf',
+  cover: '/books/prapoker-boyosh-sholo-cover.jpg',
+  downloadName: 'FIAUS_Prapoker_Boyosh_Sholo_Fahad.pdf',
+  pages: '৮৫ পৃষ্ঠা',
+  chapterCount: '১২টি অধ্যায়',
+  extra: 'বাংলা উপন্যাস',
+  description:
+    'খামের ওপর নাম নেই, ঠিকানা নেই — শুধু এক লাইন: প্রাপকের বয়স: ষোলো। আট বছর ধরে না-খোলা সেই চিঠি, নবম শ্রেণির প্রথম ভালোবাসা, আর একটা প্রশ্ন — চিঠির মালিক আসলে কে? যে লিখেছে, যাকে লেখা, নাকি সেই ষোলো বছর বয়সটা, যেটা আর কোনোদিন ফিরবে না?',
+  dedication: [
+    'ষোলো বছর বয়সটাকে—',
+    '',
+    'যে বয়সটা আর ফিরবে না,',
+    'কিন্তু যার নামে লেখা চিঠিটা',
+    'আজও খোলা হয়নি।',
+  ],
+  chapters: [
+    { n: '১', title: 'খামের ওপর বয়স', page: 3 },
+    { n: '২', title: 'নবম শ্রেণির জানুয়ারি', page: 10 },
+    { n: '৩', title: 'ঝগড়ার পরের বন্ধুত্ব', page: 17 },
+    { n: '৪', title: 'যে চিঠি লেখা হলো', page: 25 },
+    { n: '৫', title: 'কাছের মানুষ', page: 31 },
+    { n: '৬', title: 'অন্য নাম', page: 38 },
+    { n: '৭', title: 'চিঠিটা দেওয়া হলো না', page: 46 },
+    { n: '৮', title: 'আট বছর', page: 53 },
+    { n: '৯', title: 'ফেরা', page: 59 },
+    { n: '১০', title: 'দেখা', page: 66 },
+    { n: '১১', title: 'মালিক কে', page: 74 },
+    { n: '১২', title: 'প্রাপকের বয়স ষোলো', page: 80 },
+  ],
+};
+
 function GoldDivider() {
   return (
     <div className="flex items-center justify-center gap-3">
@@ -154,11 +191,11 @@ function VolumeSection({ volume, shaded }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Cover */}
           <div className="lg:col-span-4 flex flex-col items-center">
-            <a href={volume.pdf} target="_blank" rel="noopener noreferrer" aria-label={`${volume.label} পড়ুন`} className="group block rounded-[4px] border border-[#d9c9a3] bg-gradient-to-b from-white to-[#f7f1e3] p-2.5 shadow-[0_24px_48px_-16px_rgba(4,34,42,0.35)] transition duration-300 ease-standard hover:-translate-y-1 hover:shadow-[0_32px_56px_-18px_rgba(4,34,42,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8843f] focus-visible:ring-offset-4 dark:border-[#c6a05c]/40 dark:from-navy-850 dark:to-navy-900 dark:focus-visible:ring-offset-navy-950">
+            <a href={volume.pdf} target="_blank" rel="noopener noreferrer" aria-label={`${volume.title || 'অজন্মা জীবনের ময়নাতদন্ত'} ${volume.label} পড়ুন`} className="group block rounded-[4px] border border-[#d9c9a3] bg-gradient-to-b from-white to-[#f7f1e3] p-2.5 shadow-[0_24px_48px_-16px_rgba(4,34,42,0.35)] transition duration-300 ease-standard hover:-translate-y-1 hover:shadow-[0_32px_56px_-18px_rgba(4,34,42,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8843f] focus-visible:ring-offset-4 dark:border-[#c6a05c]/40 dark:from-navy-850 dark:to-navy-900 dark:focus-visible:ring-offset-navy-950">
               <span className="book-cover block overflow-hidden">
                 <img
                   src={volume.cover}
-                  alt={`অজন্মা জীবনের ময়নাতদন্ত — ${volume.label} বইয়ের প্রচ্ছদ`}
+                  alt={`${volume.title || 'অজন্মা জীবনের ময়নাতদন্ত'} — ${volume.label} বইয়ের প্রচ্ছদ, লেখক ফাহাদ`}
                   width="660"
                   height="1020"
                   className="aspect-[11/17] w-56 object-cover sm:w-64"
@@ -171,7 +208,7 @@ function VolumeSection({ volume, shaded }) {
               style={bnSans}
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#c6a05c]/10 px-4 py-1.5 text-sm font-semibold text-[#7c5c22] ring-1 ring-inset ring-[#c6a05c]/50 dark:text-[#e2c484]"
             >
-              খণ্ড {volume.order} / ৩
+              {volume.badge || `খণ্ড ${volume.order} / ৩`}
             </span>
           </div>
 
@@ -181,7 +218,7 @@ function VolumeSection({ volume, shaded }) {
               FIAUS Publication
             </p>
             <h2 style={bnSerif} className="mt-4 text-3xl sm:text-[2.6rem] font-bold leading-[1.35] text-slate-900 dark:text-white">
-              অজন্মা জীবনের ময়নাতদন্ত
+              {volume.title || 'অজন্মা জীবনের ময়নাতদন্ত'}
             </h2>
             <p style={bnSerif} className="mt-3 text-2xl text-[#a8843f] dark:text-[#e2c484]">{volume.label}</p>
             <p style={bnSerif} className="mt-1 text-lg text-slate-600 dark:text-slate-300">{volume.subtitle}</p>
@@ -284,7 +321,7 @@ function VolumeSection({ volume, shaded }) {
 export default function PublicationsPage() {
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'FIAUS Publication | অজন্মা জীবনের ময়নাতদন্ত — প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড';
+    document.title = 'FIAUS Publication | প্রাপকের বয়স ষোলো ও অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ';
     return () => {
       document.title = previousTitle;
     };
@@ -292,15 +329,15 @@ export default function PublicationsPage() {
 
   return (
     <main className="bg-[#fffdf7] dark:bg-navy-950 transition-colors">
-      {/* Series hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#03181e] via-[#04222a] to-[#07303a]">
-        {/* Literary backdrop: gold glow + oversized Bengali watermark */}
+      {/* Publications banner — unique to this page */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#0b0f1e] via-[#101736] to-[#1a1033]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-24 h-80 w-[42rem] max-w-none -translate-x-1/2 rounded-full bg-[#c6a05c]/15 blur-3xl" />
-          <span style={bnSerif} className="absolute top-24 left-1/2 -translate-x-1/2 select-none whitespace-nowrap text-[8.5rem] font-bold leading-none text-white/[0.03] sm:top-24 sm:text-[12rem]">
-            অজন্মা
+          <div className="absolute -left-24 top-16 h-80 w-80 rounded-full bg-[#c6a05c]/20 blur-3xl" />
+          <div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[#7c3aed]/25 blur-3xl" />
+          <span style={bnSerif} className="absolute top-20 left-1/2 -translate-x-1/2 select-none whitespace-nowrap text-[7rem] font-bold leading-none text-white/[0.04] sm:text-[11rem]">
+            প্রকাশনা
           </span>
-          <span className="absolute inset-x-8 top-28 hidden h-px bg-gradient-to-r from-transparent via-[#c6a05c]/35 to-transparent sm:block" />
+          <span className="absolute inset-x-8 top-28 hidden h-px bg-gradient-to-r from-transparent via-[#c6a05c]/40 to-transparent sm:block" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-2 sm:pb-4">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-[#d9e2e0]/70">
@@ -313,92 +350,62 @@ export default function PublicationsPage() {
           <p className="text-[11px] sm:text-xs font-bold tracking-[0.38em] uppercase text-[#d8c49a]">
             FIAUS Publication
           </p>
-          <div className="mt-4">
-            <GoldDivider />
-          </div>
-
+          <div className="mt-4"><GoldDivider /></div>
           <h1 style={bnSerif} className="mt-6 text-[2.7rem] sm:text-6xl xl:text-[4.4rem] font-bold leading-[1.32] text-[#f3e5c3] [text-shadow:0_2px_30px_rgba(198,160,92,0.25)]">
-            অজন্মা জীবনের
-            <br />
-            ময়নাতদন্ত
+            গল্পের ঠিকানা
           </h1>
-          <p style={bnSerif} className="mt-4 text-xl sm:text-2xl text-[#e2c484]">
-            তিন খণ্ডের উপন্যাস
-          </p>
-          <p style={bnSans} className="mt-5 text-base sm:text-lg leading-[1.85] text-[#d9e2e0]/85 max-w-2xl mx-auto">
-            যে জীবন জন্মায়নি, তার গল্প থেকে শুরু — আর যে জীবন কখনো মরেনি,
-            আর ময়নাতদন্তেই তার শেষ। প্রথম খণ্ড থেকে পড়া শুরু করুন, তারপর দ্বিতীয় ও তৃতীয় খণ্ড।
+          <p style={bnSans} className="mt-5 text-base sm:text-lg leading-[1.85] text-[#e6e2f2]/90 max-w-2xl mx-auto">
+            ফাহাদ-এর দুটি উপন্যাস, আলাদা আলাদা জগৎ — একদিকে তিন খণ্ডের
+            অজন্মা জীবনের ময়নাতদন্ত, অন্যদিকে নতুন বই প্রাপকের বয়স ষোলো।
+            যেটা পড়তে চান, সেটা বেছে নিন।
           </p>
           <p style={bnSerif} className="mt-5 text-lg text-[#f3e5c3]">— ফাহাদ —</p>
-          <blockquote style={bnSerif} className="mx-auto mt-7 max-w-lg border-y border-[#c6a05c]/25 py-5 text-lg italic leading-[1.9] text-[#e8dab8]/90 sm:text-xl">
-            “কিছু মানুষ জীবনে আসে থেকে যাওয়ার জন্য নয়,
-            সারা জীবন মনে থেকে যাওয়ার জন্য।”
-          </blockquote>
           <ul style={bnSans} className="mx-auto mt-7 flex max-w-xl flex-wrap items-center justify-center gap-2.5 text-sm font-semibold text-[#e8dab8]">
-            {['৩ খণ্ড', '৫০টি অধ্যায়', '৪১৬ পৃষ্ঠা', 'PDF — বিনামূল্যে পড়ুন'].map((chip) => (
-              <li key={chip} className="rounded-full border border-[#c6a05c]/45 bg-[#c6a05c]/[0.07] px-4 py-1.5 backdrop-blur-sm">{chip}</li>
+            {['২টি বই', '৬২টি অধ্যায়', '৫০১ পৃষ্ঠা', 'PDF — বিনামূল্যে পড়ুন'].map((chip) => (
+              <li key={chip} className="rounded-full border border-[#c6a05c]/45 bg-white/[0.06] px-4 py-1.5 backdrop-blur-sm">{chip}</li>
             ))}
           </ul>
 
-          {/* Both covers, in order */}
-          <div className="mt-11 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-10 sm:gap-5 lg:gap-8">
-            {volumes.map((volume, idx) => (
-              <React.Fragment key={volume.id}>
-                {idx > 0 && (
-                  <ArrowRight className="hidden sm:block w-8 h-8 shrink-0 text-[#c6a05c]/80 rotate-90 sm:rotate-0" />
-                )}
-                <a href={`#${volume.id}`} className="group flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05c] focus-visible:ring-offset-4 focus-visible:ring-offset-[#04222a]">
-                  <span className={`block rounded-[4px] border border-[#c6a05c]/60 bg-gradient-to-b from-[#0a3d47] to-[#04222a] p-2.5 shadow-[0_38px_64px_-18px_rgba(0,0,0,0.65)] ring-1 ring-black/40 transition duration-300 ease-standard group-hover:rotate-0 group-hover:-translate-y-2 group-hover:shadow-[0_48px_72px_-20px_rgba(0,0,0,0.7)] ${idx === 0 ? '-rotate-2' : idx === 1 ? 'rotate-1' : 'rotate-2'}`}>
-                    <span className="book-cover block overflow-hidden border border-[#c6a05c]/30">
-                      <img
-                        src={volume.cover}
-                        alt={`অজন্মা জীবনের ময়নাতদন্ত — ${volume.label} বইয়ের প্রচ্ছদ`}
-                        width="660"
-                        height="1020"
-                        className="aspect-[11/17] w-48 object-cover sm:w-48 lg:w-56 xl:w-60"
-                        loading="eager"
-                        fetchPriority="high"
-                        decoding="async"
-                      />
-                    </span>
-                  </span>
-                  <span aria-hidden="true" className="mt-6 h-px w-48 bg-gradient-to-r from-transparent via-[#c6a05c]/70 to-transparent sm:w-64" />
-                  <span style={bnSerif} className="mt-5 text-xl font-bold text-[#f3e5c3] group-hover:text-[#e2c484] transition-colors">
-                    {volume.label}
-                  </span>
-                  <span style={bnSerif} className="mt-1 text-base text-[#e8dab8]/90">{volume.subtitle}</span>
-                  <span style={bnSans} className="mt-3 text-sm text-[#d8c49a]">
-                    {volume.pages} · {volume.chapterCount}
-                  </span>
-                </a>
-              </React.Fragment>
-            ))}
-          </div>
-
-          <div className="mt-12 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <a
-              href={volumes[0].pdf}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-gold btn-lg w-full sm:w-auto"
-            >
-              <BookOpen className="w-5 h-5" />
-              <span style={bnSans}>প্রথম খণ্ড থেকে পড়া শুরু করুন</span>
+          {/* Book selector — separate option per book */}
+          <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-6 text-left sm:grid-cols-2">
+            <a href="#ojonma" className="group rounded-3xl border border-[#c6a05c]/40 bg-white/[0.05] p-6 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[#c6a05c]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05c]">
+              <div className="flex items-end gap-3">
+                {volumes.map((v) => (
+                  <img key={v.id} src={v.cover} alt={`অজন্মা জীবনের ময়নাতদন্ত — ${v.label} বইয়ের প্রচ্ছদ`} width="660" height="1020" loading="eager" className="aspect-[11/17] w-20 rounded object-cover shadow-[0_18px_36px_-12px_rgba(0,0,0,0.7)] ring-1 ring-white/20 sm:w-24" />
+                ))}
+              </div>
+              <h2 style={bnSerif} className="mt-6 text-2xl font-bold leading-snug text-[#f3e5c3]">অজন্মা জীবনের ময়নাতদন্ত</h2>
+              <p style={bnSans} className="mt-2 text-sm leading-relaxed text-[#e6e2f2]/85">তিন খণ্ডের উপন্যাস · ৫০টি অধ্যায় · ৪১৬ পৃষ্ঠা</p>
+              <span style={bnSans} className="mt-5 inline-flex items-center gap-2 font-bold text-[#e2c484]">এই বইটা পড়ুন <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" /></span>
             </a>
-            <a
-              href="#volume-3"
-              className="btn-gold-on-dark btn-lg w-full sm:w-auto"
-            >
-              <span style={bnSans}>তৃতীয় খণ্ডে যান</span>
+            <a href="#prapoker-boyosh-sholo" className="group relative rounded-3xl border border-white/25 bg-white/[0.05] p-6 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[#e2c484]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05c]">
+              <span style={bnSans} className="absolute right-5 top-5 rounded-full bg-[#b91c1c] px-3 py-1 text-xs font-bold text-white shadow">নতুন বই</span>
+              <img src={newBook.cover} alt="প্রাপকের বয়স ষোলো বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" loading="eager" fetchPriority="high" className="aspect-[11/17] w-28 rounded object-cover shadow-[0_18px_36px_-12px_rgba(0,0,0,0.7)] ring-1 ring-white/20 sm:w-32" />
+              <h2 style={bnSerif} className="mt-6 text-2xl font-bold leading-snug text-white">প্রাপকের বয়স ষোলো</h2>
+              <p style={bnSans} className="mt-2 text-sm leading-relaxed text-[#e6e2f2]/85">এক খণ্ডে শেষ · ১২টি অধ্যায় · ৮৫ পৃষ্ঠা · একটি না-খোলা চিঠির গল্প</p>
+              <span style={bnSans} className="mt-5 inline-flex items-center gap-2 font-bold text-[#e2c484]">নতুন বইটা পড়ুন <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" /></span>
             </a>
           </div>
         </div>
       </section>
 
-      {/* Volumes in reading order */}
+      {/* Book 1: Ojonma trilogy — its own covers */}
+      <section id="ojonma" className="scroll-mt-24 bg-[#04222a] py-12 text-center">
+        <p className="text-[11px] font-bold tracking-[0.35em] uppercase text-[#d8c49a]">FIAUS Publication · বই ১</p>
+        <h2 style={bnSerif} className="mt-3 px-4 text-3xl sm:text-4xl font-bold text-[#f3e5c3]">অজন্মা জীবনের ময়নাতদন্ত</h2>
+        <p style={bnSans} className="mx-auto mt-3 max-w-xl px-4 text-[#d9e2e0]/85">তিন খণ্ডের উপন্যাস — প্রথম খণ্ড থেকে পড়া শুরু করুন।</p>
+      </section>
       <VolumeSection volume={volumes[0]} shaded={false} />
       <VolumeSection volume={volumes[1]} shaded />
       <VolumeSection volume={volumes[2]} shaded={false} />
+
+      {/* Book 2: Prapoker Boyosh Sholo — its own cover */}
+      <section className="bg-[#0b0f1e] py-12 text-center">
+        <p className="text-[11px] font-bold tracking-[0.35em] uppercase text-[#d8c49a]">FIAUS Publication · বই ২ · নতুন</p>
+        <h2 style={bnSerif} className="mt-3 px-4 text-3xl sm:text-4xl font-bold text-white">প্রাপকের বয়স ষোলো</h2>
+        <p style={bnSans} className="mx-auto mt-3 max-w-xl px-4 text-[#e6e2f2]/85">এক খণ্ডেই শেষ — একটি না-খোলা চিঠির গল্প।</p>
+      </section>
+      <VolumeSection volume={newBook} shaded />
 
       <SectorSamples sector="publications" />
 
@@ -438,6 +445,7 @@ export default function PublicationsPage() {
               <li>প্রথম খণ্ড: অধ্যায় ১–১৮ · পৃষ্ঠা ১৬৯</li>
               <li>দ্বিতীয় খণ্ড: অধ্যায় ১–২০ · পৃষ্ঠা ১২৪</li>
               <li>তৃতীয় খণ্ড: অধ্যায় ১–১২ · পৃষ্ঠা ১২৩</li>
+              <li>প্রাপকের বয়স ষোলো: অধ্যায় ১–১২ · পৃষ্ঠা ৮৫</li>
               <li>ফরম্যাট: PDF</li>
               <li>প্রকাশক: FIAUS Publication</li>
               <li>ওয়েবসাইট: www.fiaus.com</li>
