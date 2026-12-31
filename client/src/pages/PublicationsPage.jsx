@@ -95,6 +95,43 @@ const volumes = [
       { n: '২০', title: 'অনন্ত অসমাপ্তি', page: 120 },
     ],
   },
+  {
+    id: 'volume-3',
+    order: '৩',
+    label: 'তৃতীয় খণ্ড',
+    subtitle: 'ময়নাতদন্তই শেষ',
+    pdf: '/books/ojonma-third-volume.pdf',
+    cover: '/books/ojonma-third-volume-cover.jpg',
+    downloadName: 'FIAUS_Ojonma_Third_Volume_Fahad.pdf',
+    pages: '১২৩ পৃষ্ঠা',
+    chapterCount: '১২টি অধ্যায়',
+    extra: 'শেষ খণ্ড',
+    description:
+      'দুই বছর পর এক শুক্রবার ইদ্রিস সাহেব এলেন না। যে মানুষ সবার ফাইল ঠিক করতেন, তাঁর নিজের নামের দুই বানান, বয়স অনুমান মাত্র, জন্মতারিখের ঘর ফাঁকা — আর শেষ পর্যন্ত সত্যিকারের এক ময়নাতদন্ত দিয়েই শেষ হয় অজন্মা জীবনের গল্প।',
+    dedication: [
+      'আমার প্রথম ভালোবাসাকে—',
+      '',
+      'এই গল্পের শুরুটা তোমাকে দিয়েই।',
+      '',
+      'তখন জানতাম না, কিছু মানুষ জীবনে আসে',
+      'থেকে যাওয়ার জন্য নয়,',
+      'সারা জীবন মনে থেকে যাওয়ার জন্য।',
+    ],
+    chapters: [
+      { n: '১', title: 'শুক্রবারের খালি চেয়ার', page: 3 },
+      { n: '২', title: 'হাসপাতালের ফোন', page: 14 },
+      { n: '৩', title: 'লাশঘরের খাতা', page: 25 },
+      { n: '৪', title: 'বয়স অনুমান মাত্র', page: 35 },
+      { n: '৫', title: 'দুটি বানান', page: 46 },
+      { n: '৬', title: 'মায়ের ছবিতে মুখ', page: 57 },
+      { n: '৭', title: 'আলোর শেষ গল্প', page: 66 },
+      { n: '৮', title: 'নীরার আপত্তি', page: 75 },
+      { n: '৯', title: 'মহরীনের সাক্ষ্য', page: 84 },
+      { n: '১০', title: 'অন্য শহর থেকে', page: 95 },
+      { n: '১১', title: 'ময়নাতদন্তের প্রতিবেদন', page: 105 },
+      { n: '১২', title: 'শেষ পৃষ্ঠা', page: 115 },
+    ],
+  },
 ];
 
 function GoldDivider() {
@@ -134,7 +171,7 @@ function VolumeSection({ volume, shaded }) {
               style={bnSans}
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#c6a05c]/10 px-4 py-1.5 text-sm font-semibold text-[#7c5c22] ring-1 ring-inset ring-[#c6a05c]/50 dark:text-[#e2c484]"
             >
-              খণ্ড {volume.order} / ২
+              খণ্ড {volume.order} / ৩
             </span>
           </div>
 
@@ -247,7 +284,7 @@ function VolumeSection({ volume, shaded }) {
 export default function PublicationsPage() {
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'FIAUS Publication | অজন্মা জীবনের ময়নাতদন্ত — প্রথম ও দ্বিতীয় খণ্ড';
+    document.title = 'FIAUS Publication | অজন্মা জীবনের ময়নাতদন্ত — প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড';
     return () => {
       document.title = previousTitle;
     };
@@ -286,11 +323,11 @@ export default function PublicationsPage() {
             ময়নাতদন্ত
           </h1>
           <p style={bnSerif} className="mt-4 text-xl sm:text-2xl text-[#e2c484]">
-            দুই খণ্ডের উপন্যাস
+            তিন খণ্ডের উপন্যাস
           </p>
           <p style={bnSans} className="mt-5 text-base sm:text-lg leading-[1.85] text-[#d9e2e0]/85 max-w-2xl mx-auto">
             যে জীবন জন্মায়নি, তার গল্প থেকে শুরু — আর যে জীবন কখনো মরেনি,
-            সেখানে গিয়ে শেষ। প্রথম খণ্ড থেকে পড়া শুরু করুন, তারপর দ্বিতীয় খণ্ড।
+            আর ময়নাতদন্তেই তার শেষ। প্রথম খণ্ড থেকে পড়া শুরু করুন, তারপর দ্বিতীয় ও তৃতীয় খণ্ড।
           </p>
           <p style={bnSerif} className="mt-5 text-lg text-[#f3e5c3]">— ফাহাদ —</p>
           <blockquote style={bnSerif} className="mx-auto mt-7 max-w-lg border-y border-[#c6a05c]/25 py-5 text-lg italic leading-[1.9] text-[#e8dab8]/90 sm:text-xl">
@@ -298,27 +335,27 @@ export default function PublicationsPage() {
             সারা জীবন মনে থেকে যাওয়ার জন্য।”
           </blockquote>
           <ul style={bnSans} className="mx-auto mt-7 flex max-w-xl flex-wrap items-center justify-center gap-2.5 text-sm font-semibold text-[#e8dab8]">
-            {['২ খণ্ড', '৩৮টি অধ্যায়', '২৯৩ পৃষ্ঠা', 'PDF — বিনামূল্যে পড়ুন'].map((chip) => (
+            {['৩ খণ্ড', '৫০টি অধ্যায়', '৪১৬ পৃষ্ঠা', 'PDF — বিনামূল্যে পড়ুন'].map((chip) => (
               <li key={chip} className="rounded-full border border-[#c6a05c]/45 bg-[#c6a05c]/[0.07] px-4 py-1.5 backdrop-blur-sm">{chip}</li>
             ))}
           </ul>
 
           {/* Both covers, in order */}
-          <div className="mt-11 flex flex-col sm:flex-row items-center justify-center gap-10 sm:gap-8 lg:gap-12">
+          <div className="mt-11 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-10 sm:gap-5 lg:gap-8">
             {volumes.map((volume, idx) => (
               <React.Fragment key={volume.id}>
                 {idx > 0 && (
                   <ArrowRight className="hidden sm:block w-8 h-8 shrink-0 text-[#c6a05c]/80 rotate-90 sm:rotate-0" />
                 )}
                 <a href={`#${volume.id}`} className="group flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05c] focus-visible:ring-offset-4 focus-visible:ring-offset-[#04222a]">
-                  <span className={`block rounded-[4px] border border-[#c6a05c]/60 bg-gradient-to-b from-[#0a3d47] to-[#04222a] p-2.5 shadow-[0_38px_64px_-18px_rgba(0,0,0,0.65)] ring-1 ring-black/40 transition duration-300 ease-standard group-hover:rotate-0 group-hover:-translate-y-2 group-hover:shadow-[0_48px_72px_-20px_rgba(0,0,0,0.7)] ${idx === 0 ? '-rotate-2' : 'rotate-2'}`}>
+                  <span className={`block rounded-[4px] border border-[#c6a05c]/60 bg-gradient-to-b from-[#0a3d47] to-[#04222a] p-2.5 shadow-[0_38px_64px_-18px_rgba(0,0,0,0.65)] ring-1 ring-black/40 transition duration-300 ease-standard group-hover:rotate-0 group-hover:-translate-y-2 group-hover:shadow-[0_48px_72px_-20px_rgba(0,0,0,0.7)] ${idx === 0 ? '-rotate-2' : idx === 1 ? 'rotate-1' : 'rotate-2'}`}>
                     <span className="book-cover block overflow-hidden border border-[#c6a05c]/30">
                       <img
                         src={volume.cover}
                         alt={`অজন্মা জীবনের ময়নাতদন্ত — ${volume.label} বইয়ের প্রচ্ছদ`}
                         width="660"
                         height="1020"
-                        className="aspect-[11/17] w-48 object-cover sm:w-60 xl:w-64"
+                        className="aspect-[11/17] w-48 object-cover sm:w-48 lg:w-56 xl:w-60"
                         loading="eager"
                         fetchPriority="high"
                         decoding="async"
@@ -349,10 +386,10 @@ export default function PublicationsPage() {
               <span style={bnSans}>প্রথম খণ্ড থেকে পড়া শুরু করুন</span>
             </a>
             <a
-              href="#volume-2"
+              href="#volume-3"
               className="btn-gold-on-dark btn-lg w-full sm:w-auto"
             >
-              <span style={bnSans}>দ্বিতীয় খণ্ডে যান</span>
+              <span style={bnSans}>তৃতীয় খণ্ডে যান</span>
             </a>
           </div>
         </div>
@@ -361,6 +398,7 @@ export default function PublicationsPage() {
       {/* Volumes in reading order */}
       <VolumeSection volume={volumes[0]} shaded={false} />
       <VolumeSection volume={volumes[1]} shaded />
+      <VolumeSection volume={volumes[2]} shaded={false} />
 
       <SectorSamples sector="publications" />
 
@@ -399,6 +437,7 @@ export default function PublicationsPage() {
             <ul style={bnSans} className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               <li>প্রথম খণ্ড: অধ্যায় ১–১৮ · পৃষ্ঠা ১৬৯</li>
               <li>দ্বিতীয় খণ্ড: অধ্যায় ১–২০ · পৃষ্ঠা ১২৪</li>
+              <li>তৃতীয় খণ্ড: অধ্যায় ১–১২ · পৃষ্ঠা ১২৩</li>
               <li>ফরম্যাট: PDF</li>
               <li>প্রকাশক: FIAUS Publication</li>
               <li>ওয়েবসাইট: www.fiaus.com</li>

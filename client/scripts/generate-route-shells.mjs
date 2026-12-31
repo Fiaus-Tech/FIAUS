@@ -8,7 +8,7 @@
 // vercel.json rewrites /travel -> /travel.html etc. (before the SPA
 // fallback), so crawlers get correct meta while React Router still
 // boots from the same bundle and renders the matching page.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,21 +27,21 @@ const HOME_DESC =
 const BOOK = (volume, label, subtitle, pages) => ({
   '@type': 'Book',
   name: `অজন্মা জীবনের ময়নাতদন্ত — ${label}: ${subtitle}`,
-  alternateName: `Ojonma Jiboner Moyontodonto — ${volume === 1 ? 'First' : 'Second'} Volume`,
+  alternateName: `Ojonma Jiboner Moyontodonto — ${volume === 1 ? 'First' : volume === 2 ? 'Second' : 'Third'} Volume`,
   author: { '@type': 'Person', name: 'ফাহাদ', alternateName: 'Fahad' },
   publisher: { '@type': 'Organization', name: 'FIAUS Publication', url: `${SITE}/publications` },
   inLanguage: 'bn',
   bookFormat: 'https://schema.org/EBook',
   genre: 'বাংলা উপন্যাস',
   numberOfPages: pages,
-  image: `${SITE}/books/ojonma-${volume === 1 ? 'first' : 'second'}-volume-cover.jpg`,
+  image: `${SITE}/books/ojonma-${volume === 1 ? 'first' : volume === 2 ? 'second' : 'third'}-volume-cover.jpg`,
   url: `${SITE}/publications#volume-${volume}`,
   isPartOf: { '@type': 'BookSeries', name: 'অজন্মা জীবনের ময়নাতদন্ত', url: `${SITE}/publications` },
   position: volume,
   workExample: {
     '@type': 'Book',
     bookFormat: 'https://schema.org/EBook',
-    url: `${SITE}/books/ojonma-${volume === 1 ? 'first' : 'second'}-volume.pdf`,
+    url: `${SITE}/books/ojonma-${volume === 1 ? 'first' : volume === 2 ? 'second' : 'third'}-volume.pdf`,
   },
 });
 const PUBLICATIONS_HEAD = `
@@ -60,16 +60,18 @@ const PUBLICATIONS_HEAD = `
           url: `${SITE}/publications`,
           image: [
             `${SITE}/books/ojonma-first-volume-cover.jpg`,
-            `${SITE}/books/ojonma-second-volume-cover.jpg`,
+                        `${SITE}/books/ojonma-second-volume-cover.jpg`,
+            `${SITE}/books/ojonma-third-volume-cover.jpg`,
           ],
           hasPart: [
             BOOK(1, 'প্রথম খণ্ড', 'যে জীবন জন্মায়নি', 169),
             BOOK(2, 'দ্বিতীয় খণ্ড', 'যে জীবন কখনো মরেনি', 124),
+            BOOK(3, 'তৃতীয় খণ্ড', 'ময়নাতদন্তই শেষ', 123),
           ],
         },
       ],
     })}</script>`;
-const PUBLICATIONS_NOSCRIPT = `<noscript><main><h1>অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ</h1><p>ফাহাদ-এর বাংলা উপন্যাসের প্রথম ও দ্বিতীয় খণ্ড, FIAUS Publication থেকে বিনামূল্যে পড়ুন।</p><figure><img src="/books/ojonma-first-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড: যে জীবন জন্মায়নি</figcaption></figure><figure><img src="/books/ojonma-second-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড: যে জীবন কখনো মরেনি</figcaption></figure></main></noscript>`;
+const PUBLICATIONS_NOSCRIPT = `<noscript><main><h1>অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ</h1><p>ফাহাদ-এর বাংলা উপন্যাসের প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড, FIAUS Publication থেকে বিনামূল্যে পড়ুন।</p><figure><img src="/books/ojonma-first-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — প্রথম খণ্ড: যে জীবন জন্মায়নি</figcaption></figure><figure><img src="/books/ojonma-second-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — দ্বিতীয় খণ্ড: যে জীবন কখনো মরেনি</figcaption></figure><figure><img src="/books/ojonma-third-volume-cover.jpg" alt="অজন্মা জীবনের ময়নাতদন্ত — তৃতীয় খণ্ড বইয়ের প্রচ্ছদ, লেখক ফাহাদ" width="660" height="1020" /><figcaption>অজন্মা জীবনের ময়নাতদন্ত — তৃতীয় খণ্ড: ময়নাতদন্তই শেষ</figcaption></figure></main></noscript>`;
 
 // route -> meta. og defaults to the home image; sector routes use their own.
 const ROUTES = {
@@ -90,11 +92,11 @@ const ROUTES = {
     themeColor: '#064e3b',
   },
   publications: {
-    title: 'FIAUS Publication | অজন্মা জীবনের ময়নাতদন্ত — প্রথম ও দ্বিতীয় খণ্ড',
+    title: 'FIAUS Publication | অজন্মা জীবনের ময়নাতদন্ত — প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড',
     description:
-      'অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ-এর উপন্যাসের প্রথম ও দ্বিতীয় খণ্ড। Read both volumes free online at FIAUS Publication.',
+      'অজন্মা জীবনের ময়নাতদন্ত — ফাহাদ-এর উপন্যাসের প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড। Read all three volumes free online at FIAUS Publication.',
     og: OG('publications'),
-    ogAlt: 'FIAUS Publication — অজন্মা জীবনের ময়নাতদন্ত, প্রথম ও দ্বিতীয় খণ্ড',
+    ogAlt: 'FIAUS Publication — অজন্মা জীবনের ময়নাতদন্ত, প্রথম, দ্বিতীয় ও তৃতীয় খণ্ড',
     themeColor: '#083a3e',
     lang: 'bn',
     extraHead: PUBLICATIONS_HEAD,
@@ -230,4 +232,18 @@ const template = readFileSync(indexPath, 'utf8');
 for (const [route, cfg] of Object.entries(ROUTES)) {
   writeFileSync(join(dist, `${route}.html`), shell(template, route, cfg));
   console.log(`route shell: /${route} -> dist/${route}.html`);
+}
+
+// Third-volume PDF/cover are stored base64 (binary upload route is
+// unavailable) and decoded into dist/books at build time, same
+// pattern as generate-favicons.mjs.
+const bookAssets = join(dirname(fileURLToPath(import.meta.url)), 'book-assets');
+mkdirSync(join(dist, 'books'), { recursive: true });
+for (const name of ['ojonma-third-volume.pdf', 'ojonma-third-volume-cover.jpg']) {
+  const parts = readdirSync(bookAssets)
+    .filter((f) => f === `${name}.b64` || f.startsWith(`${name}.b64.part-`))
+    .sort();
+  const b64 = parts.map((f) => readFileSync(join(bookAssets, f), 'utf8')).join('');
+  writeFileSync(join(dist, 'books', name), Buffer.from(b64, 'base64'));
+  console.log(`book asset: /books/${name}`);
 }
