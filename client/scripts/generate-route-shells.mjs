@@ -269,7 +269,7 @@ for (const name of ['ojonma-third-volume.pdf', 'ojonma-third-volume-cover.jpg', 
 // Clean FIAUS travel ads stored base64, decoded into dist at build time.
 const adAssets = join(dirname(fileURLToPath(import.meta.url)), 'ad-assets');
 mkdirSync(join(dist, 'assets', 'travel'), { recursive: true });
-for (const name of ['ad-dhaka.jpg', 'ad-istanbul.jpg', 'ad-dubai.jpg', 'ad-kuala-lumpur.jpg']) {
+for (const name of ['ad-dhaka.jpg', 'ad-istanbul.jpg', 'ad-dubai.jpg', 'ad-kuala-lumpur.jpg', 'ad-karachi.jpg', 'ad-delhi.jpg', 'ad-manila.jpg', 'ad-kathmandu.jpg', 'ad-colombo.jpg', 'ad-jakarta.jpg', 'ad-cairo.jpg', 'ad-london.jpg']) {
   const b64 = readFileSync(join(adAssets, `${name}.b64`), 'utf8');
   writeFileSync(join(dist, 'assets', 'travel', name), Buffer.from(b64, 'base64'));
   console.log(`travel ad: /assets/travel/${name}`);

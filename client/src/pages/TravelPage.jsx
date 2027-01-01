@@ -10,7 +10,7 @@ import { useLanguage } from '../context/LanguageContext';
 import './travel-upgrade.css';
 import {
   AlertTriangle, ArrowLeftRight, ArrowUpRight, BadgeCheck, BedDouble, Car,
-  Check, ChevronDown, ChevronRight, Clock, ExternalLink, FileText, Globe,
+  Check, ChevronDown, ChevronLeft, ChevronRight, Clock, ExternalLink, FileText, Globe,
   Loader2, Mail, MapPin, MessageCircle, Moon, Package, Palmtree, Phone, RefreshCcw, Stamp, Users,
   Luggage, PiggyBank, Plane, Search, ShieldCheck, SlidersHorizontal, Sparkles, Store, Tag, Ticket, Wallet, X, Zap,
 } from 'lucide-react';
@@ -537,6 +537,55 @@ function SectionHead({ eyebrow, title, lead }) {
       </p>
       <h2 className="section-title">{title}</h2>
       {lead && <p className="section-lead">{lead}</p>}
+    </div>
+  );
+}
+
+/* Auto-sliding destination ads — click goes to flight booking search. */
+function AdSlider({ t }) {
+  const ads = [
+    ['dhaka', 'Dhaka', 'دكا'], ['istanbul', 'Istanbul', 'إسطنبول'], ['dubai', 'Dubai', 'دبي'],
+    ['kuala-lumpur', 'Kuala Lumpur', 'كوالالمبور'], ['karachi', 'Karachi', 'كراتشي'],
+    ['delhi', 'Delhi', 'دلهي'], ['manila', 'Manila', 'مانيلا'], ['kathmandu', 'Kathmandu', 'كاتماندو'],
+    ['colombo', 'Colombo', 'كولومبو'], ['jakarta', 'Jakarta', 'جاكرتا'], ['cairo', 'Cairo', 'القاهرة'],
+    ['london', 'London', 'لندن'],
+  ];
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return undefined;
+    const id = setInterval(() => setI((v) => (v + 1) % ads.length), 3500);
+    return () => clearInterval(id);
+  }, [paused, ads.length]);
+  const go = (d) => setI((v) => (v + d + ads.length) % ads.length);
+  return (
+    <div className="mx-auto mt-10 max-w-md" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onTouchStart={() => setPaused(true)}>
+      <div className="mb-4 rounded-2xl bg-sky-700 px-5 py-3.5 text-center text-white shadow-lg">
+        <p className="text-base font-extrabold sm:text-lg">{t('🎉 New Year Offer — 5% OFF on booking!', '🎉 عرض رأس السنة — خصم ٥٪ على الحجز!')}</p>
+        <p className="mt-0.5 text-sm">{t('Use promo code', 'استخدم رمز العرض')} <span dir="ltr" className="rounded-md bg-white px-2 py-0.5 font-mono font-extrabold tracking-widest text-sky-800">FIAUS27</span></p>
+      </div>
+      <figure className="card travel-lift travel-poster relative min-w-0 overflow-hidden">
+        <a href="#flight-search" aria-label={t('Book this flight — go to flight search', 'احجز هذه الرحلة — انتقل إلى بحث الطيران')} className="relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+          <div className="relative aspect-[9/16] w-full overflow-hidden">
+            {ads.map(([slug, name, arName], idx) => (
+              <SafeImg key={slug} src={`/assets/travel/ad-${slug}.jpg?v=6`} alt={t(`FIAUS Travel Agency ad: ${name}. Fly with FIAUS. New Year offer 5% off, promo code FIAUS27. Book now on WhatsApp +966511269264.`, `إعلان وكالة فياوس للسفر: ${arName}.`)} width="900" height="1600" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${idx === i ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
+            ))}
+          </div>
+          <span className="absolute left-3 top-3 rounded-md bg-slate-900/70 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">{t('Ad', 'إعلان')}</span>
+          <span className="absolute right-3 top-3 rounded-full bg-sky-700 px-3 py-1 text-xs font-extrabold text-white shadow">{t('5% OFF · FIAUS27', 'خصم ٥٪ · FIAUS27')}</span>
+        </a>
+        <button type="button" onClick={() => go(-1)} aria-label={t('Previous ad', 'الإعلان السابق')} className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-slate-900/55 p-2 text-white transition hover:bg-slate-900/80"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>
+        <button type="button" onClick={() => go(1)} aria-label={t('Next ad', 'الإعلان التالي')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-slate-900/55 p-2 text-white transition hover:bg-slate-900/80"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>
+        <figcaption className="flex items-center justify-between gap-3 border-t border-slate-200 px-5 py-3.5 text-sm font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200">
+          <span className="min-w-0">{t(`${ads[i][1]} — Fly with FIAUS`, `${ads[i][2]} — سافر مع فياوس`)}</span>
+          <span dir="ltr" className="shrink-0 text-xs text-slate-400">{i + 1} / {ads.length}</span>
+        </figcaption>
+      </figure>
+      <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+        {ads.map(([slug, name], idx) => (
+          <button key={slug} type="button" onClick={() => setI(idx)} aria-label={name} className={`h-2 rounded-full transition-all ${idx === i ? 'w-6 bg-sky-700' : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700'}`} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -1896,7 +1945,8 @@ export default function TravelPage() {
             title={t('Ticket or cargo — one desk', 'تذكرة أو شحن — مكتب واحد')}
             lead={t('Your ticket and cargo, all solutions under one roof at Jharna Super Market · ঝর্ণা সুপার মার্কেট.', 'تذكرتك وشحنك، كل الحلول تحت سقف واحد في سوبرماركت جارنا.')}
           />
-          <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <AdSlider t={t} />
+          <div className="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2">
             {[
               {
                 src: '/assets/travel/poster-1.jpg',
@@ -1914,10 +1964,6 @@ export default function TravelPage() {
                 ),
                 caption: t('Where do you want to travel?', 'إلى أين تريد السفر؟'),
               },
-              { ad: true, src: '/assets/travel/ad-dhaka.jpg?v=5', alt: t('FIAUS Travel Agency ad: Dhaka, fly home with love. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: دكا.'), caption: t('Dhaka — Fly with FIAUS', 'دكا — عد إلى الوطن بحب') },
-              { ad: true, src: '/assets/travel/ad-istanbul.jpg?v=5', alt: t('FIAUS Travel Agency ad: Istanbul from the Bosphorus. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: إسطنبول من البوسفور.'), caption: t('Istanbul — Fly with FIAUS', 'إسطنبول — من البوسفور') },
-              { ad: true, src: '/assets/travel/ad-dubai.jpg?v=5', alt: t('FIAUS Travel Agency ad: Dubai, the city of lights. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: دبي.'), caption: t('Dubai — Fly with FIAUS', 'دبي — مدينة الأضواء') },
-              { ad: true, src: '/assets/travel/ad-kuala-lumpur.jpg?v=5', alt: t('FIAUS Travel Agency ad: Kuala Lumpur, twin towers calling. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: كوالالمبور.'), caption: t('Kuala Lumpur — Fly with FIAUS', 'كوالالمبور — البرجان التوأم') },
             ].map((p) => (
               <figure key={p.src} data-reveal className="card travel-lift travel-poster min-w-0 overflow-hidden">
                 <a href={p.ad ? '#flight-search' : p.src} {...(p.ad ? {} : { target: '_blank', rel: 'noopener noreferrer' })} aria-label={p.ad ? t('Book this flight — go to flight search', 'احجز هذه الرحلة — انتقل إلى بحث الطيران') : t('Open full poster', 'افتح الملصق كاملاً')} className="relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
