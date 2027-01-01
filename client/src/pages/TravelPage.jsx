@@ -1914,10 +1914,10 @@ export default function TravelPage() {
                 ),
                 caption: t('Where do you want to travel?', 'إلى أين تريد السفر؟'),
               },
-              { ad: true, src: '/assets/travel/ad-dhaka.jpg?v=4', alt: t('FIAUS Travel Agency ad: Dhaka, fly home with love. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: دكا.'), caption: t('Dhaka — Fly with FIAUS', 'دكا — عد إلى الوطن بحب') },
-              { ad: true, src: '/assets/travel/ad-istanbul.jpg?v=4', alt: t('FIAUS Travel Agency ad: Istanbul from the Bosphorus. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: إسطنبول من البوسفور.'), caption: t('Istanbul — Fly with FIAUS', 'إسطنبول — من البوسفور') },
-              { ad: true, src: '/assets/travel/ad-dubai.jpg?v=4', alt: t('FIAUS Travel Agency ad: Dubai, the city of lights. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: دبي.'), caption: t('Dubai — Fly with FIAUS', 'دبي — مدينة الأضواء') },
-              { ad: true, src: '/assets/travel/ad-kuala-lumpur.jpg?v=4', alt: t('FIAUS Travel Agency ad: Kuala Lumpur, twin towers calling. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: كوالالمبور.'), caption: t('Kuala Lumpur — Fly with FIAUS', 'كوالالمبور — البرجان التوأم') },
+              { ad: true, src: '/assets/travel/ad-dhaka.jpg?v=5', alt: t('FIAUS Travel Agency ad: Dhaka, fly home with love. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: دكا.'), caption: t('Dhaka — Fly with FIAUS', 'دكا — عد إلى الوطن بحب') },
+              { ad: true, src: '/assets/travel/ad-istanbul.jpg?v=5', alt: t('FIAUS Travel Agency ad: Istanbul from the Bosphorus. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: إسطنبول من البوسفور.'), caption: t('Istanbul — Fly with FIAUS', 'إسطنبول — من البوسفور') },
+              { ad: true, src: '/assets/travel/ad-dubai.jpg?v=5', alt: t('FIAUS Travel Agency ad: Dubai, the city of lights. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: دبي.'), caption: t('Dubai — Fly with FIAUS', 'دبي — مدينة الأضواء') },
+              { ad: true, src: '/assets/travel/ad-kuala-lumpur.jpg?v=5', alt: t('FIAUS Travel Agency ad: Kuala Lumpur, twin towers calling. Book now on WhatsApp +966511269264.', 'إعلان وكالة فياوس للسفر: كوالالمبور.'), caption: t('Kuala Lumpur — Fly with FIAUS', 'كوالالمبور — البرجان التوأم') },
             ].map((p) => (
               <figure key={p.src} data-reveal className="card travel-lift travel-poster min-w-0 overflow-hidden">
                 <a href={p.ad ? '#flight-search' : p.src} {...(p.ad ? {} : { target: '_blank', rel: 'noopener noreferrer' })} aria-label={p.ad ? t('Book this flight — go to flight search', 'احجز هذه الرحلة — انتقل إلى بحث الطيران') : t('Open full poster', 'افتح الملصق كاملاً')} className="relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
