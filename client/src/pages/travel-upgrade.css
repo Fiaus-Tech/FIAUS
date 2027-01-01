@@ -212,9 +212,6 @@
 }
 
 /* Hero cover: named FIAUS Travels plane, gentle lightweight drift */
-.travel-hero-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,30,51,.94) 0%,rgba(4,30,51,.82) 42%,rgba(4,30,51,.18) 72%,rgba(4,30,51,0) 100%);pointer-events:none}
-.travel-hero-cover>*:not(.travel-hero-plane){position:relative;z-index:1}
 .travel-hero-plane{animation:travel-plane-drift 9s ease-in-out infinite alternate;will-change:transform}
 @keyframes travel-plane-drift{from{transform:translate3d(0,0,0) scale(1.02)}to{transform:translate3d(-14px,-8px,0) scale(1.045)}}
 @media (prefers-reduced-motion:reduce){.travel-hero-plane{animation:none}}
-@media (max-width:640px){.travel-hero-cover::after{background:linear-gradient(180deg,rgba(4,30,51,.88),rgba(4,30,51,.72))}}

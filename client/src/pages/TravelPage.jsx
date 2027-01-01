@@ -1010,26 +1010,21 @@ export default function TravelPage() {
         <span className="underline underline-offset-2">{t('Book now', 'احجز الآن')}</span>
       </a>
       {/* ---------- 1. Hero ---------- */}
-      <section className="travel-hero-cover relative overflow-hidden bg-[#082f49] text-white">
-        <img src="/assets/travel/hero-fly.jpg?v=2" alt="" aria-hidden="true" className="travel-hero-plane pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_center]" />
-        {/* Decorative sky glow + dotted flight path */}
+      <section className="relative overflow-hidden bg-[#041e33] text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-32 end-[-10%] h-96 w-96 rounded-full bg-sky-400/20 blur-3xl" />
-          <div className="absolute bottom-0 start-[-6%] h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
-          <svg className="absolute inset-x-0 top-16 h-64 w-full text-sky-300/25" viewBox="0 0 1200 260" fill="none" preserveAspectRatio="none">
-            <path d="M-20 220 C 260 60, 520 240, 760 110 S 1120 40, 1240 90" stroke="currentColor" strokeWidth="2" strokeDasharray="3 10" strokeLinecap="round" />
-          </svg>
-          <Plane className="absolute end-[12%] top-24 hidden h-7 w-7 rotate-45 text-sky-200/50 lg:block" />
+          <img src="/assets/travel/hero-fly.jpg?v=3" alt="" className="travel-hero-plane h-full w-full object-cover object-[68%_center] lg:object-[82%_center]" loading="eager" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#041e33]/95 via-[#041e33]/55 to-transparent rtl:bg-gradient-to-l" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#041e33]/85 to-transparent" />
         </div>
-        <div className="container-site relative pt-10 sm:pt-14 pb-24 sm:pb-28">
+        <div className="container-site relative z-10 pt-10 sm:pt-14 pb-24 sm:pb-28">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-sky-100/70">
             <Link to="/" className="transition-colors hover:text-white">{t('Home', 'الرئيسية')}</Link>
             <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             <span aria-current="page" className="text-sky-100">{t('Travel Agency', 'وكالة السفر')}</span>
           </nav>
 
-          <div className="mt-8 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-7">
+          <div className="mt-8">
+            <div className="max-w-2xl">
               <div className="travel-hero-logo inline-block rounded-[22px] bg-white px-5 py-3 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.55)] ring-1 ring-white/60">
                 <AgencyLogo className="h-20 w-auto sm:h-24" fallbackClassName="h-20 w-auto text-[#0b2a5b] sm:h-24" />
               </div>
@@ -1037,8 +1032,14 @@ export default function TravelPage() {
                 <span className="h-px w-8 bg-amber-400" aria-hidden="true" />
                 {t('Your Travel Partner in Saudi Arabia & Worldwide', 'شريكك للسفر في السعودية وحول العالم')}
               </p>
-              <h1 className="mt-5 text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl">
-                {t('Fly Smarter. Ship Faster.', 'سافر بذكاء. اشحن بسرعة.')}
+              <h1 className="mt-5 text-5xl font-black leading-[1.08] tracking-tight sm:text-6xl">
+                {t('Ready to fly?', 'مستعد للطيران؟')}
+                <span className="mt-3 inline-block rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 px-4 py-1.5 italic shadow-[0_18px_36px_-12px_rgba(22,163,74,0.75)]">
+                  {t('Book your flight', 'احجز رحلتك')}
+                </span>
+                <span className="mt-3 block text-3xl font-extrabold sm:text-4xl">
+                  {t('with FIAUS Travel Agency!', 'مع وكالة فياوس للسفر!')}
+                </span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-sky-50/85 sm:text-lg">
                 {t(
@@ -1094,44 +1095,6 @@ export default function TravelPage() {
                 ))}
               </ul>
             </div>
-
-            <div className="relative lg:col-span-5">
-              <div className="travel-route-card relative mx-auto w-full max-w-[460px] overflow-hidden rounded-[28px] border border-white/20 bg-white/[0.07] p-6 shadow-[0_36px_80px_-24px_rgba(0,0,0,0.65)] backdrop-blur-xl lg:ms-auto">
-                <div aria-hidden="true" className="absolute -top-20 end-0 h-52 w-52 rounded-full bg-sky-400/30 blur-3xl" />
-                <div aria-hidden="true" className="absolute -bottom-24 start-0 h-52 w-52 rounded-full bg-amber-400/20 blur-3xl" />
-                <div className="relative flex items-center justify-between gap-3">
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-sky-200">{t('Live route search', 'بحث مباشر عن الخطوط')}</p>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" />{t('Live fares', 'أسعار مباشرة')}</span>
-                </div>
-                <div className="relative mt-7 flex items-end justify-between" dir="ltr">
-                  <div><p className="text-4xl font-black tracking-tight">DMM</p><p className="mt-1 text-sm font-semibold text-sky-100/80">Dammam</p></div>
-                  <div className="mb-3 flex flex-1 items-center px-3" aria-hidden="true">
-                    <span className="h-2 w-2 rounded-full bg-amber-400" />
-                    <span className="travel-route-line h-px flex-1" />
-                    <Plane className="h-6 w-6 rotate-45 text-amber-300" />
-                    <span className="travel-route-line h-px flex-1" />
-                    <span className="h-2 w-2 rounded-full bg-sky-300" />
-                  </div>
-                  <div className="text-end"><p className="text-4xl font-black tracking-tight">DAC</p><p className="mt-1 text-sm font-semibold text-sky-100/80">Dhaka</p></div>
-                </div>
-                <div className="relative mt-7 grid grid-cols-3 gap-2.5 text-center">
-                  {[
-                    { icon: Ticket, label: t('Air tickets', 'تذاكر طيران') },
-                    { icon: Package, label: t('Cargo', 'شحن') },
-                    { icon: Globe, label: t('Worldwide', 'حول العالم') },
-                  ].map(({ icon: Icon, label }) => (
-                    <div key={label} className="rounded-2xl border border-white/12 bg-white/[0.06] px-2 py-3.5">
-                      <Icon className="mx-auto h-5 w-5 text-amber-300" aria-hidden="true" />
-                      <p className="mt-1.5 text-xs font-bold text-white">{label}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="relative mt-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-slate-900 shadow-panel">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white"><Zap className="h-5 w-5" aria-hidden="true" /></span>
-                  <span className="text-sm leading-snug"><strong className="block">{t('Compare live fares below', 'قارن الأسعار المباشرة بالأسفل')}</strong><span className="text-slate-600">{t('Personally confirmed on WhatsApp', 'تأكيد شخصي عبر واتساب')}</span></span>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Contact strip */}
@@ -1146,7 +1109,7 @@ export default function TravelPage() {
                   </span>
                 </>
               );
-              const cls = 'flex min-w-0 items-center gap-3 bg-[#082f49] px-5 py-4';
+              const cls = 'flex min-w-0 items-center gap-3 bg-[#041e33]/80 px-5 py-4 backdrop-blur-md';
               return href ? (
                 <a key={label} href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`${cls} transition-colors hover:bg-[#0b3d5e]`}>{inner}</a>
               ) : (
