@@ -1003,8 +1003,15 @@ export default function TravelPage() {
 
   return (
     <main className="travel-premium overflow-x-clip bg-[#f4f8fb] transition-colors dark:bg-navy-900">
+      {/* New Year offer — first thing on entry */}
+      <a href="#flight-search" className="relative z-20 mt-[72px] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-sky-700 px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-sky-800 sm:mt-20">
+        <span>{t('🎉 New Year Offer — 5% discount on booking', '🎉 عرض السنة الجديدة — خصم ٥٪ على الحجز')}</span>
+        <span dir="ltr" className="rounded-md bg-white px-2 py-0.5 font-mono font-extrabold tracking-widest text-sky-800">FIAUS27</span>
+        <span className="underline underline-offset-2">{t('Book now', 'احجز الآن')}</span>
+      </a>
       {/* ---------- 1. Hero ---------- */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#041e33] via-[#082f49] to-[#0c4a6e] text-white">
+      <section className="travel-hero-cover relative overflow-hidden bg-[#082f49] text-white">
+        <img src="/assets/travel/hero-fly.jpg?v=2" alt="" aria-hidden="true" className="travel-hero-plane pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_center]" />
         {/* Decorative sky glow + dotted flight path */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="absolute -top-32 end-[-10%] h-96 w-96 rounded-full bg-sky-400/20 blur-3xl" />
@@ -1014,7 +1021,7 @@ export default function TravelPage() {
           </svg>
           <Plane className="absolute end-[12%] top-24 hidden h-7 w-7 rotate-45 text-sky-200/50 lg:block" />
         </div>
-        <div className="container-site relative pt-28 sm:pt-32 pb-24 sm:pb-28">
+        <div className="container-site relative pt-10 sm:pt-14 pb-24 sm:pb-28">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-sky-100/70">
             <Link to="/" className="transition-colors hover:text-white">{t('Home', 'الرئيسية')}</Link>
             <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
